@@ -115,7 +115,7 @@ Nur bei `promptready`. Eigenständig verständlich für einen Developer-Agent oh
 - Aufgaben als nummerierte Liste.
 - Entscheidungen / Vorgaben (aus `Entscheidungen`).
 - Akzeptanzkriterien.
-- Vorgehen: TDD gemäß `.claude/rules/TDD.md`, Code-Style gemäß `.claude/rules/code_style.md`, Best Practices gemäß `.claude/skills/best_practice.md`.
+- Vorgehen: TDD gemäß `.claude/rules/TDD.md`, Code-Style gemäß `.claude/rules/code_style.md`, Best Practices gemäß Skill `best-practice` (`.claude/skills/best-practice/SKILL.md`). Ablauf der Umsetzung gemäß `.claude/agents/orchestrierer.md`.
 - Abschluss: PHPUnit, PHPStan, PHPCS grün.
 - Verbot: keine Änderungen an `BACKLOG/`, keine neuen Komponenten außerhalb des Tech-Stacks ohne Rückfrage.
 
