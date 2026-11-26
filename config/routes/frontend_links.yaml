@@ -1,0 +1,9 @@
+# Frontend-Seiten (Epic 2) ohne Controller: nur für die URL-Erzeugung in Mails.
+# Bis Epic 2 liefert ein Aufruf 404.
+web_email_verification:
+    path: /registrierung/bestaetigen
+    methods: [GET]
+
+web_password_reset:
+    path: /passwort-zuruecksetzen
+    methods: [GET]

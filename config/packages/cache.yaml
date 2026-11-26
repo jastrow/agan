@@ -17,3 +17,9 @@ framework:
         # Namespaced pools use the above "app" backend by default
         #pools:
             #my.dedicated.cache: null
+
+when@test:
+    framework:
+        cache:
+            # App-Cache im Test flüchtig halten (Rate-Limiter nutzen eigenen Speicher, s. rate_limiter.yaml)
+            app: cache.adapter.array

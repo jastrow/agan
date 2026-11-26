@@ -1,0 +1,3 @@
+symfonycasts_verify_email:
+    # Bestätigungslink 24 h gültig
+    lifetime: 86400

@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Api\Problem;
+
+use App\Api\Problem\ProblemDetailsExceptionInterface;
+use App\Api\Problem\ProblemDetailsExceptionListener;
+use App\Api\Problem\ProblemDetailsResponseFactory;
+use App\Api\Problem\ProblemType;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\Validator\ConstraintViolation;
+use Symfony\Component\Validator\ConstraintViolationList;
+use Symfony\Component\Validator\Exception\ValidationFailedException;
+
+final class ProblemDetailsExceptionListenerTest extends TestCase
+{
+    public function testValidationFailedExceptionBecomes422WithViolations(): void
+    {
+        $event = $this->dispatch('/api/v1/customers', $this->validationFailed());
+
+        $body = $this->assertProblemResponse($event, Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('/problems/validation-failed', $body['type']);
+        self::assertSame(422, $body['status']);
+        self::assertSame(
+            [
+                ['field' => 'email', 'message' => 'E-Mail ungültig'],
+                ['field' => 'firstName', 'message' => 'Vorname fehlt'],
+            ],
+            $body['violations'],
+        );
+    }
+
+    public function testValidationFailedAsPreviousOfHttpExceptionBecomes422WithViolations(): void
+    {
+        $httpException = new HttpException(
+            Response::HTTP_UNPROCESSABLE_ENTITY,
+            'Validation',
+            $this->validationFailed(),
+        );
+
+        $event = $this->dispatch('/api/v1/customers', $httpException);
+
+        $body = $this->assertProblemResponse($event, Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('/problems/validation-failed', $body['type']);
+        self::assertIsArray($body['violations']);
+        self::assertContains(['field' => 'email', 'message' => 'E-Mail ungültig'], $body['violations']);
+    }
+
+    public function testProblemDetailsExceptionUsesItsOwnType(): void
+    {
+        $problemType = ProblemType::from('/problems/verification-link-invalid');
+        $exception = new class ($problemType) extends \RuntimeException implements ProblemDetailsExceptionInterface {
+            public function __construct(private readonly ProblemType $problemType)
+            {
+                parent::__construct('interner Grund');
+            }
+
+            public function getProblemType(): ProblemType
+            {
+                return $this->problemType;
+            }
+        };
+
+        $event = $this->dispatch('/api/v1/customers/verify-email', $exception);
+
+        $body = $this->assertProblemResponse($event, $problemType->status());
+        self::assertSame(Response::HTTP_BAD_REQUEST, $problemType->status());
+        self::assertSame('/problems/verification-link-invalid', $body['type']);
+        self::assertSame($problemType->title(), $body['title']);
+        self::assertSame(Response::HTTP_BAD_REQUEST, $body['status']);
+        self::assertArrayNotHasKey('violations', $body);
+    }
+
+    public function testUnexpectedExceptionBecomes500WithoutInternalDetails(): void
+    {
+        $secret = 'SQLSTATE[08006] password=geheim host=database';
+
+        $event = $this->dispatch('/api/v1/customers', new \RuntimeException($secret));
+
+        $body = $this->assertProblemResponse($event, Response::HTTP_INTERNAL_SERVER_ERROR);
+        self::assertSame('about:blank', $body['type']);
+        self::assertSame('Internal Server Error', $body['title']);
+        self::assertSame(500, $body['status']);
+        self::assertArrayNotHasKey('violations', $body);
+        self::assertArrayNotHasKey('trace', $body);
+        self::assertStringNotContainsString('geheim', (string) $event->getResponse()?->getContent());
+        self::assertStringNotContainsString('SQLSTATE', (string) $event->getResponse()?->getContent());
+    }
+
+    public function testExceptionOutsideApiIsLeftUntouched(): void
+    {
+        $event = $this->dispatch('/registrierung/bestaetigen', new \RuntimeException('Fehler'));
+
+        self::assertNull($event->getResponse());
+    }
+
+    private function validationFailed(): ValidationFailedException
+    {
+        return new ValidationFailedException(null, new ConstraintViolationList([
+            new ConstraintViolation('E-Mail ungültig', null, [], null, 'email', 'kein-email'),
+            new ConstraintViolation('Vorname fehlt', null, [], null, 'firstName', ''),
+        ]));
+    }
+
+    private function dispatch(string $path, \Throwable $exception): ExceptionEvent
+    {
+        $event = new ExceptionEvent(
+            $this->createStub(HttpKernelInterface::class),
+            Request::create($path, 'POST'),
+            HttpKernelInterface::MAIN_REQUEST,
+            $exception,
+        );
+
+        (new ProblemDetailsExceptionListener(new ProblemDetailsResponseFactory()))($event);
+
+        return $event;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function assertProblemResponse(ExceptionEvent $event, int $expectedStatus): array
+    {
+        $response = $event->getResponse();
+        self::assertInstanceOf(Response::class, $response);
+        self::assertSame($expectedStatus, $response->getStatusCode());
+        self::assertSame('application/problem+json', $response->headers->get('Content-Type'));
+
+        $body = json_decode((string) $response->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertArrayHasKey('type', $body);
+        self::assertArrayHasKey('title', $body);
+        self::assertArrayHasKey('status', $body);
+
+        /** @var array<string, mixed> $body */
+        return $body;
+    }
+}

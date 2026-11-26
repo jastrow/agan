@@ -2,7 +2,7 @@
 id: E1-F2
 titel: Customer – Registrierung, Login, Kontoverwaltung, Profil (Backend)
 epic: E1
-status: promptready
+status: mergerequest
 voraussetzungen:
   - E1-F1
 ---
@@ -15,181 +15,181 @@ Als Besucher will ich mich als Customer registrieren, per E-Mail bestätigen, an
 ## Aufgaben
 
 ### 1. Umfang
-- [ ] Nur Backend (Symfony), REST-API unter `/api/v1`, kein Frontend
-- [ ] Keine Zwei-Faktor-Authentifizierung
-- [ ] Einzige Benutzer-Entity: `Customer`
+- [x] Nur Backend (Symfony), REST-API unter `/api/v1`, kein Frontend
+- [x] Keine Zwei-Faktor-Authentifizierung
+- [x] Einzige Benutzer-Entity: `Customer`
 
 ### 2. Security / Zugriff (ohne Rollen)
-- [ ] Keine Rollen: keine `ROLE_*`-Rollen, keine `role_hierarchy`
-- [ ] Firewall für `/api`: stateless, JWT, Entity-Provider `Customer`, Login-Feld E-Mail
-- [ ] `getRoles()` von `Customer` liefert keine fachliche Rolle (technische Umsetzung: `symfony_architect`)
-- [ ] Geschützte Routen: Zugriff = als Customer angemeldet (`IS_AUTHENTICATED_FULLY`)
-- [ ] Öffentliche Routen (Registrierung, Bestätigung, erneut senden, Login, Token erneuern, Reset): `PUBLIC_ACCESS`
-- [ ] `access_control` ohne `ROLE_*`-Regeln
-- [ ] Objektbezogene Rechte später per Voter (z. B. Warenkorb); in dieser Story nur eigene Daten über `/me`
+- [x] Keine Rollen: keine `ROLE_*`-Rollen, keine `role_hierarchy`
+- [x] Firewall für `/api`: stateless, JWT, Entity-Provider `Customer`, Login-Feld E-Mail
+- [x] `getRoles()` von `Customer` liefert keine fachliche Rolle (technische Umsetzung: `symfony_architect`)
+- [x] Geschützte Routen: Zugriff = als Customer angemeldet (`IS_AUTHENTICATED_FULLY`)
+- [x] Öffentliche Routen (Registrierung, Bestätigung, erneut senden, Login, Token erneuern, Reset): `PUBLIC_ACCESS`
+- [x] `access_control` ohne `ROLE_*`-Regeln
+- [x] Objektbezogene Rechte später per Voter (z. B. Warenkorb); in dieser Story nur eigene Daten über `/me`
 
 ### 3. Customer-Entity
-- [ ] Entity `Customer`, ID als UUID (`symfony/uid`)
-- [ ] Felder: E-Mail, Passwort-Hash, Anrede, Vorname, Nachname, Geburtstag (alle Pflicht)
-- [ ] Anrede als Enum, Werte: Herr, Frau, Divers
-- [ ] Vorname, Nachname: nicht leer, max. 255 Zeichen
-- [ ] Geburtstag: Datum in Vergangenheit, Mindestalter 18 Jahre (Stichtag: aktuelles Datum über `symfony/clock`)
-- [ ] E-Mail normalisiert speichern: getrimmt, Kleinbuchstaben
-- [ ] E-Mail eindeutig in DB (Unique-Constraint)
-- [ ] Passwort nur als Hash (Symfony PasswordHasher), nie im Klartext
-- [ ] Feld Verifizierungsstatus (bestätigt ja/nein)
-- [ ] Feld Löschzeitpunkt (null = nicht gelöscht, Zeit über `symfony/clock`)
-- [ ] Feld ausstehende E-Mail (`pendingEmail`, null = keine), normalisiert wie E-Mail, nicht eindeutig
-- [ ] Doctrine-Migration
+- [x] Entity `Customer`, ID als UUID (`symfony/uid`)
+- [x] Felder: E-Mail, Passwort-Hash, Anrede, Vorname, Nachname, Geburtstag (alle Pflicht)
+- [x] Anrede als Enum, Werte: Herr, Frau, Divers
+- [x] Vorname, Nachname: nicht leer, max. 255 Zeichen
+- [x] Geburtstag: Datum in Vergangenheit, Mindestalter 18 Jahre (Stichtag: aktuelles Datum über `symfony/clock`)
+- [x] E-Mail normalisiert speichern: getrimmt, Kleinbuchstaben
+- [x] E-Mail eindeutig in DB (Unique-Constraint)
+- [x] Passwort nur als Hash (Symfony PasswordHasher), nie im Klartext
+- [x] Feld Verifizierungsstatus (bestätigt ja/nein)
+- [x] Feld Löschzeitpunkt (null = nicht gelöscht, Zeit über `symfony/clock`)
+- [x] Feld ausstehende E-Mail (`pendingEmail`, null = keine), normalisiert wie E-Mail, nicht eindeutig
+- [x] Doctrine-Migration
 
 ### 4. Mailversand
-- [ ] `symfony/mailer` installieren und konfigurieren
-- [ ] Mailpit als Docker-Compose-Service für Dev (Mail-Catcher, Web-UI)
-- [ ] Test-Umgebung: `null://`-Transport, Prüfung per Mailer-Assertions
-- [ ] Absenderadresse per `.env`
-- [ ] Mails auf Deutsch, Text-Mail
-- [ ] Basis-URL für Links in Mails per `.env` (`framework.router.default_uri`)
+- [x] `symfony/mailer` installieren und konfigurieren
+- [x] Mailpit als Docker-Compose-Service für Dev (Mail-Catcher, Web-UI)
+- [x] Test-Umgebung: `null://`-Transport, Prüfung per Mailer-Assertions
+- [x] Absenderadresse per `.env`
+- [x] Mails auf Deutsch, Text-Mail
+- [x] Basis-URL für Links in Mails per `.env` (`framework.router.default_uri`)
 
 ### 5. Registrierung
-- [ ] Öffentlich, ohne Login
-- [ ] Eingabe: E-Mail, Passwort, Anrede, Vorname, Nachname, Geburtstag
-- [ ] Validierung Stammdaten wie Abschnitt 3
-- [ ] Passwortregeln: Mindestlänge 12, max. 4096, `PasswordStrength` Stufe medium
-- [ ] Neuer Account: unbestätigt
-- [ ] Bestätigungs-E-Mail versenden
-- [ ] E-Mail eines aktiven (nicht gelöschten, bestätigt oder unbestätigt) Accounts vorhanden:
-  - [ ] HTTP 422, Feldfehler `email` in `violations` („E-Mail bereits vergeben“)
-  - [ ] Datensatz unverändert
-  - [ ] keine Mail
-- [ ] Eindeutigkeitsprüfung eigene Logik statt `UniqueEntity` (gelöschte Accounts sind nicht „vergeben“, sondern werden reaktiviert)
-- [ ] Ausstehende E-Mail eines anderen Customers reserviert die Adresse nicht
-- [ ] E-Mail eines gelöschten Accounts → gleichen Datensatz reaktivieren:
-  - [ ] alle Eingaben überschreiben Stammdaten inkl. Passwort
-  - [ ] Löschzeitpunkt entfernen
-  - [ ] ausstehende E-Mail entfernen
-  - [ ] Account unbestätigt
-  - [ ] neue Bestätigungs-E-Mail versenden
-- [ ] Rate Limit: 3 Anfragen / Stunde je IP
+- [x] Öffentlich, ohne Login
+- [x] Eingabe: E-Mail, Passwort, Anrede, Vorname, Nachname, Geburtstag
+- [x] Validierung Stammdaten wie Abschnitt 3
+- [x] Passwortregeln: Mindestlänge 12, max. 4096, `PasswordStrength` Stufe medium
+- [x] Neuer Account: unbestätigt
+- [x] Bestätigungs-E-Mail versenden
+- [x] E-Mail eines aktiven (nicht gelöschten, bestätigt oder unbestätigt) Accounts vorhanden:
+  - [x] HTTP 422, Feldfehler `email` in `violations` („E-Mail bereits vergeben“)
+  - [x] Datensatz unverändert
+  - [x] keine Mail
+- [x] Eindeutigkeitsprüfung eigene Logik statt `UniqueEntity` (gelöschte Accounts sind nicht „vergeben“, sondern werden reaktiviert)
+- [x] Ausstehende E-Mail eines anderen Customers reserviert die Adresse nicht
+- [x] E-Mail eines gelöschten Accounts → gleichen Datensatz reaktivieren:
+  - [x] alle Eingaben überschreiben Stammdaten inkl. Passwort
+  - [x] Löschzeitpunkt entfernen
+  - [x] ausstehende E-Mail entfernen
+  - [x] Account unbestätigt
+  - [x] neue Bestätigungs-E-Mail versenden
+- [x] Rate Limit: 3 Anfragen / Stunde je IP
 
 ### 6. E-Mail-Bestätigung (Registrierung und E-Mail-Änderung)
-- [ ] Umsetzung mit `symfonycasts/verify-email-bundle`
-- [ ] Eine Seite, eine API-Route für beide Fälle: Registrierung und E-Mail-Änderung
-- [ ] Bestätigungslink zeigt auf Web-Seite `/registrierung/bestaetigen` (Epic 2), Link-Daten als Query-Parameter, Basis-URL per `.env`
-- [ ] API-Endpoint `POST /api/v1/customers/verify-email`: öffentlich, nimmt Link-Daten entgegen, prüft Signatur und Ablauf
-- [ ] Link 24 h gültig ab Versand
-- [ ] Link an die zu bestätigende Adresse gebunden (Registrierung: E-Mail; Änderung: `pendingEmail`)
-- [ ] Erfolg → HTTP 204
-- [ ] Abgelaufener / manipulierter / ungültiger Link → HTTP 400, Problem Details, Account unverändert
-- [ ] Gelöschter Account → HTTP 400 wie ungültiger Link, Account unverändert
-- [ ] Fall Registrierung: gültiger Link → Account bestätigt
-- [ ] Fall E-Mail-Änderung: siehe Abschnitt 13
-- [ ] Neue Bestätigungs-E-Mail (Registrierung) anfordern per Route, Eingabe: E-Mail
-- [ ] Anforderung: Antwort immer gleich, unabhängig von Existenz/Status der E-Mail (kein Enumeration-Leak)
-- [ ] Mail nur bei unbestätigtem, nicht gelöschtem Account
-- [ ] Rate Limit Anforderung: 3 / Stunde je IP
+- [x] Umsetzung mit `symfonycasts/verify-email-bundle`
+- [x] Eine Seite, eine API-Route für beide Fälle: Registrierung und E-Mail-Änderung
+- [x] Bestätigungslink zeigt auf Web-Seite `/registrierung/bestaetigen` (Epic 2), Link-Daten als Query-Parameter, Basis-URL per `.env`
+- [x] API-Endpoint `POST /api/v1/customers/verify-email`: öffentlich, nimmt Link-Daten entgegen, prüft Signatur und Ablauf
+- [x] Link 24 h gültig ab Versand
+- [x] Link an die zu bestätigende Adresse gebunden (Registrierung: E-Mail; Änderung: `pendingEmail`)
+- [x] Erfolg → HTTP 204
+- [x] Abgelaufener / manipulierter / ungültiger Link → HTTP 400, Problem Details, Account unverändert
+- [x] Gelöschter Account → HTTP 400 wie ungültiger Link, Account unverändert
+- [x] Fall Registrierung: gültiger Link → Account bestätigt
+- [x] Fall E-Mail-Änderung: siehe Abschnitt 13
+- [x] Neue Bestätigungs-E-Mail (Registrierung) anfordern per Route, Eingabe: E-Mail
+- [x] Anforderung: Antwort immer gleich, unabhängig von Existenz/Status der E-Mail (kein Enumeration-Leak)
+- [x] Mail nur bei unbestätigtem, nicht gelöschtem Account
+- [x] Rate Limit Anforderung: 3 / Stunde je IP
 
 ### 7. Login (JWT)
-- [ ] Login per `json_login` + `lexik/jwt-authentication-bundle`, E-Mail + Passwort
-- [ ] Refresh-Token per `gesdinet/jwt-refresh-token-bundle`
-- [ ] Access-Token 15 min, Refresh-Token 30 Tage
-- [ ] Nur bestätigte, nicht gelöschte Customer (`UserChecker`)
-- [ ] Login nur mit aktueller E-Mail, nicht mit ausstehender E-Mail
-- [ ] Unbestätigt / gelöscht / falsche Daten → einheitliche Antwort „Login fehlgeschlagen“, HTTP 401, Problem Details
-- [ ] Login-Throttling: 5 Versuche / 15 min je E-Mail + IP (`login_throttling`, Rate Limiter)
+- [x] Login per `json_login` + `lexik/jwt-authentication-bundle`, E-Mail + Passwort
+- [x] Refresh-Token per `gesdinet/jwt-refresh-token-bundle`
+- [x] Access-Token 15 min, Refresh-Token 30 Tage
+- [x] Nur bestätigte, nicht gelöschte Customer (`UserChecker`)
+- [x] Login nur mit aktueller E-Mail, nicht mit ausstehender E-Mail
+- [x] Unbestätigt / gelöscht / falsche Daten → einheitliche Antwort „Login fehlgeschlagen“, HTTP 401, Problem Details
+- [x] Login-Throttling: 5 Versuche / 15 min je E-Mail + IP (`login_throttling`, Rate Limiter)
 
 ### 8. Logout
-- [ ] Logout-Route
-- [ ] Refresh-Token invalidieren; Access-Token läuft regulär ab, keine Blocklist
+- [x] Logout-Route
+- [x] Refresh-Token invalidieren; Access-Token läuft regulär ab, keine Blocklist
 
 ### 9. Passwort vergessen
-- [ ] Umsetzung mit `symfonycasts/reset-password-bundle`
-- [ ] Reset anfordern per E-Mail-Adresse
-- [ ] Antwort immer gleich, unabhängig von Existenz/Status der E-Mail (kein Enumeration-Leak)
-- [ ] Reset nur für bestätigte, nicht gelöschte Accounts
-- [ ] Reset-Link per E-Mail, Ziel Web-Seite `/passwort-zuruecksetzen` (Epic 2), Token als Query-Parameter
-- [ ] Reset-Link 1 h gültig
-- [ ] Neues Passwort per Token setzen, Passwortregeln wie Registrierung
-- [ ] Danach alle Refresh-Tokens des Customers invalidieren
-- [ ] Rate Limit Anforderung: 3 / Stunde je IP
+- [x] Umsetzung mit `symfonycasts/reset-password-bundle`
+- [x] Reset anfordern per E-Mail-Adresse
+- [x] Antwort immer gleich, unabhängig von Existenz/Status der E-Mail (kein Enumeration-Leak)
+- [x] Reset nur für bestätigte, nicht gelöschte Accounts
+- [x] Reset-Link per E-Mail, Ziel Web-Seite `/passwort-zuruecksetzen` (Epic 2), Token als Query-Parameter
+- [x] Reset-Link 1 h gültig
+- [x] Neues Passwort per Token setzen, Passwortregeln wie Registrierung
+- [x] Danach alle Refresh-Tokens des Customers invalidieren
+- [x] Rate Limit Anforderung: 3 / Stunde je IP
 
 ### 10. Passwort ändern
-- [ ] Nur als Customer angemeldet
-- [ ] Eingabe: aktuelles Passwort (`currentPassword`), neues Passwort
-- [ ] Aktuelles Passwort fehlt / falsch → HTTP 422, Feldfehler `currentPassword`
-- [ ] Passwortregeln wie Registrierung
-- [ ] Danach alle Refresh-Tokens des Customers invalidieren
+- [x] Nur als Customer angemeldet
+- [x] Eingabe: aktuelles Passwort (`currentPassword`), neues Passwort
+- [x] Aktuelles Passwort fehlt / falsch → HTTP 422, Feldfehler `currentPassword`
+- [x] Passwortregeln wie Registrierung
+- [x] Danach alle Refresh-Tokens des Customers invalidieren
 
 ### 11. Konto löschen
-- [ ] Nur als Customer angemeldet, nur eigenes Konto
-- [ ] `DELETE /api/v1/me`, aktuelles Passwort (`currentPassword`) im Request-Body
-- [ ] Passwort fehlt / falsch → HTTP 422, Feldfehler `currentPassword`
-- [ ] Soft Delete: Löschzeitpunkt setzen, kein physisches Löschen
-- [ ] E-Mail bleibt gespeichert
-- [ ] Alle Refresh-Tokens des Customers invalidieren
+- [x] Nur als Customer angemeldet, nur eigenes Konto
+- [x] `DELETE /api/v1/me`, aktuelles Passwort (`currentPassword`) im Request-Body
+- [x] Passwort fehlt / falsch → HTTP 422, Feldfehler `currentPassword`
+- [x] Soft Delete: Löschzeitpunkt setzen, kein physisches Löschen
+- [x] E-Mail bleibt gespeichert
+- [x] Alle Refresh-Tokens des Customers invalidieren
 
 ### 12. Profil
-- [ ] Nur als Customer angemeldet, nur eigenes Profil
-- [ ] `GET /api/v1/me`: Felder ID, E-Mail, `pendingEmail` (null, wenn keine), Anrede, Vorname, Nachname, Geburtstag
-- [ ] `GET /api/v1/me`: nie Passwort-Hash
-- [ ] `PATCH /api/v1/me`: änderbar Anrede, Vorname, Nachname, Geburtstag, E-Mail
-- [ ] `PATCH`-Format: `application/json`, nur gesendete Felder geändert
-- [ ] `PATCH`: Feld mit `null` → HTTP 422
-- [ ] `PATCH`: Antwort HTTP 200 mit aktualisiertem Profil (Felder wie `GET`)
-- [ ] `PATCH`: ein Fehler (Validierung, Rate Limit) → keine Änderung an keinem Feld, keine Mail
-- [ ] Validierung wie Registrierung (Abschnitt 3)
-- [ ] E-Mail-Änderung: Abschnitt 13
+- [x] Nur als Customer angemeldet, nur eigenes Profil
+- [x] `GET /api/v1/me`: Felder ID, E-Mail, `pendingEmail` (null, wenn keine), Anrede, Vorname, Nachname, Geburtstag
+- [x] `GET /api/v1/me`: nie Passwort-Hash
+- [x] `PATCH /api/v1/me`: änderbar Anrede, Vorname, Nachname, Geburtstag, E-Mail
+- [x] `PATCH`-Format: `application/json`, nur gesendete Felder geändert
+- [x] `PATCH`: Feld mit `null` → HTTP 422
+- [x] `PATCH`: Antwort HTTP 200 mit aktualisiertem Profil (Felder wie `GET`)
+- [x] `PATCH`: ein Fehler (Validierung, Rate Limit) → keine Änderung an keinem Feld, keine Mail
+- [x] Validierung wie Registrierung (Abschnitt 3)
+- [x] E-Mail-Änderung: Abschnitt 13
 
 ### 13. E-Mail-Änderung
-- [ ] Nur angemeldeter, nicht gelöschter Customer
-- [ ] Per `PATCH /api/v1/me`, Feld `email`
-- [ ] Neue E-Mail normalisiert (getrimmt, Kleinbuchstaben)
-- [ ] `email` = aktuelle E-Mail → keine E-Mail-Änderung, kein Fehler, `currentPassword` nicht nötig, keine Mail, `pendingEmail` unverändert
-- [ ] `email` ≠ aktuelle E-Mail → E-Mail-Änderung:
-  - [ ] `currentPassword` Pflicht; fehlt / falsch → HTTP 422, Feldfehler `currentPassword`
-  - [ ] Neue E-Mail gehört aktivem oder gelöschtem Account → HTTP 422, Feldfehler `email` („E-Mail bereits vergeben“), keine Mail
-  - [ ] Ausstehende E-Mail eines anderen Customers reserviert die Adresse nicht
-  - [ ] Neue E-Mail als `pendingEmail` speichern; aktuelle E-Mail bleibt gültig bis zur Bestätigung
-  - [ ] Bestätigungs-E-Mail an neue Adresse, Link wie Registrierung (Abschnitt 6: Seite `/registrierung/bestaetigen`, `POST /api/v1/customers/verify-email`, 24 h)
-  - [ ] Keine Mail an alte Adresse
-  - [ ] Login bleibt aktiv: keine Invalidierung von Refresh-Tokens
-- [ ] Erneutes `PATCH` mit anderer E-Mail → `pendingEmail` ersetzt, neue Mail, alter Link ungültig
-- [ ] Erneutes `PATCH` mit `email` = `pendingEmail` → neue Bestätigungs-E-Mail, alter Link ungültig
-- [ ] Rate Limit: 3 / Stunde je Customer für `PATCH` mit E-Mail-Änderung (`email` ≠ aktuelle E-Mail); Überschreitung → HTTP 429, Problem Details
-- [ ] Bestätigung (Abschnitt 6) mit gültigem Link für `pendingEmail`:
-  - [ ] Eindeutigkeit erneut prüfen; E-Mail inzwischen von aktivem oder gelöschtem Account belegt → HTTP 400, Problem Details, `email` unverändert, `pendingEmail` = null
-  - [ ] sonst: `email` = bisherige `pendingEmail`, `pendingEmail` = null
-  - [ ] Login bleibt aktiv: vorhandene Access-Tokens (bis Ablauf) und Refresh-Tokens weiter gültig
-- [ ] Link für ersetzte oder bereits bestätigte `pendingEmail` → HTTP 400 wie ungültiger Link
+- [x] Nur angemeldeter, nicht gelöschter Customer
+- [x] Per `PATCH /api/v1/me`, Feld `email`
+- [x] Neue E-Mail normalisiert (getrimmt, Kleinbuchstaben)
+- [x] `email` = aktuelle E-Mail → keine E-Mail-Änderung, kein Fehler, `currentPassword` nicht nötig, keine Mail, `pendingEmail` unverändert
+- [x] `email` ≠ aktuelle E-Mail → E-Mail-Änderung:
+  - [x] `currentPassword` Pflicht; fehlt / falsch → HTTP 422, Feldfehler `currentPassword`
+  - [x] Neue E-Mail gehört aktivem oder gelöschtem Account → HTTP 422, Feldfehler `email` („E-Mail bereits vergeben“), keine Mail
+  - [x] Ausstehende E-Mail eines anderen Customers reserviert die Adresse nicht
+  - [x] Neue E-Mail als `pendingEmail` speichern; aktuelle E-Mail bleibt gültig bis zur Bestätigung
+  - [x] Bestätigungs-E-Mail an neue Adresse, Link wie Registrierung (Abschnitt 6: Seite `/registrierung/bestaetigen`, `POST /api/v1/customers/verify-email`, 24 h)
+  - [x] Keine Mail an alte Adresse
+  - [x] Login bleibt aktiv: keine Invalidierung von Refresh-Tokens
+- [x] Erneutes `PATCH` mit anderer E-Mail → `pendingEmail` ersetzt, neue Mail, alter Link ungültig
+- [x] Erneutes `PATCH` mit `email` = `pendingEmail` → neue Bestätigungs-E-Mail, alter Link ungültig
+- [x] Rate Limit: 3 / Stunde je Customer für `PATCH` mit E-Mail-Änderung (`email` ≠ aktuelle E-Mail); Überschreitung → HTTP 429, Problem Details
+- [x] Bestätigung (Abschnitt 6) mit gültigem Link für `pendingEmail`:
+  - [x] Eindeutigkeit erneut prüfen; E-Mail inzwischen von aktivem oder gelöschtem Account belegt → HTTP 400, Problem Details, `email` unverändert, `pendingEmail` = null
+  - [x] sonst: `email` = bisherige `pendingEmail`, `pendingEmail` = null
+  - [x] Login bleibt aktiv: vorhandene Access-Tokens (bis Ablauf) und Refresh-Tokens weiter gültig
+- [x] Link für ersetzte oder bereits bestätigte `pendingEmail` → HTTP 400 wie ungültiger Link
 
 ### 14. Fehlerformat
-- [ ] Alle API-Fehler als `application/problem+json` nach RFC 9457
-- [ ] Fachliche Fehler mit stabilem `type`-Wert je Fehlerart (zentral definiert, z. B. Enum)
-- [ ] Validierungsfehler (HTTP 422): Feldfehler in Erweiterung `violations` (Feldpfad + Meldung)
-- [ ] Fehlerformat inkl. `type`-Werte und `violations` in OpenAPI (`nelmio/api-doc-bundle`) dokumentiert
+- [x] Alle API-Fehler als `application/problem+json` nach RFC 9457
+- [x] Fachliche Fehler mit stabilem `type`-Wert je Fehlerart (zentral definiert, z. B. Enum)
+- [x] Validierungsfehler (HTTP 422): Feldfehler in Erweiterung `violations` (Feldpfad + Meldung)
+- [x] Fehlerformat inkl. `type`-Werte und `violations` in OpenAPI (`nelmio/api-doc-bundle`) dokumentiert
 
 ### 15. Routen
-- [ ] `POST /api/v1/customers` – Registrierung (201)
-- [ ] `POST /api/v1/customers/verify-email` – E-Mail bestätigen, Registrierung und E-Mail-Änderung (204)
-- [ ] `POST /api/v1/customers/verify-email/resend` – Bestätigung erneut senden
-- [ ] `POST /api/v1/auth/login` – Login (JWT)
-- [ ] `POST /api/v1/auth/token/refresh` – Token erneuern
-- [ ] `POST /api/v1/auth/logout` – Logout
-- [ ] `POST /api/v1/auth/password-reset` – Reset anfordern
-- [ ] `POST /api/v1/auth/password-reset/confirm` – neues Passwort mit Token
-- [ ] `PUT /api/v1/me/password` – Passwort ändern (204)
-- [ ] `GET /api/v1/me` – Profil anzeigen (200)
-- [ ] `PATCH /api/v1/me` – Profil ändern, inkl. E-Mail-Änderung (200)
-- [ ] `DELETE /api/v1/me` – Konto löschen (204)
-- [ ] Alle Routen in OpenAPI dokumentiert
+- [x] `POST /api/v1/customers` – Registrierung (201)
+- [x] `POST /api/v1/customers/verify-email` – E-Mail bestätigen, Registrierung und E-Mail-Änderung (204)
+- [x] `POST /api/v1/customers/verify-email/resend` – Bestätigung erneut senden
+- [x] `POST /api/v1/auth/login` – Login (JWT)
+- [x] `POST /api/v1/auth/token/refresh` – Token erneuern
+- [x] `POST /api/v1/auth/logout` – Logout
+- [x] `POST /api/v1/auth/password-reset` – Reset anfordern
+- [x] `POST /api/v1/auth/password-reset/confirm` – neues Passwort mit Token
+- [x] `PUT /api/v1/me/password` – Passwort ändern (204)
+- [x] `GET /api/v1/me` – Profil anzeigen (200)
+- [x] `PATCH /api/v1/me` – Profil ändern, inkl. E-Mail-Änderung (200)
+- [x] `DELETE /api/v1/me` – Konto löschen (204)
+- [x] Alle Routen in OpenAPI dokumentiert
 
 ### 16. Technische Klärung (`symfony_architect`, vor Umsetzung)
-- [ ] Kompatibilität `symfonycasts/verify-email-bundle` und `symfonycasts/reset-password-bundle` mit Symfony 8 / PHP 8.5 prüfen; inkompatibel → stoppen, Rückfrage
-- [ ] Signierte URL auf Web-Routen, die erst in Epic 2 entstehen (`/registrierung/bestaetigen`, `/passwort-zuruecksetzen`)
-- [ ] Eindeutigkeitsprüfung eigene Logik statt `UniqueEntity`: bei Registrierung (Reaktivierung gelöschter Accounts), bei E-Mail-Änderung und erneut bei Bestätigung der `pendingEmail`; Race Conditions über Unique-Constraint abfangen
-- [ ] Gemeinsame Bestätigungsroute: Unterscheidung Registrierung / E-Mail-Änderung anhand signierter Adresse (E-Mail vs. `pendingEmail`)
-- [ ] Alten Link ungültig machen bei erneutem `PATCH` mit gleicher `pendingEmail` (Signatur allein reicht nicht; z. B. Anforderungszeitpunkt speichern und in Signatur aufnehmen)
-- [ ] Login bleibt nach E-Mail-Änderung aktiv: User-Identifier in JWT und gesdinet-Refresh-Token (aktuell E-Mail) muss Änderung überstehen (z. B. Identifier = UUID, Login-Feld weiter E-Mail, oder Refresh-Tokens auf neue E-Mail umschreiben)
-- [ ] Firewall-/Provider-Design ohne Rollen (Entity-Provider `Customer`, `getRoles()`)
+- [x] Kompatibilität `symfonycasts/verify-email-bundle` und `symfonycasts/reset-password-bundle` mit Symfony 8 / PHP 8.5 prüfen; inkompatibel → stoppen, Rückfrage
+- [x] Signierte URL auf Web-Routen, die erst in Epic 2 entstehen (`/registrierung/bestaetigen`, `/passwort-zuruecksetzen`)
+- [x] Eindeutigkeitsprüfung eigene Logik statt `UniqueEntity`: bei Registrierung (Reaktivierung gelöschter Accounts), bei E-Mail-Änderung und erneut bei Bestätigung der `pendingEmail`; Race Conditions über Unique-Constraint abfangen
+- [x] Gemeinsame Bestätigungsroute: Unterscheidung Registrierung / E-Mail-Änderung anhand signierter Adresse (E-Mail vs. `pendingEmail`)
+- [x] Alten Link ungültig machen bei erneutem `PATCH` mit gleicher `pendingEmail` (Signatur allein reicht nicht; z. B. Anforderungszeitpunkt speichern und in Signatur aufnehmen)
+- [x] Login bleibt nach E-Mail-Änderung aktiv: User-Identifier in JWT und gesdinet-Refresh-Token (aktuell E-Mail) muss Änderung überstehen (z. B. Identifier = UUID, Login-Feld weiter E-Mail, oder Refresh-Tokens auf neue E-Mail umschreiben)
+- [x] Firewall-/Provider-Design ohne Rollen (Entity-Provider `Customer`, `getRoles()`)
 
 ## Akzeptanzkriterien
 - Registrierung mit gültigen Daten → HTTP 201, Account angelegt, unbestätigt, Bestätigungs-E-Mail versendet
@@ -255,13 +255,94 @@ Als Besucher will ich mich als Customer registrieren, per E-Mail bestätigen, an
 - Migration vorhanden
 - PHPUnit, PHPStan (Level 8), PHPCS (PSR-12) grün
 
+## Umsetzungsstand
+
+### Erledigt
+- Entwurf (`symfony_architect`)
+- TDD-Zyklen 0–10 (`php_unit` Red → `implementer` Green)
+- Verifikation: AK-Zuordnung vollständig
+- Quality-Gate
+- Fachreviews je 1×: architecture, clean_code, design, security, testquality
+- Konsolidierung `main_reviewer`: Urteil `nacharbeit` (1 Major: OpenAPI-Schema `PATCH /me` alle Felder required)
+- Nacharbeit erledigt, vom Haupt-Agent geprüft:
+  - OpenAPI `UpdateProfileRequest` ohne required
+  - `ProfileResponse.pendingEmail` required + nullable
+  - 400 verify-email: `email-already-taken` dokumentiert
+  - Mailpit-UI nur `127.0.0.1`, Port 1025 nicht veröffentlicht
+  - Kommentar `config/routes/security.yaml` korrigiert
+  - OpenAPI-summaries Delete / Logout
+  - Zusatztest: Prüfreihenfolge `PATCH` (Passwort vor E-Mail-vergeben)
+  - Zusatztest: Passwort-Grenzwerte 12 / 4096
+- Hinweis: damals Harness mit `php_unit`/`implementer` und 5 Fachreviewern; ab jetzt `developer` + `code_reviewer`.
+- `composer update 'symfony/*'` erledigt (2026-11-26): Symfony-Pakete auf 8.1.12, `composer audit` ohne Befund
+- Stand:
+  - Quality-Gate erneut grün nach Update: 259 Tests, PHPStan, PHPCS, Audit, Schema
+  - 259 Tests grün
+  - PHPStan Level 8 ok
+  - PHPCS ok
+  - Schema in sync
+  - Manueller Durchlauf ok: Registrierung → Mailpit → Bestätigung → Login → `/me` → Löschen
+
+### Technische Festlegungen (Umsetzung)
+- Problem-`type`: `/problems/<slug>`
+- Resend + Reset-Anforderung: HTTP 202, leer
+- Logout: HTTP 204, auch bei unbekanntem Token
+- Registrierung: HTTP 201 + Profil
+- JSON camelCase (`refreshToken`, `newPassword`, `currentPassword`)
+- Anrede-Werte: `herr` / `frau` / `divers`
+- Login-Antwort: `{token, refreshToken}`
+- Login: eigene Firewall `api_login`; Throttling zählt nur Login-Fehlschläge
+- JWT-Kennung = Customer-UUID
+- Reset-Bundle-Drosselung: 300 s je Account + 3 / h je IP
+- Test-JWT-Schlüssel: `config/jwt/test/*.pem` (gitignored, erzeugt durch `composer test`)
+- Epic 2, Pflicht für Seiten:
+  - Routennamen übernehmen: `web_email_verification` (`GET /registrierung/bestaetigen`), `web_password_reset` (`GET /passwort-zuruecksetzen`)
+  - YAML-Routen in `config/routes/frontend_links.yaml` ersetzen
+  - Query-Parameter an API weitergeben: `id, purpose, nonce, expires, token, signature` bzw. `token`
+- Passwortregel min. 12 + `PasswordStrength` medium: reines ASCII-Passwort braucht praktisch ≥ 13 Zeichen (oder Nicht-ASCII-Zeichen)
+
+### Offene Schritte
+- [x] 1. Abschluss: Ergebnis an User (Haupt-Agent)
+- [x] 2. User-Freigabe der Umsetzung
+- [ ] 3. Commit nur auf User-Auftrag (Skill `commit`)
+- [ ] 4. Status `finished` (Haupt-Agent, nach Commit)
+
+### Offene User-/PO-Entscheidungen (nicht blockierend für E1-F2, ggf. eigene Stories)
+- Rate Limit für `currentPassword` bei `PUT /me/password` und `DELETE /me` (z. B. 5 / 15 min je Customer)
+- `symfony/lock` (atomare Rate Limiter): nicht im Tech-Stack
+- `symfony/messenger` (asynchroner Mailversand, beseitigt Timing-Enumeration bei Resend/Reset): nicht im Tech-Stack
+- Deployment: `trusted_proxies` / `trusted_hosts`
+- Timing beim Login: Dummy-Hash ODER Restrisiko
+- Passwortregel 12 Zeichen + medium: so lassen ODER anpassen
+- Architektur: `App\Customer` von `App\Api` entkoppeln (eigene Eingabeobjekte, Domänen-Exceptions) vor Epic 2
+
+### Offene Minor-Befunde (optional, eigene Aufräum-Story)
+- Clean Code:
+  - Routen-Konstante doppelt
+  - Meldungen `currentPassword` 3×
+  - Constraints Register / UpdateProfile doppelt
+  - Name `EmailAlreadyTaken`
+  - `register()` zu lang
+  - „18“ hart in Adult-Meldung
+- API-Doku:
+  - required / format / enum in Request-DTOs fehlen
+  - 400 / 415 nicht überall dokumentiert
+  - 201 ohne `Location`
+  - 202 mit `text/html`
+  - Login mit `text/plain` → 404 statt 415
+  - Typfehler-Meldungen englisch
+- Sonstiges:
+  - Index auf `refresh_tokens.username`
+  - `PasswordHasherFactoryInterface` statt `UserPasswordHasherInterface`
+  - `access_control` ohne `methods: [POST]`
+
 ## Entscheidungen
 - Dateiname / ID → `E1-F2`, Datei `E1-F2-customer.md`
 - Begriff Customer vs. User → Entity `Customer`; Begriff überall Customer
 - Rollen (projektweit) → keine Rollen; Zugriff = als Customer angemeldet (`IS_AUTHENTICATED_FULLY`); objektbezogene Rechte per Voter; `getRoles()` ohne fachliche Rolle, Details `symfony_architect`
 - Admin → entfällt projektweit (User-Vorgabe): keine Admin-Entity, keine Admin-Firewall, kein `/admin`
 - Pflichtfelder → E-Mail, Passwort, Anrede, Vorname, Nachname, Geburtstag
-- E-Mail-Normalisierung → ja, getrimmt + Kleinbuchstaben
+- E-Mail-Normalisierung → ja, getrimmt + Kleinbuchstaben; überall: Registrierung, Login, `PATCH`, Reset, Resend
 - Mailversand Komponente → `symfony/mailer` (Tech-Stack)
 - Mailversand Dev → Mailpit (Tech-Stack)
 - Mail-Inhalt → Absender per `.env`, Deutsch, Text-Mail
@@ -308,6 +389,7 @@ Als Besucher will ich mich als Customer registrieren, per E-Mail bestätigen, an
 - Rate Limit E-Mail-Änderung – Zählung (PO-Entscheidung) → zählt `PATCH` mit `email` ≠ aktueller E-Mail; Überschreitung → HTTP 429, gesamter `PATCH` ohne Änderung
 - Gelöschter Account mit offener `pendingEmail` (PO-Entscheidung) → Bestätigung abgelehnt; Reaktivierung setzt `pendingEmail` = null
 - Umsetzung (User-Vorgabe) → Symfony-Standardlösungen bevorzugen; Eigenbau nur für JSON-API-Schicht, Problem Details, Soft Delete / Reaktivierung, ausstehende E-Mail
+- Account-Pre-Hijacking (User-Entscheidung) → Restrisiko akzeptiert, keine Umsetzung; Re-Registrierung auf unbestätigtes Konto weiterhin HTTP 422 „E-Mail bereits vergeben“
 
 ## Offene Fragen
 > Antworten direkt unter die Frage schreiben.
@@ -315,81 +397,17 @@ Als Besucher will ich mich als Customer registrieren, per E-Mail bestätigen, an
 ## Developer-Prompt
 ```text
 ZIEL
-Customer-Backend als REST-API unter /api/v1: Registrierung mit E-Mail-Bestätigung, Login (JWT + Refresh-Token), Logout, Passwort vergessen/ändern, Profil anzeigen/ändern inkl. E-Mail-Änderung mit Bestätigung, Konto löschen (Soft Delete). Keine Rollen, kein Admin, kein Frontend.
+Customer-Backend als REST-API unter /api/v1 (Registrierung, Login, Kontoverwaltung, Profil), siehe Aufgaben 1–16 und Akzeptanzkriterien der Datei.
 
-KONTEXT
-- Backlog: BACKLOG/E1-F2-customer.md (nur lesen; vollständige Aufgaben, AK, Entscheidungen dort).
-- Voraussetzung E1-F1 (Backend-Setup: Docker, Symfony, Lexik JWT, gesdinet, nelmio, Foundry, DAMA) ist umgesetzt.
-- Tech-Stack: CLAUDE.md. Symfony 8.x, PHP 8.5, PostgreSQL. Alle Befehle im Container.
-- Fachbegriffe: glossar.md (Customer, Bestätigter Account, Soft Delete, Reaktivierung, Problem Details, Ausstehende E-Mail).
-- Relevante Dateien: config/packages/security.yaml, config/packages/lexik_jwt_authentication.yaml, config/packages/gesdinet_jwt_refresh_token.yaml, config/packages/rate_limiter.yaml, compose.yaml (Mailpit), .env, migrations/, src/, tests/.
-- Web-Seiten /registrierung/bestaetigen und /passwort-zuruecksetzen entstehen erst in Epic 2; Links in Mails zeigen bereits darauf (Basis-URL per .env, framework.router.default_uri).
+VORAB / RISIKEN
+- Aufgabe 16 zuerst klären (symfony_architect). Bundles inkompatibel mit Symfony 8 / PHP 8.5 → stoppen, Rückfrage.
+- Web-Seiten /registrierung/bestaetigen und /passwort-zuruecksetzen existieren erst in Epic 2; Links in Mails zeigen schon darauf.
 
-VORAB: TECHNISCHE KLÄRUNG (symfony_architect)
-1. Kompatibilität symfonycasts/verify-email-bundle und symfonycasts/reset-password-bundle mit Symfony 8 / PHP 8.5. Inkompatibel → STOPPEN, Rückfrage.
-2. Signierte URL auf Web-Routen, die noch nicht existieren (/registrierung/bestaetigen, /passwort-zuruecksetzen).
-3. Eindeutigkeitsprüfung eigene Logik statt UniqueEntity: Registrierung (Reaktivierung gelöschter Accounts), E-Mail-Änderung, erneut bei Bestätigung der pendingEmail; Race Conditions über Unique-Constraint abfangen. pendingEmail anderer Customer reserviert keine Adresse.
-4. Gemeinsame Bestätigungsroute: Unterscheidung Registrierung / E-Mail-Änderung anhand signierter Adresse (email vs. pendingEmail).
-5. Alter Link ungültig bei erneutem PATCH mit gleicher pendingEmail (z. B. Anforderungszeitpunkt speichern und in Signatur aufnehmen).
-6. Login bleibt nach E-Mail-Änderung aktiv: User-Identifier in JWT und gesdinet-Refresh-Token muss E-Mail-Wechsel überstehen (z. B. Identifier = UUID bei Login-Feld E-Mail, oder Refresh-Tokens umschreiben).
-7. Firewall-/Provider-Design ohne Rollen (Entity-Provider Customer, getRoles() ohne fachliche Rolle, IS_AUTHENTICATED_FULLY).
+VORGABEN
+- Symfony-Standard bevorzugen (Entscheidung „Umsetzung“): make:user, verify-email-/reset-password-Bundle nur als Logik mit JSON-Controllern, json_login, login_throttling, UserChecker, Validator-Constraints, #[MapRequestPayload].
+- Eigenbau nur: JSON-API-Schicht, Problem Details, Soft Delete / Reaktivierung, pendingEmail.
+- Jedes AK durch Test abgedeckt, Ausnahme Mailpit (manuell).
 
-UMSETZUNG: SYMFONY-STANDARD BEVORZUGEN
-- make:user (Entity Customer, Login-Feld E-Mail, PasswordHasher).
-- make:registration-form / symfonycasts/verify-email-bundle für Bestätigungslink (nur Verify-Logik übernehmen; JSON-Controller statt Formular/Twig).
-- make:reset-password / symfonycasts/reset-password-bundle für Passwort vergessen (JSON-Controller statt Formular/Twig).
-- json_login + lexik/jwt-authentication-bundle für Login; gesdinet/jwt-refresh-token-bundle für Refresh/Logout.
-- login_throttling für Login-Drosselung; symfony/rate-limiter für übrige Limits.
-- UserChecker für "nur bestätigt und nicht gelöscht".
-- Validator-Constraints: PasswordStrength, Length, NotBlank, Email usw.; #[MapRequestPayload] für DTOs.
-- Eigenbau nur wo Standard nicht reicht: JSON-API-Schicht (Controller, DTOs), Problem Details (RFC 9457), Soft Delete / Reaktivierung, ausstehende E-Mail (pendingEmail).
-- Keine Rollen, kein Admin, keine role_hierarchy, keine ROLE_*-Regeln.
-
-AUFGABEN
-1. Entity Customer: UUID (symfony/uid); E-Mail (normalisiert: trim + lowercase, Unique-Constraint), Passwort-Hash, Anrede (Enum Herr/Frau/Divers), Vorname, Nachname (nicht leer, max. 255), Geburtstag (Vergangenheit, Mindestalter 18 über symfony/clock), Verifizierungsstatus, Löschzeitpunkt (null = aktiv), pendingEmail (null, normalisiert, nicht eindeutig). Migration.
-2. Mail: symfony/mailer, Mailpit als Compose-Service (Dev), null://-Transport im Test, Absender per .env, Deutsch, Text-Mail.
-3. Security: Firewall ^/api stateless, JWT, Entity-Provider Customer. Öffentlich (PUBLIC_ACCESS): Registrierung, verify-email, resend, Login, Token-Refresh, Password-Reset (+ confirm). Übrige: IS_AUTHENTICATED_FULLY.
-4. Registrierung POST /api/v1/customers (201): Pflichtfelder E-Mail, Passwort (min. 12, max. 4096, PasswordStrength medium), Anrede, Vorname, Nachname, Geburtstag. Account unbestätigt, Bestätigungs-Mail. E-Mail eines aktiven Accounts → 422, violations.email „E-Mail bereits vergeben“, keine Änderung, keine Mail. E-Mail eines gelöschten Accounts → Reaktivierung: gleicher Datensatz, alle Daten inkl. Passwort überschrieben, Löschzeitpunkt null, pendingEmail null, unbestätigt, neue Mail. Rate Limit 3/h je IP.
-5. Bestätigung POST /api/v1/customers/verify-email (öffentlich, 204): eine Route + eine Seite (/registrierung/bestaetigen) für Registrierung UND E-Mail-Änderung. Link 24 h, an zu bestätigende Adresse gebunden. Registrierung → Account bestätigt. E-Mail-Änderung → Eindeutigkeit erneut prüfen; vergeben → 400, pendingEmail = null; sonst email = pendingEmail, pendingEmail = null. Ungültig/abgelaufen/manipuliert/gelöscht/ersetzte pendingEmail → 400 Problem Details, eigener type je Fehlerart.
-6. Resend POST /api/v1/customers/verify-email/resend: Eingabe E-Mail, Antwort immer gleich, Mail nur bei unbestätigtem, nicht gelöschtem Account, 3/h je IP.
-7. Login POST /api/v1/auth/login (json_login, Lexik): Access 15 min, Refresh 30 Tage (gesdinet, POST /api/v1/auth/token/refresh). Nur bestätigt + nicht gelöscht (UserChecker). Nur aktuelle E-Mail, nicht pendingEmail. Fehler einheitlich 401 „Login fehlgeschlagen“, Problem Details. Throttling 5/15 min je E-Mail + IP.
-8. Logout POST /api/v1/auth/logout: Refresh-Token invalidieren, keine Access-Token-Blocklist.
-9. Passwort vergessen POST /api/v1/auth/password-reset + /confirm: Antwort immer gleich, Mail nur bei bestätigtem, nicht gelöschtem Account, Link auf /passwort-zuruecksetzen (Token als Query-Parameter), 1 h, Passwortregeln wie Registrierung, danach alle Refresh-Tokens invalidieren, 3/h je IP.
-10. Passwort ändern PUT /api/v1/me/password (204): currentPassword + neues Passwort; currentPassword fehlt/falsch → 422 violations.currentPassword; danach alle Refresh-Tokens invalidieren.
-11. Konto löschen DELETE /api/v1/me (204): currentPassword im Body; fehlt/falsch → 422 violations.currentPassword; Soft Delete (Löschzeitpunkt), E-Mail bleibt, alle Refresh-Tokens invalidieren.
-12. Profil GET /api/v1/me (200): ID, email, pendingEmail (null wenn keine), Anrede, Vorname, Nachname, Geburtstag; nie Passwort-Hash.
-13. Profil PATCH /api/v1/me (200, Body wie GET): application/json, nur gesendete Felder, null → 422; ein Fehler → keine Änderung an keinem Feld, keine Mail.
-14. E-Mail-Änderung (PATCH-Feld email, nur angemeldet + nicht gelöscht):
-    - email = aktuelle E-Mail → keine Änderung, kein Fehler, kein currentPassword nötig, keine Mail.
-    - email ≠ aktuelle E-Mail → currentPassword Pflicht (fehlt/falsch → 422); vergeben (aktiv oder gelöscht) → 422 violations.email; sonst pendingEmail setzen, Bestätigungs-Mail an neue Adresse (gleicher Link/Route wie Registrierung), alte E-Mail bleibt gültig.
-    - email = pendingEmail → neue Mail, alter Link ungültig. Andere neue E-Mail → pendingEmail ersetzt, alter Link ungültig.
-    - Keine Mail an alte Adresse. Keine Invalidierung von Refresh-Tokens (Login bleibt aktiv, auch nach Bestätigung).
-    - Rate Limit 3/h je Customer (zählt PATCH mit email ≠ aktueller E-Mail); Überschreitung → 429, keine Änderung.
-15. Fehlerformat: alle API-Fehler application/problem+json (RFC 9457), stabile type-Werte zentral (Enum), Feldfehler in violations (Feldpfad + Meldung). In OpenAPI (nelmio) dokumentiert, inkl. aller Routen.
-
-ENTSCHEIDUNGEN / VORGABEN
-- Keine Rollen, kein Admin. Zugriff = als Customer angemeldet; objektbezogene Rechte später per Voter.
-- Zeit nur über symfony/clock (ClockInterface, MockClock im Test).
-- E-Mail-Normalisierung trim + lowercase, überall (Registrierung, Login, PATCH, Reset, Resend).
-- Mails Deutsch, Text, Absender per .env.
-- PUT für /me/password, POST für Aktionen.
-- Weitere Details: Abschnitt "Entscheidungen" in BACKLOG/E1-F2-customer.md.
-
-AKZEPTANZKRITERIEN
-- Vollständige Liste: Abschnitt "Akzeptanzkriterien" in BACKLOG/E1-F2-customer.md. Jedes AK durch mindestens einen Test abgedeckt (Ausnahme: Mailpit manuell).
-- Kern: Registrierung 201 / 422-Fälle / Reaktivierung gleiche ID; Bestätigung 204 / 400; Resend ohne Enumeration-Leak; Login nur bestätigt, 401 einheitlich, 429 nach 5 Fehlversuchen; Logout invalidiert Refresh-Token; Reset 1 h, alte Refresh-Tokens abgelehnt; Passwort ändern 204/422; DELETE 204/422, Soft Delete; GET/PATCH /me inkl. pendingEmail; E-Mail-Änderung: pendingEmail, Link auf /registrierung/bestaetigen, keine Mail an alte Adresse, alter Link nach erneutem PATCH 400, 429 ab 4. Änderung/h, nach Bestätigung Login mit neuer E-Mail, alte E-Mail abgelehnt, vorhandene Refresh-Tokens weiter gültig; geschützte Routen ohne Token 401; security.yaml ohne ROLE_*/role_hierarchy; alle Fehler application/problem+json mit type/title/status; Migration vorhanden.
-
-VORGEHEN
-- TDD gemäß .claude/rules/TDD.md.
-- Code-Style gemäß .claude/rules/code_style.md.
-- Best Practices gemäß Skill `best-practice` (.claude/skills/best-practice/SKILL.md).
-- Ablauf gemäß .claude/agents/orchestrierer.md (symfony_architect → php_unit → implementer → php_unit → Quality-Gate → Review).
-
-ABSCHLUSS
-- composer test (PHPUnit), composer stan (PHPStan Level 8), composer cs (PHPCS PSR-12) im Container grün.
-
-VERBOTE
-- Keine Änderungen an BACKLOG/.
-- Keine neuen Komponenten außerhalb des Tech-Stacks (CLAUDE.md) ohne Rückfrage.
-- Keine Rollen, kein Admin.
+ABLAUF
+Skill feature-umsetzen.
 ```

@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Api\Problem;
+
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Validator\Exception\ValidationFailedException;
+
+/**
+ * Wandelt jede Exception unter /api in Problem Details um.
+ *
+ * Priorität -64: nach dem Logging des ErrorListener (0), vor dessen HTML-/JSON-Fehlerseite (-128).
+ */
+#[AsEventListener(event: KernelEvents::EXCEPTION, priority: -64)]
+final readonly class ProblemDetailsExceptionListener
+{
+    private const string API_PATH_PATTERN = '#^/api(/|$)#';
+
+    public function __construct(private ProblemDetailsResponseFactory $responseFactory)
+    {
+    }
+
+    public function __invoke(ExceptionEvent $event): void
+    {
+        if (preg_match(self::API_PATH_PATTERN, $event->getRequest()->getPathInfo()) !== 1) {
+            return;
+        }
+
+        $event->setResponse($this->createResponse($event->getThrowable()));
+    }
+
+    private function createResponse(\Throwable $exception): Response
+    {
+        if ($exception instanceof ProblemDetailsExceptionInterface) {
+            return $this->responseFactory->fromProblemType($exception->getProblemType());
+        }
+
+        $validationFailed = $this->findValidationFailure($exception);
+        if ($validationFailed !== null) {
+            return $this->responseFactory->fromViolations($validationFailed->getViolations());
+        }
+
+        if ($exception instanceof TooManyRequestsHttpException) {
+            return $this->responseFactory->fromProblemType(
+                ProblemType::TooManyRequests,
+                headers: $exception->getHeaders(),
+            );
+        }
+
+        if ($exception instanceof HttpExceptionInterface) {
+            return $this->responseFactory->fromStatus($exception->getStatusCode(), $exception->getHeaders());
+        }
+
+        return $this->responseFactory->fromStatus(Response::HTTP_INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * MapRequestPayload verpackt die ValidationFailedException als previous einer HttpException.
+     */
+    private function findValidationFailure(\Throwable $exception): ?ValidationFailedException
+    {
+        if ($exception instanceof ValidationFailedException) {
+            return $exception;
+        }
+
+        $previous = $exception->getPrevious();
+        if ($exception instanceof HttpExceptionInterface && $previous instanceof ValidationFailedException) {
+            return $previous;
+        }
+
+        return null;
+    }
+}

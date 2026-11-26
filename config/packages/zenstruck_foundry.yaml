@@ -9,12 +9,14 @@ when@dev: &dev
                 # Reset the database with migrations if the app has any, otherwise with the schema
                 mode: auto
 
-    # If you use the `make:factory --test` command, you may need to uncomment the following.
+    # Factories als Services, damit sie Abhängigkeiten (z. B. PasswordHasher) per Autowiring erhalten.
+    # Glob-Muster {Factory}, damit ein (noch) fehlendes Verzeichnis tests/Factory/ den Container nicht bricht;
+    # der Namespace-Präfix bezieht sich dabei auf tests/, registriert werden nur Klassen unter App\Tests\Factory\.
     # See https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#generate
-    #services:
-    #    App\Tests\Factory\:
-    #        resource: '%kernel.project_dir%/tests/Factory/'
-    #        autowire: true
-    #        autoconfigure: true
+    services:
+        App\Tests\:
+            resource: '%kernel.project_dir%/tests/{Factory}/'
+            autowire: true
+            autoconfigure: true
 
 when@test: *dev

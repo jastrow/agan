@@ -4,11 +4,35 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api;
 
+use App\Api\Problem\ProblemType;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
 final class ApiAccessTest extends WebTestCase
 {
+    private const string PROBLEM_SCHEMA_REF = '#/components/schemas/ProblemDetails';
+    private const string VALIDATION_PROBLEM_SCHEMA_REF = '#/components/schemas/ValidationProblemDetails';
+
+    /**
+     * Alle Customer-Routen (Entwurf E1-F2, Abschnitt Routen): [Methode, Pfad, Bearer erforderlich].
+     *
+     * @var list<array{string, string, bool}>
+     */
+    private const array CUSTOMER_OPERATIONS = [
+        ['post', '/api/v1/customers', false],
+        ['post', '/api/v1/customers/verify-email', false],
+        ['post', '/api/v1/customers/verify-email/resend', false],
+        ['post', '/api/v1/auth/login', false],
+        ['post', '/api/v1/auth/token/refresh', false],
+        ['post', '/api/v1/auth/logout', true],
+        ['post', '/api/v1/auth/password-reset', false],
+        ['post', '/api/v1/auth/password-reset/confirm', false],
+        ['get', '/api/v1/me', true],
+        ['patch', '/api/v1/me', true],
+        ['put', '/api/v1/me/password', true],
+        ['delete', '/api/v1/me', true],
+    ];
+
     public function testApiDocIsPublicAndReturnsOpenApi(): void
     {
         $client = self::createClient();
@@ -22,6 +46,126 @@ final class ApiAccessTest extends WebTestCase
         self::assertArrayHasKey('/api/v1/health', $spec['paths']);
     }
 
+    public function testOpenApiDocumentsAllCustomerRoutesAndProblemSchemas(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        $bearerScheme = $spec['components']['securitySchemes']['Bearer'] ?? [];
+        self::assertSame(
+            ['type' => 'http', 'scheme' => 'bearer', 'bearerFormat' => 'JWT'],
+            $this->sortedByKeys($bearerScheme, ['type', 'scheme', 'bearerFormat']),
+        );
+
+        foreach (self::CUSTOMER_OPERATIONS as [$method, $path, $requiresBearer]) {
+            $operation = $spec['paths'][$path][$method] ?? null;
+            self::assertIsArray($operation, sprintf('Operation %s %s fehlt in OpenAPI.', strtoupper($method), $path));
+
+            $security = $operation['security'] ?? $spec['security'] ?? [];
+            self::assertIsArray($security);
+            $bearerRequired = in_array(['Bearer' => []], $security, true);
+            self::assertSame(
+                $requiresBearer,
+                $bearerRequired,
+                sprintf('%s %s: Bearer-Anforderung falsch dokumentiert.', strtoupper($method), $path),
+            );
+        }
+
+        $schemas = $spec['components']['schemas'] ?? [];
+        self::assertIsArray($schemas);
+        self::assertArrayHasKey('ProblemDetails', $schemas);
+        self::assertArrayHasKey('ValidationProblemDetails', $schemas);
+
+        $problemSchemaJson = json_encode($schemas['ProblemDetails'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        foreach (['type', 'title', 'status'] as $member) {
+            self::assertStringContainsString('"' . $member . '"', $problemSchemaJson, 'ProblemDetails ohne ' . $member);
+        }
+        foreach (ProblemType::cases() as $problemType) {
+            self::assertStringContainsString(
+                $problemType->value,
+                $problemSchemaJson,
+                'type-Wert nicht in ProblemDetails dokumentiert: ' . $problemType->value,
+            );
+        }
+
+        $validationSchemaJson = json_encode(
+            $schemas['ValidationProblemDetails'],
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
+        );
+        foreach (['violations', 'field', 'message'] as $member) {
+            self::assertStringContainsString(
+                '"' . $member . '"',
+                $validationSchemaJson,
+                'ValidationProblemDetails ohne ' . $member,
+            );
+        }
+    }
+
+    public function testOpenApiErrorResponsesOfCustomerRoutesReferenceProblemSchemas(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        foreach (self::CUSTOMER_OPERATIONS as [$method, $path]) {
+            $responses = $spec['paths'][$path][$method]['responses'] ?? null;
+            self::assertIsArray($responses, sprintf('%s %s ohne responses.', strtoupper($method), $path));
+
+            foreach ($responses as $statusCode => $response) {
+                if ((int) $statusCode < 400) {
+                    continue;
+                }
+
+                $operationName = sprintf('%s %s → %s', strtoupper($method), $path, $statusCode);
+                self::assertIsArray($response);
+                $schemaRef = $response['content']['application/problem+json']['schema']['$ref'] ?? null;
+                self::assertSame(
+                    (int) $statusCode === Response::HTTP_UNPROCESSABLE_ENTITY
+                        ? self::VALIDATION_PROBLEM_SCHEMA_REF
+                        : self::PROBLEM_SCHEMA_REF,
+                    $schemaRef,
+                    $operationName . ': kein application/problem+json mit Problem-Schema.',
+                );
+            }
+        }
+    }
+
+    public function testUpdateProfileRequestSchemaDocumentsAllFieldsAsOptional(): void
+    {
+        $schema = $this->schema($this->fetchOpenApiSpec(), 'UpdateProfileRequest');
+
+        $properties = $schema['properties'] ?? null;
+        self::assertIsArray($properties);
+        foreach (['email', 'salutation', 'firstName', 'lastName', 'birthday', 'currentPassword'] as $field) {
+            self::assertArrayHasKey($field, $properties, 'UpdateProfileRequest ohne Property ' . $field);
+        }
+        self::assertSame(
+            [],
+            $schema['required'] ?? [],
+            'PATCH /api/v1/me: alle Felder optional, required muss fehlen oder leer sein.',
+        );
+    }
+
+    public function testProfileResponseSchemaDocumentsPendingEmailAsRequiredAndNullable(): void
+    {
+        $schema = $this->schema($this->fetchOpenApiSpec(), 'ProfileResponse');
+
+        $required = $schema['required'] ?? [];
+        self::assertIsArray($required);
+        self::assertContains('pendingEmail', $required, 'pendingEmail ist immer in der Antwort enthalten.');
+
+        $pendingEmail = $schema['properties']['pendingEmail'] ?? null;
+        self::assertIsArray($pendingEmail, 'ProfileResponse ohne Property pendingEmail');
+        self::assertTrue($pendingEmail['nullable'] ?? false, 'pendingEmail muss nullable sein.');
+    }
+
+    public function testVerifyEmailBadRequestDocumentsEmailAlreadyTakenProblem(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        $description = $spec['paths']['/api/v1/customers/verify-email']['post']['responses']['400']['description']
+            ?? null;
+        self::assertIsString($description, 'POST /api/v1/customers/verify-email ohne 400-Beschreibung.');
+        self::assertStringContainsString(ProblemType::EmailAlreadyTaken->value, $description);
+    }
+
     public function testApiDoesNotStartSession(): void
     {
         $client = self::createClient();
@@ -29,5 +173,53 @@ final class ApiAccessTest extends WebTestCase
         $client->request('GET', '/api/v1/health');
 
         self::assertResponseNotHasCookie('PHPSESSID');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function fetchOpenApiSpec(): array
+    {
+        $client = self::createClient();
+        $client->request('GET', '/api/doc');
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+
+        $spec = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($spec);
+
+        /** @var array<string, mixed> $spec */
+        return $spec;
+    }
+
+    /**
+     * @param array<string, mixed> $spec
+     *
+     * @return array<string, mixed>
+     */
+    private function schema(array $spec, string $schemaName): array
+    {
+        $schema = $spec['components']['schemas'][$schemaName] ?? null;
+        self::assertIsArray($schema, 'Schema fehlt in OpenAPI: ' . $schemaName);
+
+        /** @var array<string, mixed> $schema */
+        return $schema;
+    }
+
+    /**
+     * @param list<string> $keyOrder
+     *
+     * @return array<string, mixed>
+     */
+    private function sortedByKeys(mixed $values, array $keyOrder): array
+    {
+        self::assertIsArray($values);
+        $sorted = [];
+        foreach ($keyOrder as $key) {
+            if (array_key_exists($key, $values)) {
+                $sorted[$key] = $values[$key];
+            }
+        }
+
+        return $sorted + $values;
     }
 }

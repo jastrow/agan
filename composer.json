@@ -19,6 +19,7 @@
         "symfony/dotenv": "8.1.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "8.1.*",
+        "symfony/mailer": "8.1.*",
         "symfony/monolog-bundle": "^4.1",
         "symfony/property-access": "8.1.*",
         "symfony/property-info": "8.1.*",
@@ -28,7 +29,9 @@
         "symfony/serializer": "8.1.*",
         "symfony/uid": "8.1.*",
         "symfony/validator": "8.1.*",
-        "symfony/yaml": "8.1.*"
+        "symfony/yaml": "8.1.*",
+        "symfonycasts/reset-password-bundle": "^1.26",
+        "symfonycasts/verify-email-bundle": "^1.18"
     },
     "require-dev": {
         "dama/doctrine-test-bundle": "*",
@@ -87,7 +90,8 @@
         ],
         "test-setup": [
             "@php bin/console --env=test doctrine:database:create --if-not-exists --no-interaction",
-            "@php bin/console --env=test doctrine:migrations:migrate --no-interaction --allow-no-migration"
+            "@php bin/console --env=test doctrine:migrations:migrate --no-interaction --allow-no-migration",
+            "@php bin/console --env=test lexik:jwt:generate-keypair --skip-if-exists"
         ],
         "test": [
             "@test-setup",
@@ -111,7 +115,7 @@
         }
     },
     "scripts-descriptions": {
-        "test-setup": "Test-DB anlegen und migrieren",
+        "test-setup": "Test-DB anlegen und migrieren, Test-JWT-Schlüssel erzeugen",
         "test": "PHPUnit (Unit, Integration, Functional)",
         "stan": "PHPStan Level 8",
         "cs": "PHPCS PSR-12",

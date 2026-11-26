@@ -1,0 +1,36 @@
+framework:
+    rate_limiter:
+        # Je IP + Pfad (RateLimit-Attribut am Controller)
+        registration:
+            policy: fixed_window
+            limit: 3
+            interval: '1 hour'
+        verification_resend:
+            policy: fixed_window
+            limit: 3
+            interval: '1 hour'
+        password_reset_request:
+            policy: fixed_window
+            limit: 3
+            interval: '1 hour'
+        # Je Customer-ID (Limiter wird im Service verbraucht)
+        email_change:
+            policy: fixed_window
+            limit: 3
+            interval: '1 hour'
+
+when@test:
+    framework:
+        rate_limiter:
+            # Zustand muss zwischen Requests eines Tests (disableReboot) erhalten bleiben;
+            # Cache-Pools wie cache.app werden nach jedem Request zurückgesetzt (kernel.reset).
+            registration: { cache_pool: app.test.rate_limiter_storage }
+            verification_resend: { cache_pool: app.test.rate_limiter_storage }
+            password_reset_request: { cache_pool: app.test.rate_limiter_storage }
+            email_change: { cache_pool: app.test.rate_limiter_storage }
+
+    services:
+        # Ohne kernel.reset-Tag: lebt so lange wie der Kernel, also genau einen Test.
+        app.test.rate_limiter_storage:
+            class: Symfony\Component\Cache\Adapter\ArrayAdapter
+            autoconfigure: false
