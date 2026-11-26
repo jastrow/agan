@@ -12,8 +12,9 @@
 - Aufbau Tech-Stack: Docker-Umgebung, Installation aller Komponenten, Qualitätswerkzeuge → `E1-F1-techstack-setup.md`
 - Customer (Registrierung, Login, Kontoverwaltung, Profil) → `E1-F2-customer.md`
 - Customer-Härtung und offene Entscheidungen aus E1-F2 → `E1-F3-customer-haertung.md`
-- Waren: Entities mit gemeinsamen Stammdaten (Warentyp, Hersteller, Modell, Version, Farbe, Zustand), Einzelstücke, Beispiel Smartphone → `E1-F4-waren.md`
-- Katalog-API: öffentliches Lesen von Waren und Stammdaten → `E1-F5-katalog-api.md`
+- Admin: eigene Benutzergruppe unabhängig von Customer (keine Rolle am Customer) → `E1-F4-admin.md`
+- Waren: Entities mit gemeinsamen Stammdaten (Warentyp, Hersteller, Modell, Version, Farbe, Zustand), Einzelstücke, Beispiel Smartphone, inkl. schreibender Pflege-API `/api/v1/admin` (nur Admin) → `E1-F5-waren.md`
+- Katalog-API: öffentliches Lesen von Waren und Stammdaten → `E1-F6-katalog-api.md`
 - JWT-Authentifizierung
 - Warenkorb (Produkte hinzufügen, ändern, entfernen)
 

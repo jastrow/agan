@@ -1,13 +1,13 @@
 ---
-id: E1-F5
+id: E1-F6
 titel: Katalog-API – öffentliches Lesen von Waren und Stammdaten
 epic: E1
 status: promptready
 voraussetzungen:
-  - E1-F4
+  - E1-F5
 ---
 
-# E1-F5: Katalog-API – öffentliches Lesen von Waren und Stammdaten
+# E1-F6: Katalog-API – öffentliches Lesen von Waren und Stammdaten
 
 ## User Story
 Als Besucher (ohne Login) will ich Waren und Stammdaten über die API lesen. Nutzen: Produktkatalog für Frontend (Epic 2) und Warenkorb.
@@ -45,12 +45,12 @@ Als Besucher (ohne Login) will ich Waren und Stammdaten über die API lesen. Nut
 - PHPUnit, PHPStan (Level 8), PHPCS (PSR-12) grün
 
 ## Entscheidungen
-- Lesende API öffentlich → aus Antworten zu E1-F4 (Option B)
+- Lesende API öffentlich → aus Antworten zu E1-F5 (Option B)
 - Schreibende API: nicht in dieser Story, Admin später
 - PO-Entscheidung Filter: Option A (Warentyp, Hersteller, Modell); Zustand/Preisbereich später
 - PO-Entscheidung Sortierung: Option B (Standard neueste zuerst, Preis auf-/absteigend)
 - PO-Entscheidung Stammdaten-Endpoints: Option A (eigene Listen/Details, nötig für Filterwerte)
-- PO-Entscheidung verkaufte Waren: nicht in Liste, Detail weiter abrufbar (Verweis aus Warenkorb/Bestellung); Feld `verkauft` aus E1-F4
+- PO-Entscheidung verkaufte Waren: nicht in Liste, Detail weiter abrufbar (Verweis aus Warenkorb/Bestellung); Feld `verkauft` aus E1-F5
 - PO-Entscheidung: `locked` in Antwort sichtbar, Ware bleibt in Liste
 - PO-Entscheidung: Käuferdaten (Datenschutz) nie öffentlich
 
@@ -61,7 +61,7 @@ keine
 
 ## Developer-Prompt
 ```text
-Ziel: öffentliche, lesende Katalog-API laut Datei auf Basis der Entities aus E1-F4.
+Ziel: öffentliche, lesende Katalog-API laut Datei auf Basis der Entities aus E1-F5.
 
 Vorgaben:
 - Controller + DTOs, keine API Platform; Fehler wie in E1-F2 (Problem Details).
