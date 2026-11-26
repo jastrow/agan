@@ -1,6 +1,6 @@
 # Bewertung und Freigabe (Review)
 
-> Bewusst ohne YAML-Frontmatter: kein Agent, sondern gemeinsame Bewertungsgrundlage für alle Reviewer-Agents und das Quality-Gate des Haupt-Agents.
+> Gemeinsame Bewertungsgrundlage für alle Reviewer-Agents und das Quality-Gate des Haupt-Agents.
 
 ## Schweregrade
 | Grad | Bedeutung | Beispiele | Folge |
@@ -23,11 +23,12 @@ Vorschlag: <konkrete Änderung>
 ## Urteil (main_reviewer)
 - `freigegeben`: keine Blocker, keine Major, Quality-Gate grün.
 - `nacharbeit`: mindestens ein Blocker oder Major, oder Gate rot.
+- Gate = Inhalt von `var/qa/gates.txt` (erzeugt von `.claude/scripts/gates.sh`), nur gültig, wenn `gates.sh --check` `AKTUELL` meldet.
 - Jeder Reviewer läuft pro Feature genau einmal. Nach `nacharbeit` prüft der Haupt-Agent die Behebung selbst (Gates + Befund für Befund), kein erneuter Review-Lauf.
 
 ## Definition of Done (Checkliste)
 - [ ] Alle Akzeptanzkriterien der Backlog-Datei erfüllt und nachgewiesen (Test oder dokumentierte manuelle Prüfung).
-- [ ] TDD eingehalten: Red-Fehlschlag dokumentiert, Tests vor Produktionscode.
+- [ ] TDD eingehalten: Red-Fehlschlag dokumentiert, Tests vor Produktionscode, Assertions nach Red nicht aufgeweicht.
 - [ ] `composer test` grün (Unit, Integration, Functional), keine Deprecations.
 - [ ] `composer stan` Level 8: 0 Fehler, keine neuen Ignores/Baseline.
 - [ ] `composer cs` PSR-12: 0 Verstöße.

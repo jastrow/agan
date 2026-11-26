@@ -9,9 +9,7 @@ Grundlage: https://symfony.com/doc/current/best_practices.html, angepasst an den
 Neue Komponenten nur nach Rückfrage (siehe `CLAUDE.md`).
 
 ## Befehle
-- Alles im Container: `docker compose exec php <befehl>`.
-- Console: `docker compose exec php php bin/console ...`.
-- Qualität: `composer test`, `composer stan`, `composer cs`, `composer cs-fix` (im Container).
+- Container-Präfix und Qualitätsbefehle: siehe `CLAUDE.md` (Abschnitt Befehle).
 - App: http://localhost:8080 (Nginx). Kein `symfony serve`.
 
 ## Pakete und Konfiguration
@@ -29,9 +27,8 @@ Neue Komponenten nur nach Rückfrage (siehe `CLAUDE.md`).
 - Request-Daten per `#[MapRequestPayload]` / `#[MapQueryString]` an DTOs binden (Serializer + Validator). Kein manuelles `json_decode()`.
 - Validierung per Validator (`#[Assert\...]`), Fehler → HTTP 422.
 - Zugriffsschutz per Security (Firewall, `access_control`, Voter). Web: Session + Form-Login. API: JWT, stateless.
-- Constructor Property Promotion. `readonly` für DTOs und Value Objects.
 - Interfaces für austauschbare Abhängigkeiten (z. B. `App\Health\DatabaseHealthCheckInterface`), damit Tests sie ersetzen können.
-- Zeit über `symfony/clock` (`ClockInterface`), nie `new \DateTimeImmutable()` direkt in Logik.
+- Zeit über `ClockInterface` (Details `.claude/rules/TDD.md`).
 - IDs als UUID (`symfony/uid`).
 - Gegenseitiger Ausschluss nie über eigene Flags oder Lock-Dateien. `symfony/lock` nicht im Tech-Stack → bei Bedarf Rückfrage.
 
@@ -50,16 +47,7 @@ Neue Komponenten nur nach Rückfrage (siehe `CLAUDE.md`).
 - Braucht ein Maker trotzdem Eingaben → Code von Hand schreiben.
 
 ## Tests
-- TDD gemäß `.claude/rules/TDD.md`.
-- Suites: `tests/Unit` (`TestCase`), `tests/Integration` (`KernelTestCase`, echte DB), `tests/Functional` (`WebTestCase`, HTTP).
-- Feature erst fertig, wenn ein Test es so nutzt wie ein Aufrufer: HTTP-Request für Controller, Service-Aufruf für Services. „Wirft keinen Fehler“ reicht nicht.
-- Test-DB `app_test` wird von `composer test` angelegt und migriert. Isolation per `dama/doctrine-test-bundle`, Testdaten per `zenstruck/foundry`.
-- Services im Test ersetzen: `self::getContainer()->set(<Interface>::class, $stub)`.
-
-## Code-Style
-- PSR-12 per PHP CodeSniffer (`phpcs.xml.dist`): `composer cs`, Korrektur `composer cs-fix`.
-- PHPStan Level 8: `composer stan`.
-- Details: `.claude/rules/code_style.md`.
+- Regeln: `.claude/rules/TDD.md`. Feature erst fertig, wenn ein Test es so nutzt wie ein Aufrufer (HTTP-Request für Controller, Service-Aufruf für Services).
 
 ## Nachschlagen statt raten
 Framework-APIs ändern sich, Trainingswissen kann veraltet sein. Im Projekt nachsehen:

@@ -1,3 +1,11 @@
+---
+paths:
+  - "src/**"
+  - "tests/**"
+  - "config/**"
+  - "migrations/**"
+---
+
 ## TDD für Symfony
 
 Arbeite bei neuen Funktionen, Fehlerkorrekturen und
@@ -16,6 +24,8 @@ Wähle die kleinste Testebene, die das gewünschte Verhalten abdeckt.
    Führe ihn mit dem Testbefehl des Projekts aus. Prüfe, ob er wegen
    des fehlenden oder fehlerhaften Verhaltens scheitert. Behebe
    Fehler in der Testumgebung, bevor du den Fehlschlag wertest.
+   Bei neuen Klassen gilt „Class not found“ als gültiger Red-Grund;
+   bei geänderten Klassen muss eine fachliche Assertion scheitern.
 2. **Green.** Ändere den Produktionscode so weit, wie das gewünschte
    Verhalten es erfordert. Führe denselben Test erneut aus und
    behalte seine fachlichen Erwartungen bei.

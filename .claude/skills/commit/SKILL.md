@@ -12,7 +12,7 @@ description: Commit-Vorgehen für dieses Projekt (Format der Commit-Message mit 
 
 ## Vor dem Commit prüfen
 1. `git status` und `git diff --stat` lesen. Nur Dateien committen, die zur Aufgabe gehören.
-2. Qualität im Container grün: `docker compose exec -T php composer test`, `composer stan`, `composer cs`. Rot → nicht committen, User informieren.
+2. Qualität grün: `.claude/scripts/gates.sh --check` meldet `AKTUELL` und `var/qa/gates.txt` ist grün; sonst `.claude/scripts/gates.sh` ausführen. Rot → nicht committen, User informieren.
 3. Keine Secrets und keine generierten Dateien:
    - nicht: `.env.local`, `.env.*.local`, `config/jwt/*.pem`, `var/`, `vendor/`, `.phpunit.cache/`, `.phpcs-cache`, `.DS_Store`
    - `.env` / `.env.test` nur mit Defaults ohne echte Secrets.
@@ -36,4 +36,4 @@ Co-Authored-By: <Attribution laut System-Vorgabe>
 
 ## Nach dem Commit
 - `git log --oneline -1` melden.
-- Ist das Feature fertig und Review bestanden: `po_assistent` beauftragen, Status auf `finished` zu setzen (nur auf Auftrag des Users).
+- Ist das Feature fertig, Review bestanden und vom User freigegeben: Haupt-Agent setzt Feld `status` der Backlog-Datei auf `finished`.

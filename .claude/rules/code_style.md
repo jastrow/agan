@@ -1,23 +1,21 @@
+---
+paths:
+  - "src/**/*.php"
+  - "tests/**/*.php"
+  - "config/**/*.php"
+  - "migrations/**/*.php"
+---
+
 ## PHP-Codestil
 
-Lies vor dem Erstellen oder Ändern von PHP-Code die Dateien
-`.claude/rules/PSR-12-extended-coding-style-guide.txt` und
-`.claude/rules/PSR-1-basic-coding-standard.txt`.
-(Bewusst `.txt`: werden nicht automatisch in jeden Kontext geladen, nur bei Bedarf gelesen.)
+PSR-1/PSR-12 prüft und korrigiert phpcs deterministisch (`phpcs.xml.dist`) – nicht nachlesen, sondern `composer cs-fix` / `composer cs` laufen lassen (beim Agent `developer` automatisch per Hook). Hier steht nur, was phpcs nicht prüft.
 
-Wende beide Standards auf neuen und geänderten PHP-Code an.
-
-Wenn sinnvoll sollen die neusten PHP Standards und Fähigkeiten eingesetzt werden, wie auch alles typensicher sein soll. Variablennamen sollen sprechend sein, der Intention und dem Inhalt entsprechen.
-
-### Konkret (PHP 8.5, Symfony 8.1)
-- Jede PHP-Datei: `declare(strict_types=1);`.
-- Vollständige Typen für Parameter, Rückgaben und Properties. Kein `mixed`, wenn ein genauerer Typ möglich ist. Array-Strukturen per PHPDoc (`list<Foo>`, `array<string, int>`, Array-Shapes) beschreiben.
+- Jede PHP-Datei: `declare(strict_types=1);`. Keine Seiteneffekte in Dateien, die Klassen deklarieren.
+- Vollständige Typen für Parameter, Rückgaben und Properties. Kein `mixed`, wenn ein genauerer Typ möglich ist. Array-Strukturen per PHPDoc (`list<Foo>`, `array<string, int>`, Array-Shapes).
 - Klassen standardmäßig `final`. `readonly` für Services ohne Zustand, DTOs und Value Objects. Constructor Property Promotion.
-- Moderne Sprachmittel nutzen, wo sie lesbarer sind: Enums statt String-/Int-Konstanten, `match` statt `switch`, Named Arguments bei vielen oder booleschen Parametern, Nullsafe-Operator, First-Class-Callables, Property Hooks und asymmetrische Sichtbarkeit (PHP 8.4+) nur wenn sie das Modell vereinfachen.
+- Moderne Sprachmittel (PHP 8.5), wo lesbarer: Enums statt Konstanten, `match` statt `switch`, Named Arguments bei vielen oder booleschen Parametern, Nullsafe-Operator, First-Class-Callables; Property Hooks und asymmetrische Sichtbarkeit nur, wenn sie das Modell vereinfachen.
+- Sprechende Namen gemäß Intention und Inhalt.
 - Beträge als `int` in Cent, nie `float`.
-- Keine Fehlerunterdrückung (`@`), keine leeren `catch`-Blöcke. Gefangene Exceptions gezielt (konkrete Klasse), nie pauschal `\Throwable` ohne Grund.
-- Keine auskommentierten Code-Reste, kein toter Code. Kommentare erklären das Warum, nicht das Was.
-
-### Prüfung (im Container)
-- `composer cs` → 0 Verstöße (PSR-12, `phpcs.xml.dist`). Auto-Fix: `composer cs-fix`.
-- `composer stan` → PHPStan Level 8, 0 Fehler. Kein `@phpstan-ignore` und keine Baseline ohne Rückfrage beim User.
+- Keine Fehlerunterdrückung (`@`), keine leeren `catch`-Blöcke, konkrete Exception-Klassen statt pauschal `\Throwable`.
+- Kein auskommentierter oder toter Code. Kommentare erklären das Warum.
+- `composer stan` (PHPStan Level 8) → 0 Fehler. Kein `@phpstan-ignore`, keine Baseline ohne Rückfrage beim User.

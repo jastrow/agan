@@ -48,7 +48,7 @@ Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguri
 ### 4. Swagger-UI
 - [ ] Route `/api/doc`: Swagger-UI (HTML), Controller `nelmio_api_doc.controller.swagger_ui`
 - [ ] Route `/api/doc.json`: OpenAPI-JSON, Controller `nelmio_api_doc.controller.swagger`
-- [ ] Beide öffentlich ohne JWT: `access_control` in `security.yaml` für `/api/doc` und `/api/doc.json` auf `PUBLIC_ACCESS`
+- [ ] Beide öffentlich ohne JWT: `access_control` in `security.yaml` für `/api/doc` und `/api/doc.json` auf `PUBLIC_ACCESS`, vor der `^/api`-Regel (bisher nur `^/api/doc$`; `/api/doc` liefert bisher JSON)
 - [ ] Kommentar in `config/routes/nelmio_api_doc.yaml` anpassen (Swagger-UI HTML unter `/api/doc`, JSON unter `/api/doc.json`)
 - [ ] Swagger-UI-Assets ausgeliefert (z. B. `assets:install`), falls vom Bundle benötigt
 
@@ -88,6 +88,7 @@ Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguri
 - Swagger-UI? → A: ja, HTML unter `/api/doc`, JSON unter `/api/doc.json`, beide öffentlich ohne JWT
 - Firewall `main` in E2-F1? → ja, nur Grundgerüst (`lazy`, Session, vorläufiger leerer `memory`-Provider), ohne Login-Logik
 - Admin / EasyAdmin? → entfällt projektweit (User-Vorgabe); kein Admin, kein EasyAdmin, kein `/admin`
+- Neue Komponenten? → keine außerhalb Tech-Stack ohne Rückfrage; Ausnahme Bootstrap (entschieden); transitive Abhängigkeiten nur nach Meldung in Schritt 0
 
 ## Später (eigene Stories)
 Aus E2-F1 ausgelagert. Bereits getroffene Entscheidungen gelten weiter.
@@ -123,82 +124,17 @@ Aus E2-F1 ausgelagert. Bereits getroffene Entscheidungen gelten weiter.
 ## Developer-Prompt
 ```text
 ZIEL
-Frontend-Stack (Variante A: Twig, Form, AssetMapper, Stimulus, Turbo, Bootstrap) installieren und grundkonfigurieren. Dazu Firewall `main` als Grundgerüst und Swagger-UI unter /api/doc. Keine fachlichen Inhalte.
+Frontend-Stack (Twig, Form, AssetMapper, Stimulus, Turbo, Bootstrap) installieren und grundkonfigurieren; Firewall `main` als Grundgerüst; Swagger-UI unter /api/doc. Keine fachlichen Inhalte.
 
-KONTEXT
-- Backlog: BACKLOG/E2-F1-frontend-setup.md (nur lesen). Voraussetzung E1-F1 (Backend-Setup) ist umgesetzt.
-- Tech-Stack: CLAUDE.md. Symfony 8.1, PHP 8.5, Docker/Compose. Alle Befehle im Container.
-- Relevante Dateien: config/packages/security.yaml, config/routes/nelmio_api_doc.yaml, tests/Functional/Api/ApiAccessTest.php, importmap.php, assets/app.js, templates/base.html.twig.
-- Firewall `api` (^/api, stateless, JWT, Provider `jwt`) existiert und bleibt unverändert.
-- access_control enthält aktuell `^/api/doc$` als PUBLIC_ACCESS; `/api/doc` liefert aktuell JSON.
-- Projekt ohne Admin und ohne Rollen: kein Admin-Bereich, kein EasyAdmin, keine Route /admin.
+VORAB / RISIKEN
+- Aufgabe 0 (Kompatibilität, transitive Komponenten melden) VOR jeder Installation; bei Inkompatibilität stoppen und rückfragen.
+- /api/doc liefert aktuell JSON, access_control kennt nur ^/api/doc$: bestehenden Test in ApiAccessTest.php umstellen.
+- Firewall `api` bleibt unverändert; `main` kommt danach.
 
-AUFGABEN
-0. Kompatibilität prüfen, VOR Installation:
-   - symfony/twig-bundle, symfony/form, symfony/asset-mapper, symfony/stimulus-bundle, symfony/ux-turbo mit Symfony 8.1 / PHP 8.5 kompatibel? (`composer require --dry-run ...`)
-   - Neue transitive Symfony-Komponenten auflisten und melden (z. B. symfony/asset, symfony/ux-twig-component).
-   - Bei Inkompatibilität: STOPPEN und rückfragen. Nichts installieren.
-1. Installieren: symfony/twig-bundle, symfony/form, symfony/asset-mapper, symfony/stimulus-bundle, symfony/ux-turbo. Flex-Rezepte anwenden.
-2. Bootstrap (CSS + JS) per `bin/console importmap:require` einbinden. Kein Node, kein package.json, kein node_modules, kein Build-Schritt.
-3. importmap.php: Bootstrap, @hotwired/stimulus, @hotwired/turbo. assets/app.js lädt Bootstrap-CSS, Bootstrap-JS, Stimulus.
-4. templates/base.html.twig: Bootstrap eingebunden, `importmap('app')`, Blöcke `title`, `body`.
-5. Platzhalter-Startseite `/`: Controller + Twig-Template, erbt base.html.twig, nur technischer Nachweis.
-6. CSRF-Schutz für Formulare aktiv (framework.csrf_protection).
-7. Texte nur Deutsch direkt in Twig. symfony/translation nicht installieren, nicht nutzen; kein `|trans`, keine eigenen Übersetzungsdateien.
-8. security.yaml:
-   - Firewall `api` unverändert.
-   - Neue Firewall `main` nach `api`: alles außerhalb /api, `lazy: true`, Session-basiert.
-   - Provider für `main`: leerer `memory`-Provider, per Kommentar als vorläufig markieren (wird durch Customer-Provider ersetzt).
-   - Kein form_login, kein logout, kein remember_me.
-   - Keine access_control-Regeln für fachliche Bereiche.
-   - access_control: /api/doc und /api/doc.json PUBLIC_ACCESS (vor der ^/api-Regel).
-9. Swagger-UI:
-   - config/routes/nelmio_api_doc.yaml: `/api/doc` → nelmio_api_doc.controller.swagger_ui (HTML); `/api/doc.json` → nelmio_api_doc.controller.swagger (JSON).
-   - Kommentar in der Datei anpassen.
-   - Swagger-UI-Assets ausliefern (z. B. assets:install), falls vom Bundle benötigt.
-10. Tests (WebTestCase):
-    - GET / ohne Login → 200.
-    - HTML von / enthält <script type="importmap"> mit Bootstrap, @hotwired/stimulus, @hotwired/turbo.
-    - GET /api/doc ohne JWT → 200, Content-Type text/html.
-    - GET /api/doc.json ohne JWT → 200, JSON mit `openapi` und Pfad `/api/v1/health`.
-    - tests/Functional/Api/ApiAccessTest.php: bestehenden JSON-Test von /api/doc auf /api/doc.json umstellen.
-    - Bestehender Test: /api/* setzt kein Session-Cookie → weiter grün.
-
-ENTSCHEIDUNGEN / VORGABEN
-- CSS-Framework: Bootstrap.
+VORGABEN
+- Kein Node, kein package.json, kein Build-Schritt; kein symfony/translation.
 - Kein Admin, kein EasyAdmin, keine Rollen.
-- Nur Deutsch, Texte direkt in Twig; symfony/translation nicht installieren.
-- Swagger-UI: HTML /api/doc, JSON /api/doc.json, beide öffentlich ohne JWT.
-- Firewall main: nur Grundgerüst, vorläufiger leerer memory-Provider, ohne Login-Logik.
-- Umfang: nur Installation + Grundkonfiguration, keine fachlichen Inhalte (Login, Customer, Seiten).
 
-AKZEPTANZKRITERIEN
-- Schritt 0 dokumentiert: Kompatibilität bestätigt, neue transitive Symfony-Komponenten gemeldet.
-- composer show listet symfony/twig-bundle, symfony/form, symfony/asset-mapper, symfony/stimulus-bundle, symfony/ux-turbo.
-- composer.json require enthält kein symfony/translation.
-- GET / ohne Login: 200, HTML rendert base.html.twig.
-- HTML von / enthält <script type="importmap"> mit Bootstrap, @hotwired/stimulus, @hotwired/turbo.
-- bin/console debug:asset-map listet app.js und Bootstrap-CSS.
-- Kein package.json, kein node_modules.
-- Keine eigenen Übersetzungsdateien, Templates ohne |trans.
-- bin/console debug:config framework csrf_protection: aktiviert.
-- bin/console debug:firewall zeigt api und main.
-- Firewall api unverändert (stateless, JWT). Firewall main: lazy, vorläufiger memory-Provider, kein form_login/logout/remember_me.
-- GET /api/* setzt kein Session-Cookie.
-- GET /api/doc ohne JWT: 200, HTML. GET /api/doc.json ohne JWT: 200, OpenAPI-JSON mit /api/v1/health.
-- GET /api/v1/health verhält sich wie in E1-F1.
-- bin/console lint:container und bin/console lint:twig templates/ fehlerfrei.
-
-VORGEHEN
-- TDD gemäß .claude/rules/TDD.md.
-- Code-Style gemäß .claude/rules/code_style.md.
-- Best Practices gemäß Skill `best-practice` (.claude/skills/best-practice/SKILL.md).
-- Ablauf gemäß .claude/agents/orchestrierer.md (symfony_architect → php_unit → implementer → Review).
-
-ABSCHLUSS
-- composer test (PHPUnit), composer stan (PHPStan), composer cs (PHPCS PSR-12) im Container grün.
-
-VERBOTE
-- Keine Änderungen an BACKLOG/.
-- Keine neuen Komponenten außerhalb des Tech-Stacks (CLAUDE.md) ohne Rückfrage. Ausnahme: Bootstrap (entschieden); transitive Abhängigkeiten nur nach Meldung in Schritt 0.
+ABLAUF
+Skill `feature-umsetzen`.
 ```
