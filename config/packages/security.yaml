@@ -3,11 +3,14 @@ security:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
     providers:
+        # Genau ein Admin aus der Umgebung; leerer Hash = Login gesperrt (kein Hash verifiziert ein Passwort)
+        admin:
+            memory:
+                users:
+                    '%env(ADMIN_USERNAME)%': { password: '%env(ADMIN_PASSWORD_HASH)%' }
         # JWT-Claim `username` und Refresh-Token enthalten die UUID (übersteht E-Mail-Wechsel)
         customer_by_id:
-            entity:
-                class: App\Entity\Customer
-                property: id
+            id: App\Security\CustomerByIdUserProvider
         # Login: CustomerRepository::loadUserByIdentifier (normalisiert, nur Spalte email, nie pendingEmail)
         customer_by_email:
             entity:
@@ -17,6 +20,33 @@ security:
         dev:
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        # Admin-Firewalls vor den Customer-Firewalls (Pfad `/api/v1/admin` liegt sonst in `api`)
+        api_admin_login:
+            pattern: ^/api/v1/admin/login$
+            stateless: true
+            provider: admin
+            user_checker: App\Security\AdminChecker
+            json_login:
+                check_path: api_v1_admin_login
+                username_path: username
+                password_path: password
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: app.security.admin_login_failure_handler
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+        api_admin:
+            pattern: ^/api/v1/admin(/|$)
+            stateless: true
+            provider: admin
+            user_checker: App\Security\AdminChecker
+            entry_point: jwt
+            refresh_jwt:
+                check_path: api_v1_admin_token_refresh
+                provider: admin
+                failure_handler: App\Security\RefreshTokenFailureHandler
+            jwt:
+                provider: admin
         # Eigene Firewall: login_throttling zählt Fehlschläge aller Authenticatoren einer Firewall;
         # abgelaufene JWT- oder Refresh-Tokens dürfen den Login nicht sperren.
         api_login:
@@ -53,6 +83,7 @@ security:
         - { path: ^/api/doc$, roles: PUBLIC_ACCESS }
         - { path: ^/api/v1/customers$, roles: PUBLIC_ACCESS }
         - { path: ^/api/v1/customers/verify-email(/resend)?$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/admin/(login|token/refresh)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/v1/auth/(login|token/refresh)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/v1/auth/password-reset(/confirm)?$, roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
@@ -66,6 +97,9 @@ when@test:
                 time_cost: 3
                 memory_cost: 10
         firewalls:
+            api_admin_login:
+                login_throttling:
+                    cache_pool: app.test.rate_limiter_storage
             api_login:
                 login_throttling:
                     # Zähler muss Requests eines Tests (disableReboot) überdauern, siehe rate_limiter.yaml

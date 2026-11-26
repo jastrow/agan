@@ -21,3 +21,9 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Retry-After des Admin-Logins liest den Limiter der Firewall api_admin_login
+    app.security.admin_login_failure_handler:
+        class: App\Security\LoginFailureHandler
+        arguments:
+            $loginLimiter: '@security.login_throttling.api_admin_login.limiter'

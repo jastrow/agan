@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\V1\Customer;
 
 use App\Entity\Customer;
+use App\Entity\RefreshToken;
 use App\Tests\Factory\CustomerFactory;
 use App\Tests\Support\AuthenticatedClientTrait;
 use App\Tests\Support\ProblemDetailsAssertionsTrait;
@@ -184,6 +185,48 @@ final class LoginTest extends WebTestCase
         $client->request('GET', self::PROFILE_URI, server: $authorization);
 
         $this->assertProblem($client, Response::HTTP_UNAUTHORIZED, '/problems/authentication-required');
+    }
+
+    public function testValidlySignedTokenWithNonUuidIdentifierReturns401(): void
+    {
+        $client = self::createClient();
+        $issuedAt = time();
+        $token = $this->encoder()->encode([
+            'username' => 'admin',
+            'iat' => $issuedAt,
+            'exp' => $issuedAt + self::ACCESS_TOKEN_TTL_SECONDS,
+        ]);
+
+        $client->request('GET', self::PROFILE_URI, server: $this->bearerHeader($token));
+
+        $this->assertProblem($client, Response::HTTP_UNAUTHORIZED, '/problems/authentication-required');
+    }
+
+    public function testRefreshTokenOfNonUuidUserIsRejectedAtCustomerRoute(): void
+    {
+        $client = self::createClient();
+        $manager = $this->refreshTokenManager();
+        $manager->save(
+            new RefreshToken()
+                ->setUsername('admin')
+                ->setRefreshToken('refresh-token-fuer-admin')
+                ->setValid(new \DateTime('+1 day')),
+        );
+
+        $client->jsonRequest('POST', self::REFRESH_URI, ['refreshToken' => 'refresh-token-fuer-admin']);
+
+        $this->assertProblem($client, Response::HTTP_UNAUTHORIZED, '/problems/refresh-token-invalid');
+    }
+
+    public function testTwoLoginsReturnDifferentAccessTokens(): void
+    {
+        $client = self::createClient();
+        CustomerFactory::new()->verified()->create(['email' => self::EMAIL]);
+
+        $first = $this->loginViaApi($client, self::EMAIL)['token'];
+        $second = $this->loginViaApi($client, self::EMAIL)['token'];
+
+        self::assertNotSame($first, $second);
     }
 
     public function testSixthFailedAttemptReturns429WithRetryAfter(): void

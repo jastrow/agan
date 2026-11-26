@@ -33,6 +33,16 @@ final class ApiAccessTest extends WebTestCase
         ['delete', '/api/v1/me', true],
     ];
 
+    /**
+     * @var list<array{string, string, bool, list<string>}>
+     */
+    private const array ADMIN_OPERATIONS = [
+        ['post', '/api/v1/admin/login', false, ['200', '401', '429']],
+        ['post', '/api/v1/admin/token/refresh', false, ['200', '401']],
+        ['post', '/api/v1/admin/logout', true, ['204', '401', '422']],
+        ['get', '/api/v1/admin/me', true, ['200', '401']],
+    ];
+
     public function testApiDocIsPublicAndReturnsOpenApi(): void
     {
         $client = self::createClient();
@@ -125,6 +135,48 @@ final class ApiAccessTest extends WebTestCase
                 );
             }
         }
+    }
+
+    public function testOpenApiDocumentsAdminRoutes(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        foreach (self::ADMIN_OPERATIONS as [$method, $path, $requiresBearer, $statusCodes]) {
+            $name = sprintf('%s %s', strtoupper($method), $path);
+            $operation = $spec['paths'][$path][$method] ?? null;
+            self::assertIsArray($operation, $name . ' fehlt in OpenAPI.');
+            self::assertSame(['Admin'], $operation['tags'] ?? null, $name . ': Tag Admin erwartet.');
+
+            $security = $operation['security'] ?? $spec['security'] ?? [];
+            self::assertIsArray($security);
+            self::assertSame(
+                $requiresBearer,
+                in_array(['Bearer' => []], $security, true),
+                $name . ': Bearer-Anforderung falsch dokumentiert.',
+            );
+
+            $responses = $operation['responses'] ?? [];
+            self::assertIsArray($responses);
+            foreach ($statusCodes as $statusCode) {
+                self::assertArrayHasKey($statusCode, $responses, $name . ' ohne Antwort ' . $statusCode);
+            }
+            foreach ($responses as $statusCode => $response) {
+                if ((int) $statusCode < 400) {
+                    continue;
+                }
+                self::assertIsArray($response);
+                self::assertSame(
+                    (int) $statusCode === Response::HTTP_UNPROCESSABLE_ENTITY
+                        ? self::VALIDATION_PROBLEM_SCHEMA_REF
+                        : self::PROBLEM_SCHEMA_REF,
+                    $response['content']['application/problem+json']['schema']['$ref'] ?? null,
+                    sprintf('%s → %s: kein Problem-Schema.', $name, $statusCode),
+                );
+            }
+        }
+
+        $tags = array_column($spec['tags'] ?? [], 'name');
+        self::assertContains('Admin', $tags, 'Tag Admin ohne Beschreibung in documentation.tags.');
     }
 
     public function testUpdateProfileRequestSchemaDocumentsAllFieldsAsOptional(): void

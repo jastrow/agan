@@ -3,6 +3,12 @@ nelmio_api_doc:
         info:
             title: AGAN API
             version: 1.0.0
+        tags:
+            - name: Admin
+              description: >-
+                  Einzelner, geteilter Admin-Zugang aus der Umgebung (ADMIN_USERNAME, ADMIN_PASSWORD_HASH).
+                  Es gibt keine Zuordnung, wer was geändert hat. Das Passwort ändert sich nur per Env.
+                  Der Login ist unabhängig von Groß-/Kleinschreibung des Benutzernamens.
         components:
             securitySchemes:
                 Bearer:
@@ -117,6 +123,77 @@ nelmio_api_doc:
                                             refreshToken: { type: string }
                         '401':
                             description: Refresh-Token unbekannt, abgelaufen oder Konto gesperrt (type /problems/refresh-token-invalid)
+                            content:
+                                application/problem+json:
+                                    schema:
+                                        $ref: '#/components/schemas/ProblemDetails'
+            /api/v1/admin/login:
+                post:
+                    tags: [Admin]
+                    summary: Admin-Login mit Benutzername und Passwort
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    required: [username, password]
+                                    properties:
+                                        username: { type: string }
+                                        password: { type: string, format: password }
+                    responses:
+                        '200':
+                            description: Access-Token (15 Minuten) und Refresh-Token (30 Tage)
+                            content:
+                                application/json:
+                                    schema:
+                                        type: object
+                                        required: [token, refreshToken]
+                                        properties:
+                                            token: { type: string }
+                                            refreshToken: { type: string }
+                        '401':
+                            description: Login fehlgeschlagen (type /problems/login-failed)
+                            content:
+                                application/problem+json:
+                                    schema:
+                                        $ref: '#/components/schemas/ProblemDetails'
+                        '429':
+                            description: Mehr als 5 Fehlversuche in 15 Minuten (type /problems/too-many-requests)
+                            headers:
+                                Retry-After:
+                                    description: Wartezeit in Sekunden bis zum nächsten erlaubten Versuch
+                                    schema: { type: integer }
+                            content:
+                                application/problem+json:
+                                    schema:
+                                        $ref: '#/components/schemas/ProblemDetails'
+            /api/v1/admin/token/refresh:
+                post:
+                    tags: [Admin]
+                    summary: Neues Admin-Access-Token per Refresh-Token
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    required: [refreshToken]
+                                    properties:
+                                        refreshToken: { type: string }
+                    responses:
+                        '200':
+                            description: Neues Access-Token; Refresh-Token bleibt gültig
+                            content:
+                                application/json:
+                                    schema:
+                                        type: object
+                                        required: [token, refreshToken]
+                                        properties:
+                                            token: { type: string }
+                                            refreshToken: { type: string }
+                        '401':
+                            description: Refresh-Token unbekannt, abgelaufen oder nicht von einem Admin (type /problems/refresh-token-invalid)
                             content:
                                 application/problem+json:
                                     schema:

@@ -8,7 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Story-Vorgabe: keine Rollen. Zugriff ist nur „öffentlich“ oder „als Customer angemeldet“.
+ * Story-Vorgabe: keine Rollen. Zugriff ist nur „öffentlich“ oder „als Customer oder Admin angemeldet“.
  */
 final class SecurityConfigurationTest extends KernelTestCase
 {
