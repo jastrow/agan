@@ -2,7 +2,7 @@
 id: E1-F5a
 titel: Waren – Entities mit gemeinsamen Stammdaten (Beispiel Smartphone)
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F1
   - E1-F2
