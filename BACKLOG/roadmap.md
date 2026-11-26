@@ -13,8 +13,10 @@
 - Customer (Registrierung, Login, Kontoverwaltung, Profil) → `E1-F2-customer.md`
 - Customer-Härtung und offene Entscheidungen aus E1-F2 → `E1-F3-customer-haertung.md`
 - Admin: eigene Benutzergruppe unabhängig von Customer (keine Rolle am Customer) → `E1-F4-admin.md`
-- Waren: Entities mit gemeinsamen Stammdaten (Warentyp, Hersteller, Modell, Version, Farbe, Zustand), Einzelstücke, Beispiel Smartphone, inkl. schreibender Pflege-API `/api/v1/admin` (nur Admin) → `E1-F5-waren.md`
-- Katalog-API: öffentliches Lesen von Waren und Stammdaten → `E1-F6-katalog-api.md`
+- Waren-Entities: gemeinsame Stammdaten (Warentyp, Hersteller, Modell, Version, Farbe, Zustand), Einzelstücke, Beispiel Smartphone → `E1-F5a-waren-entities.md` (`E1-F5-waren.md` aufgeteilt, nur Hinweis)
+- Waren-Pflege-API: volles CRUD unter `/api/v1/admin` (nur Admin) → `E1-F5b-waren-pflege-api.md`
+- Katalog-API: öffentliches Lesen von Waren und Stammdaten, Admin-JWT ebenfalls akzeptiert → `E1-F6-katalog-api.md`
+- Admin-Customer-Verwaltung: CRUD auf Customer unter `/api/v1/admin/customers` → `E1-F7-admin-customer-verwaltung.md`
 - JWT-Authentifizierung
 - Warenkorb (Produkte hinzufügen, ändern, entfernen)
 

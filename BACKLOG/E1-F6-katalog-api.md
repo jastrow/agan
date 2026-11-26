@@ -4,7 +4,8 @@ titel: Katalog-API – öffentliches Lesen von Waren und Stammdaten
 epic: E1
 status: promptready
 voraussetzungen:
-  - E1-F5
+  - E1-F5a
+  - E1-F4
 ---
 
 # E1-F6: Katalog-API – öffentliches Lesen von Waren und Stammdaten
@@ -24,6 +25,8 @@ Als Besucher (ohne Login) will ich Waren und Stammdaten über die API lesen. Nut
 - [ ] `kaeufer`, `verkauftAm`, `revision`, `geaendertAm` nie in der Antwort
 - [ ] Antwort per Serializer-Gruppen + DTOs, Fehler als Problem Details
 - [ ] Firewall: Pfade ohne Authentifizierung zugänglich
+- [ ] Admin-JWT auf diesen Lese-Routen akzeptiert: gleiche Antwort wie öffentlich; Admin-Token darf nicht zu 401 führen
+- [ ] Customer-JWT auf diesen Routen ebenfalls kein 401 (gleiche Antwort)
 - [ ] OpenAPI-Doku (`nelmio/api-doc-bundle`)
 
 ### 2. Filter und Sortierung (Waren-Liste)
@@ -41,6 +44,9 @@ Als Besucher (ohne Login) will ich Waren und Stammdaten über die API lesen. Nut
 - Soft-gelöschte Ware fehlt in Liste, Detail → 404
 - Bestehende Ware mit soft-gelöschtem Stammdatum: Detail 200, Stammdatum weiter enthalten
 - Antwort enthält weder `kaeufer` noch `verkauftAm`
+- Admin-JWT auf Katalog-Routen → 200, Antwort identisch zur öffentlichen (kein 401, keine Admin-Felder)
+- Customer-JWT auf Katalog-Routen → 200
+- Ungültiges oder abgelaufenes Token auf Katalog-Routen: Verhalten festgelegt und getestet (siehe Entscheidungen)
 - Funktionstests je Endpoint
 - PHPUnit, PHPStan (Level 8), PHPCS (PSR-12) grün
 
@@ -53,6 +59,9 @@ Als Besucher (ohne Login) will ich Waren und Stammdaten über die API lesen. Nut
 - PO-Entscheidung verkaufte Waren: nicht in Liste, Detail weiter abrufbar (Verweis aus Warenkorb/Bestellung); Feld `verkauft` aus E1-F5
 - PO-Entscheidung: `locked` in Antwort sichtbar, Ware bleibt in Liste
 - PO-Entscheidung: Käuferdaten (Datenschutz) nie öffentlich
+- User-Vorgabe 2026-11-26: Admin darf alle API-Routen nutzen; Lese-Routen akzeptieren Admin-JWT (gleiche Antwort wie öffentlich)
+- PO-Entscheidung: Admin-Sicht mit gelöschten/verkauften Daten nur über `/api/v1/admin` (E1-F5b), nicht hier
+- PO-Entscheidung: ungültiges/abgelaufenes Token auf öffentlichen Routen → 401 (Standardverhalten, nicht zu Anonym degradiert)
 
 ## Offene Fragen
 > Antworten direkt unter die Frage schreiben.
@@ -61,9 +70,11 @@ keine
 
 ## Developer-Prompt
 ```text
-Ziel: öffentliche, lesende Katalog-API laut Datei auf Basis der Entities aus E1-F5.
+Ziel: öffentliche, lesende Katalog-API laut Datei auf Basis der Entities aus E1-F5a.
 
 Vorgaben:
+- Risiko: Customer-Authenticator (JWT) liefert für Admin-Token (unbekannter User) 401. Lösung klären (`symfony_architect`): z. B. eigene Firewall für Katalog-Pfade mit Provider-Kette Customer+Admin oder Chain-Provider; Admin-/Customer-Trennung auf `/me` und `/admin` bleibt (401).
+- Keine Rollen, keine Voter.
 - Controller + DTOs, keine API Platform; Fehler wie in E1-F2 (Problem Details).
 - Query-Parameter per `#[MapQueryString]` + Validator (422).
 - Firewall `api`: Katalog-Pfade als PUBLIC_ACCESS; Health-Endpoint als Vorbild.
