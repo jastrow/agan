@@ -2,7 +2,7 @@
 id: E1-F4
 titel: Admin – eigene Benutzergruppe zur Warenpflege
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F2
 ---
