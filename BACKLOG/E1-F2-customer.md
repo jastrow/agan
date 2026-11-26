@@ -2,7 +2,7 @@
 id: E1-F2
 titel: Customer – Registrierung, Login, Kontoverwaltung, Profil (Backend)
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F1
 ---
@@ -304,17 +304,11 @@ Als Besucher will ich mich als Customer registrieren, per E-Mail bestätigen, an
 ### Offene Schritte
 - [x] 1. Abschluss: Ergebnis an User (Haupt-Agent)
 - [x] 2. User-Freigabe der Umsetzung
-- [ ] 3. Commit nur auf User-Auftrag (Skill `commit`)
-- [ ] 4. Status `finished` (Haupt-Agent, nach Commit)
+- [x] 3. Commit nur auf User-Auftrag (Skill `commit`) – Commit `e6ac0dd`
+- [x] 4. Status `finished` (Haupt-Agent, nach Commit)
 
-### Offene User-/PO-Entscheidungen (nicht blockierend für E1-F2, ggf. eigene Stories)
-- Rate Limit für `currentPassword` bei `PUT /me/password` und `DELETE /me` (z. B. 5 / 15 min je Customer)
-- `symfony/lock` (atomare Rate Limiter): nicht im Tech-Stack
-- `symfony/messenger` (asynchroner Mailversand, beseitigt Timing-Enumeration bei Resend/Reset): nicht im Tech-Stack
-- Deployment: `trusted_proxies` / `trusted_hosts`
-- Timing beim Login: Dummy-Hash ODER Restrisiko
-- Passwortregel 12 Zeichen + medium: so lassen ODER anpassen
-- Architektur: `App\Customer` von `App\Api` entkoppeln (eigene Eingabeobjekte, Domänen-Exceptions) vor Epic 2
+### Offene User-/PO-Entscheidungen
+- ausgelagert nach `E1-F3-customer-haertung.md`
 
 ### Offene Minor-Befunde (optional, eigene Aufräum-Story)
 - Clean Code:

@@ -11,6 +11,7 @@
 **Bestandteile (grob):**
 - Aufbau Tech-Stack: Docker-Umgebung, Installation aller Komponenten, Qualitätswerkzeuge → `E1-F1-techstack-setup.md`
 - Customer (Registrierung, Login, Kontoverwaltung, Profil) → `E1-F2-customer.md`
+- Customer-Härtung und offene Entscheidungen aus E1-F2 → `E1-F3-customer-haertung.md`
 - JWT-Authentifizierung
 - Warenkorb (Produkte hinzufügen, ändern, entfernen)
 
