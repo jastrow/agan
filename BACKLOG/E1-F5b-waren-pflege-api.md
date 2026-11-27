@@ -2,7 +2,7 @@
 id: E1-F5b
 titel: Waren – Pflege-API (CRUD) für Admin
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F4
   - E1-F5a
