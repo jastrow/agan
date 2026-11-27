@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Api\V1;
+
+use App\Api\V1\Request\PaginationQuery;
+use App\Api\V1\Response\SeitenResponse;
+use App\Repository\Seite;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * Baut die JSON-Antworten der Admin-API (Serializer, Seiten, 201 mit Location, 204).
+ */
+final readonly class ApiResponder
+{
+    public function __construct(
+        private SerializerInterface $serializer,
+        private UrlGeneratorInterface $urlGenerator,
+    ) {
+    }
+
+    public function json(object $body, int $status = Response::HTTP_OK): JsonResponse
+    {
+        return JsonResponse::fromJsonString($this->serializer->serialize($body, 'json'), $status);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param Seite<T>          $seite
+     * @param callable(T): object $mapper
+     */
+    public function seite(Seite $seite, PaginationQuery $pagination, callable $mapper): JsonResponse
+    {
+        return $this->json(new SeitenResponse(
+            array_map($mapper, $seite->items),
+            $pagination->page,
+            $pagination->limit,
+            $seite->total,
+        ));
+    }
+
+    public function created(object $body, string $showRoute, Uuid $id): JsonResponse
+    {
+        $response = $this->json($body, Response::HTTP_CREATED);
+        $response->headers->set(
+            'Location',
+            $this->urlGenerator->generate($showRoute, ['id' => $id->toRfc4122()], UrlGeneratorInterface::ABSOLUTE_PATH),
+        );
+
+        return $response;
+    }
+
+    public function noContent(): Response
+    {
+        return new Response(status: Response::HTTP_NO_CONTENT);
+    }
+}

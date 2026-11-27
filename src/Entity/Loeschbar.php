@@ -9,4 +9,6 @@ interface Loeschbar
     public function isGeloescht(): bool;
 
     public function getGeloeschtAm(): ?\DateTimeImmutable;
+
+    public function loeschen(\DateTimeImmutable $jetzt): void;
 }

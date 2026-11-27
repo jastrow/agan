@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use App\Entity\Stammdatum;
+use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * Gemeinsame Abfragen der Stammdaten-Repositories (Alias `e`).
+ *
+ * @template T of Stammdatum
+ *
+ * @phpstan-require-extends EntityRepository
+ */
+trait StammdatenAbfrageTrait
+{
+    /**
+     * @return T|null
+     */
+    public function findAktiv(Uuid $id): ?object
+    {
+        /** @var T|null */
+        return $this->listenAbfrage()
+            ->andWhere('e.geloeschtAm IS NULL')
+            ->andWhere('e.id = :id')
+            ->setParameter('id', $id, UuidType::NAME)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
+     * @return Seite<T>
+     */
+    public function findeSeite(int $page, int $limit, bool $geloescht): Seite
+    {
+        $abfrage = $this->listenAbfrage()
+            ->andWhere($geloescht ? 'e.geloeschtAm IS NOT NULL' : 'e.geloeschtAm IS NULL')
+            ->orderBy('e.name', 'ASC')
+            ->addOrderBy('e.id', 'ASC');
+
+        /** @var Seite<T> */
+        return Seite::ausAbfrage($abfrage, $page, $limit);
+    }
+
+    /**
+     * Überschreibbar für Fetch-Joins, damit Listen ohne N+1 laden.
+     */
+    protected function listenAbfrage(): QueryBuilder
+    {
+        return $this->createQueryBuilder('e');
+    }
+}

@@ -86,6 +86,45 @@ final class WareValidierungTest extends KernelTestCase
         self::assertCount(1, $this->validiere($ware));
     }
 
+    public function testPreisUeberMaximumIstUngueltig(): void
+    {
+        $ok = WareFactory::new()->withoutPersisting()->create(['preis' => Ware::PREIS_MAX]);
+        self::assertCount(0, $this->validiere($ok));
+
+        $zuTeuer = WareFactory::new()->withoutPersisting()->create(['preis' => Ware::PREIS_MAX + 1]);
+        self::assertSame(['preis'], $this->pfade($this->validiere($zuTeuer)));
+    }
+
+    public function testWertGanzzahlAusserhalbInt32IstUngueltig(): void
+    {
+        $warentyp = WarentypFactory::createOne();
+        $ganzzahl = EigenschaftFactory::new()->ganzzahl()->create(['warentyp' => $warentyp]);
+
+        foreach ([2147483648, -2147483649] as $wert) {
+            $ware = $this->wareVon($warentyp);
+            $ware->setzeEigenschaftswert($ganzzahl, $wert, new \DateTimeImmutable());
+            self::assertCount(1, $this->validiere($ware), (string) $wert);
+        }
+
+        foreach ([2147483647, -2147483648] as $wert) {
+            $ware = $this->wareVon($warentyp);
+            $ware->setzeEigenschaftswert($ganzzahl, $wert, new \DateTimeImmutable());
+            self::assertCount(0, $this->validiere($ware), (string) $wert);
+        }
+    }
+
+    public function testLeererTextwertErfuelltPflichtNicht(): void
+    {
+        $warentyp = WarentypFactory::createOne();
+        $text = EigenschaftFactory::new()->pflicht()->create(['warentyp' => $warentyp]);
+
+        foreach (['', '   '] as $wert) {
+            $ware = $this->wareVon($warentyp);
+            $ware->setzeEigenschaftswert($text, $wert, new \DateTimeImmutable());
+            self::assertNotCount(0, $this->validiere($ware), "'{$wert}'");
+        }
+    }
+
     private function wareVon(Warentyp $warentyp): Ware
     {
         $modell = ModellFactory::createOne(['warentyp' => $warentyp]);

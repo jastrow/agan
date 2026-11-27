@@ -31,9 +31,11 @@ final class Eigenschaftswert
 
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
+    #[Assert\NotBlank(normalizer: 'trim', allowNull: true)]
     private ?string $wertText = null;
 
     #[ORM\Column(nullable: true)]
+    #[Assert\Range(min: EigenschaftDatentyp::GANZZAHL_MIN, max: EigenschaftDatentyp::GANZZAHL_MAX)]
     private ?int $wertGanzzahl = null;
 
     /**
@@ -93,10 +95,7 @@ final class Eigenschaftswert
     #[Assert\Callback]
     public function validiereDatentyp(ExecutionContextInterface $context): void
     {
-        $passt = match ($this->eigenschaft->getDatentyp()) {
-            EigenschaftDatentyp::Ganzzahl => $this->wertGanzzahl !== null,
-            EigenschaftDatentyp::Text => $this->wertText !== null,
-        };
+        $passt = $this->eigenschaft->getDatentyp()->passt($this->getWert());
 
         if (!$passt) {
             $context->buildViolation('Der Wert passt nicht zum Datentyp der Eigenschaft.')

@@ -10,9 +10,14 @@ use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<Warentyp>
+ *
+ * @implements AktivFindbar<Warentyp>
  */
-final class WarentypRepository extends ServiceEntityRepository
+final class WarentypRepository extends ServiceEntityRepository implements AktivFindbar
 {
+    /** @use StammdatenAbfrageTrait<Warentyp> */
+    use StammdatenAbfrageTrait;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Warentyp::class);

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Api\Problem;
 
+use App\Ware\GeloeschtesStammdatum;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\OptimisticLockException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -39,6 +42,19 @@ final readonly class ProblemDetailsExceptionListener
     {
         if ($exception instanceof ProblemDetailsExceptionInterface) {
             return $this->responseFactory->fromProblemType($exception->getProblemType());
+        }
+
+        if ($exception instanceof OptimisticLockException) {
+            return $this->responseFactory->fromProblemType(ProblemType::RevisionConflict);
+        }
+
+        // Entsteht nur durch parallele Requests, nachdem UniqueEntity bestanden hat (TOCTOU).
+        if ($exception instanceof UniqueConstraintViolationException) {
+            return $this->responseFactory->fromProblemType(ProblemType::ConcurrentModification);
+        }
+
+        if ($exception instanceof GeloeschtesStammdatum) {
+            return $this->responseFactory->fromViolations($exception->violations());
         }
 
         $validationFailed = $this->findValidationFailure($exception);

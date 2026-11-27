@@ -67,7 +67,6 @@ final class StammdatenTest extends TestCase
         self::assertFalse($stammdatum->isGeloescht());
         self::assertNull($stammdatum->getGeloeschtAm());
 
-        \assert(method_exists($stammdatum, 'loeschen'));
         $stammdatum->loeschen($jetzt);
 
         self::assertTrue($stammdatum->isGeloescht());

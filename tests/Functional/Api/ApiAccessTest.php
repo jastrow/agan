@@ -41,6 +41,41 @@ final class ApiAccessTest extends WebTestCase
         ['post', '/api/v1/admin/token/refresh', false, ['200', '401']],
         ['post', '/api/v1/admin/logout', true, ['204', '401', '422']],
         ['get', '/api/v1/admin/me', true, ['200', '401']],
+        ['get', '/api/v1/admin/hersteller', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/hersteller/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/hersteller', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/hersteller/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/hersteller/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/warentypen', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/warentypen/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/warentypen', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/warentypen/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/warentypen/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/farben', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/farben/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/farben', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/farben/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/farben/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/modelle', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/modelle/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/modelle', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/modelle/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/modelle/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/versionen', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/versionen/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/versionen', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/versionen/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/versionen/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/eigenschaften', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/eigenschaften/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/eigenschaften', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/eigenschaften/{id}', true, ['200', '401', '404', '409', '422']],
+        ['delete', '/api/v1/admin/eigenschaften/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/waren', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/waren/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/waren', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/waren/{id}', true, ['200', '401', '404', '409', '422']],
+        ['delete', '/api/v1/admin/waren/{id}', true, ['204', '401', '404', '409']],
     ];
 
     public function testApiDocIsPublicAndReturnsOpenApi(): void
@@ -177,6 +212,55 @@ final class ApiAccessTest extends WebTestCase
 
         $tags = array_column($spec['tags'] ?? [], 'name');
         self::assertContains('Admin', $tags, 'Tag Admin ohne Beschreibung in documentation.tags.');
+    }
+
+    public function testAdminWriteOperationsDocumentRequestBody(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        foreach (self::ADMIN_OPERATIONS as [$method, $path]) {
+            if (!in_array($method, ['post', 'put'], true) || !$this->isCatalogPath($path)) {
+                continue;
+            }
+            $name = sprintf('%s %s', strtoupper($method), $path);
+            $requestBody = $spec['paths'][$path][$method]['requestBody'] ?? [];
+            $schemaRef = $requestBody['content']['application/json']['schema']['$ref'] ?? null;
+            self::assertIsString($schemaRef, $name . ': Request-Body ohne Schema-Ref.');
+            $schemaName = substr($schemaRef, strlen('#/components/schemas/'));
+            self::assertArrayHasKey($schemaName, $spec['components']['schemas'], $name . ': Schema fehlt.');
+
+            $description = mb_strtolower((string) ($requestBody['description'] ?? ''));
+            self::assertStringContainsString('unbekannte felder', $description, $name . ': Hinweis fehlt.');
+            self::assertStringContainsString('422', $description, $name . ': Hinweis auf 422 fehlt.');
+        }
+    }
+
+    public function testAdminListOperationsDocumentPaginationAndItems(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        foreach (self::ADMIN_OPERATIONS as [$method, $path]) {
+            if ('get' !== $method || !$this->isCatalogPath($path) || str_contains($path, '{id}')) {
+                continue;
+            }
+            $name = 'GET ' . $path;
+            $schema = $spec['paths'][$path]['get']['responses']['200']['content']['application/json']['schema']
+                ?? null;
+            self::assertIsArray($schema, $name . ': 200 ohne Schema.');
+            $properties = $schema['properties'] ?? [];
+            foreach (['items', 'page', 'limit', 'total'] as $field) {
+                self::assertArrayHasKey($field, $properties, $name . ': Listenantwort ohne ' . $field);
+            }
+            self::assertSame('array', $properties['items']['type'] ?? null, $name . ': items kein Array.');
+            self::assertNotEmpty($properties['items']['items'] ?? null, $name . ': items ohne Elementschema.');
+        }
+    }
+
+    private function isCatalogPath(string $path): bool
+    {
+        $pattern = '#^/api/v1/admin/(hersteller|warentypen|farben|modelle|versionen|eigenschaften|waren)#';
+
+        return 1 === preg_match($pattern, $path);
     }
 
     public function testUpdateProfileRequestSchemaDocumentsAllFieldsAsOptional(): void

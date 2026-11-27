@@ -23,6 +23,10 @@ enum ProblemType: string
     case EmailAlreadyTaken = '/problems/email-already-taken';
     case ResetTokenInvalid = '/problems/reset-token-invalid';
     case ResetTokenExpired = '/problems/reset-token-expired';
+    case RevisionConflict = '/problems/revision-conflict';
+    case WareVerkauft = '/problems/ware-verkauft';
+    case EigenschaftDatentypGesperrt = '/problems/eigenschaft-datentyp-gesperrt';
+    case ConcurrentModification = '/problems/concurrent-modification';
 
     public function status(): int
     {
@@ -32,6 +36,10 @@ enum ProblemType: string
             self::AuthenticationRequired,
             self::RefreshTokenInvalid => Response::HTTP_UNAUTHORIZED,
             self::TooManyRequests => Response::HTTP_TOO_MANY_REQUESTS,
+            self::RevisionConflict,
+            self::WareVerkauft,
+            self::EigenschaftDatentypGesperrt,
+            self::ConcurrentModification => Response::HTTP_CONFLICT,
             self::VerificationLinkInvalid,
             self::VerificationLinkExpired,
             self::VerificationLinkSuperseded,
@@ -57,6 +65,10 @@ enum ProblemType: string
             self::EmailAlreadyTaken => 'E-Mail bereits vergeben',
             self::ResetTokenInvalid => 'Reset-Token ungültig',
             self::ResetTokenExpired => 'Reset-Token abgelaufen',
+            self::RevisionConflict => 'Revision veraltet',
+            self::WareVerkauft => 'Ware bereits verkauft',
+            self::EigenschaftDatentypGesperrt => 'Datentyp der Eigenschaft gesperrt',
+            self::ConcurrentModification => 'Gleichzeitige Änderung',
         };
     }
 }

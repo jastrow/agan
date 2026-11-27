@@ -24,6 +24,9 @@ final class Ware implements Loeschbar
 {
     use LoeschbarTrait;
 
+    /** Höchstpreis in Cent (1 Mio. €). */
+    public const int PREIS_MAX = 100_000_000;
+
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
     private Uuid $id;
@@ -42,6 +45,7 @@ final class Ware implements Loeschbar
     /** Preis in Cent. */
     #[ORM\Column]
     #[Assert\PositiveOrZero]
+    #[Assert\LessThanOrEqual(self::PREIS_MAX)]
     private int $preis;
 
     #[ORM\Column(type: Types::TEXT)]
@@ -178,6 +182,11 @@ final class Ware implements Loeschbar
         return $this->kaeufer;
     }
 
+    public function getKaeuferId(): ?Uuid
+    {
+        return $this->kaeufer?->getId();
+    }
+
     public function getRevision(): int
     {
         return $this->revision;
@@ -233,6 +242,30 @@ final class Ware implements Loeschbar
         } else {
             GeloeschtesStammdatum::ausschliessen($eigenschaft);
             $this->eigenschaftswerte->add(new Eigenschaftswert($this, $eigenschaft, $wert));
+        }
+
+        $this->geaendertAm = $jetzt;
+    }
+
+    /**
+     * Gleicht die Werte mit der Vorgabe ab: fehlende entfernen, vorhandene aktualisieren, neue hinzufügen.
+     *
+     * @param list<array{Eigenschaft, int|string}> $werte
+     *
+     * @throws GeloeschtesStammdatum
+     */
+    public function ersetzeEigenschaftswerte(array $werte, \DateTimeImmutable $jetzt): void
+    {
+        $behalten = [];
+        foreach ($werte as [$eigenschaft, $wert]) {
+            $behalten[$eigenschaft->getId()->toRfc4122()] = true;
+            $this->setzeEigenschaftswert($eigenschaft, $wert, $jetzt);
+        }
+
+        foreach ($this->eigenschaftswerte->toArray() as $vorhanden) {
+            if (!isset($behalten[$vorhanden->getEigenschaft()->getId()->toRfc4122()])) {
+                $this->eigenschaftswerte->removeElement($vorhanden);
+            }
         }
 
         $this->geaendertAm = $jetzt;

@@ -15,6 +15,8 @@ final readonly class ProblemDetailsResponseFactory
 {
     private const string CONTENT_TYPE = 'application/problem+json';
     private const string GENERIC_TYPE = 'about:blank';
+    /** Englisches Template des RequestPayloadValueResolver für unbekannte Felder (kein symfony/translation). */
+    private const string EXTRA_ATTRIBUTE_TEMPLATE = 'This attribute was not expected.';
     private const int JSON_FLAGS = \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES;
 
     /**
@@ -37,7 +39,9 @@ final readonly class ProblemDetailsResponseFactory
         foreach ($violations as $violation) {
             $fieldErrors[] = [
                 'field' => $violation->getPropertyPath(),
-                'message' => (string) $violation->getMessage(),
+                'message' => $violation->getMessageTemplate() === self::EXTRA_ATTRIBUTE_TEMPLATE
+                    ? 'Dieses Feld ist nicht erlaubt.'
+                    : (string) $violation->getMessage(),
             ];
         }
 

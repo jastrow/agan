@@ -8,6 +8,12 @@ use App\Api\Problem\ProblemDetailsExceptionInterface;
 use App\Api\Problem\ProblemDetailsExceptionListener;
 use App\Api\Problem\ProblemDetailsResponseFactory;
 use App\Api\Problem\ProblemType;
+use App\Entity\Farbe;
+use App\Entity\Hersteller;
+use App\Ware\GeloeschtesStammdatum;
+use Doctrine\DBAL\Driver\PDO\Exception as PdoDriverException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\ORM\OptimisticLockException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -98,6 +104,42 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
         $event = $this->dispatch('/registrierung/bestaetigen', new \RuntimeException('Fehler'));
 
         self::assertNull($event->getResponse());
+    }
+
+    public function testOptimisticLockExceptionReturns409RevisionConflict(): void
+    {
+        $event = $this->dispatch(
+            '/api/v1/admin/waren/x',
+            OptimisticLockException::lockFailedVersionMismatch(new Hersteller('A'), 1, 2),
+        );
+
+        $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
+        self::assertSame('/problems/revision-conflict', $body['type']);
+        self::assertSame(409, $body['status']);
+    }
+
+    public function testUniqueConstraintViolationReturns409ConcurrentModification(): void
+    {
+        $driverException = PdoDriverException::new(new \PDOException('duplicate key value violates unique'));
+        $exception = new UniqueConstraintViolationException($driverException, null);
+
+        $event = $this->dispatch('/api/v1/admin/hersteller', $exception);
+
+        $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
+        self::assertSame('/problems/concurrent-modification', $body['type']);
+        self::assertStringNotContainsString('duplicate key', (string) $event->getResponse()?->getContent());
+    }
+
+    public function testGeloeschtesStammdatumReturns422WithReferenceField(): void
+    {
+        $farbe = new Farbe('Rot');
+        $farbe->loeschen(new \DateTimeImmutable('2026-01-01'));
+
+        $event = $this->dispatch('/api/v1/admin/waren', new GeloeschtesStammdatum($farbe));
+
+        $body = $this->assertProblemResponse($event, Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('/problems/validation-failed', $body['type']);
+        self::assertSame([['field' => 'farbeId', 'message' => 'Unbekannt oder gelöscht.']], $body['violations']);
     }
 
     private function validationFailed(): ValidationFailedException

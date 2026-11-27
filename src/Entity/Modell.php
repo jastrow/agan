@@ -23,7 +23,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     errorPath: 'name',
     message: 'Dieser Name ist bereits vergeben.',
 )]
-final class Modell implements Loeschbar
+final class Modell implements Stammdatum
 {
     use LoeschbarTrait;
 

@@ -15,7 +15,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'hersteller')]
 #[ORM\UniqueConstraint(name: 'uniq_hersteller_name', columns: ['name'])]
 #[UniqueEntity(fields: ['name'], errorPath: 'name', message: 'Dieser Name ist bereits vergeben.')]
-final class Hersteller implements Loeschbar
+final class Hersteller implements Stammdatum
 {
     use LoeschbarTrait;
 

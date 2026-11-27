@@ -17,7 +17,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'eigenschaft')]
 #[ORM\UniqueConstraint(name: 'uniq_eigenschaft_warentyp_name', columns: ['warentyp_id', 'name'])]
 #[UniqueEntity(fields: ['warentyp', 'name'], errorPath: 'name', message: 'Dieser Name ist bereits vergeben.')]
-final class Eigenschaft implements Loeschbar
+final class Eigenschaft implements Stammdatum
 {
     use LoeschbarTrait;
 
@@ -98,5 +98,24 @@ final class Eigenschaft implements Loeschbar
     public function umbenennen(string $name): void
     {
         $this->name = trim($name);
+    }
+
+    /**
+     * Name, Einheit (getrimmt, leer wird null) und Pflicht ändern; der Datentyp bleibt unberührt.
+     */
+    public function aendern(string $name, ?string $einheit, bool $pflicht): void
+    {
+        $this->name = trim($name);
+        $einheit = $einheit === null ? null : trim($einheit);
+        $this->einheit = $einheit === '' ? null : $einheit;
+        $this->pflicht = $pflicht;
+    }
+
+    /**
+     * Der Aufrufer stellt sicher, dass keine Eigenschaftswerte existieren.
+     */
+    public function aendereDatentyp(EigenschaftDatentyp $datentyp): void
+    {
+        $this->datentyp = $datentyp;
     }
 }

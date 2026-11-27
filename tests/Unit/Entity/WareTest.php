@@ -182,6 +182,57 @@ final class WareTest extends TestCase
         self::assertFalse($ware->isLocked());
     }
 
+    public function testErsetzeEigenschaftswerteAktualisiertVorhandenenWertStattZuErsetzen(): void
+    {
+        $ware = $this->ware();
+        $eigenschaft = new Eigenschaft($ware->getWarentyp(), 'Speicher', EigenschaftDatentyp::Ganzzahl, 'GB');
+        $ware->setzeEigenschaftswert($eigenschaft, 128, new \DateTimeImmutable(self::T0));
+        $vorher = $ware->getEigenschaftswerte()->first();
+
+        $ware->ersetzeEigenschaftswerte([[$eigenschaft, 256]], new \DateTimeImmutable(self::T1));
+
+        self::assertCount(1, $ware->getEigenschaftswerte());
+        $nachher = $ware->getEigenschaftswerte()->first();
+        self::assertSame($vorher, $nachher);
+        self::assertInstanceOf(Eigenschaftswert::class, $nachher);
+        self::assertSame(256, $nachher->getWert());
+    }
+
+    public function testErsetzeEigenschaftswerteEntferntFehlendeUndFuegtNeueHinzu(): void
+    {
+        $ware = $this->ware();
+        $alt = new Eigenschaft($ware->getWarentyp(), 'Alt', EigenschaftDatentyp::Text);
+        $neu = new Eigenschaft($ware->getWarentyp(), 'Neu', EigenschaftDatentyp::Text);
+        $ware->setzeEigenschaftswert($alt, 'a', new \DateTimeImmutable(self::T0));
+
+        $ware->ersetzeEigenschaftswerte([[$neu, 'n']], new \DateTimeImmutable(self::T1));
+
+        self::assertCount(1, $ware->getEigenschaftswerte());
+        $wert = $ware->getEigenschaftswerte()->first();
+        self::assertInstanceOf(Eigenschaftswert::class, $wert);
+        self::assertSame($neu, $wert->getEigenschaft());
+    }
+
+    public function testErsetzeEigenschaftswerteSetztGeaendertAm(): void
+    {
+        $ware = $this->ware();
+
+        $ware->ersetzeEigenschaftswerte([], new \DateTimeImmutable(self::T1));
+
+        self::assertEquals(new \DateTimeImmutable(self::T1), $ware->getGeaendertAm());
+    }
+
+    public function testGetKaeuferIdLiefertUuid(): void
+    {
+        $ware = $this->ware();
+        self::assertNull($ware->getKaeuferId());
+
+        $kaeufer = $this->kaeufer();
+        $ware->verkaufen($kaeufer, new \DateTimeImmutable(self::T1));
+
+        self::assertEquals($kaeufer->getId(), $ware->getKaeuferId());
+    }
+
     private function kaeufer(): Customer
     {
         return new Customer(

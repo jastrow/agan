@@ -37,6 +37,10 @@ nelmio_api_doc:
                                 - /problems/email-already-taken
                                 - /problems/reset-token-invalid
                                 - /problems/reset-token-expired
+                                - /problems/revision-conflict
+                                - /problems/ware-verkauft
+                                - /problems/eigenschaft-datentyp-gesperrt
+                                - /problems/concurrent-modification
                         title: { type: string }
                         status: { type: integer }
                         detail: { type: string }
