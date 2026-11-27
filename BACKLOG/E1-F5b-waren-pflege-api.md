@@ -20,6 +20,7 @@ Als Admin will ich Stammdaten und Waren über eine REST-API vollständig pflegen
 - [ ] Zugriff nur mit Admin-JWT; Admin-Firewall aus E1-F4 (`^/api/v1/admin`), keine Rollen, keine Voter
 - [ ] Ressourcen: `warentypen`, `hersteller`, `modelle`, `versionen`, `farben`, `eigenschaften`, `waren`
 - [ ] Je Ressource volles CRUD: `GET` Liste, `GET /{id}` Detail, `POST`, `PUT /{id}`, `DELETE /{id}`
+- [ ] Ein Controller je Ressource mit 5 Actions (Liste, Detail, Anlegen, Ändern, Löschen)
 - [ ] `POST` → 201 + `Location`; `PUT` → 200; `DELETE` → 204 (Soft Delete)
 - [ ] Kein Undelete, kein physisches Löschen
 - [ ] Eingabe per `#[MapRequestPayload]` / `#[MapQueryString]` + Validator, Fehler als Problem Details wie E1-F2
@@ -48,8 +49,9 @@ Als Admin will ich Stammdaten und Waren über eine REST-API vollständig pflegen
 - [ ] `versionen`: Name, `modellId`
 - [ ] `eigenschaften`: `warentypId`, Name, Datentyp, Einheit, Pflicht
 - [ ] Referenzen per UUID im Body
-- [ ] Referenz auf soft-gelöschtes oder unbekanntes Stammdatum → 422
+- [ ] Referenz auf soft-gelöschtes oder unbekanntes Stammdatum → 422, einheitliche Meldung „Unbekannt oder gelöscht.“ am Feld
 - [ ] Doppelter Name im Kontext (Regeln aus E1-F5a) → 422 Problem Details
+- [ ] Gleichzeitiges Anlegen mit gleichem Namen (DB-Unique greift nach bestandener Prüfung) → 409 `/problems/concurrent-modification`
 - [ ] Soft Delete eines Stammdatums mit bestehenden Waren erlaubt; Waren bleiben unverändert lesbar
 - [ ] Änderung der Zuordnung (z. B. Modell wechselt Hersteller) → 422; nur Name änderbar, bei `Eigenschaft` zusätzlich Einheit, Pflicht
 - [ ] `Eigenschaft`-Datentyp nur änderbar, solange keine `Eigenschaftswert` existiert, sonst 409
@@ -59,8 +61,14 @@ Als Admin will ich Stammdaten und Waren über eine REST-API vollständig pflegen
 - [ ] `PUT /api/v1/admin/waren/{id}`: ersetzt Felder und `eigenschaftswerte` komplett; Body enthält `revision` → 200
 - [ ] `DELETE /api/v1/admin/waren/{id}`: Soft Delete → 204
 - [ ] Validierung laut E1-F5a (Pflicht-Eigenschaft, Datentyp, Eigenschaft passt zum Warentyp, Preis ≥ 0, Zustand aus Enum, keine gelöschten Stammdaten) → 422
-- [ ] `revision` im Body ≠ aktuelle Revision → 409 Problem Details
+- [ ] Preis > `100_000_000` Cent (1 Mio. €) → 422
+- [ ] Ganzzahl-Eigenschaftswert außerhalb Int32-Bereich → 422
+- [ ] Leerer/Whitespace-Textwert erfüllt Pflicht-Eigenschaft nicht → 422
+- [ ] `revision` im Body ≠ aktuelle Revision → 409 `/problems/revision-conflict`
+- [ ] `OptimisticLockException` beim Flush → gleiches Mapping (409 `/problems/revision-conflict`)
 - [ ] Verkaufte Ware ändern oder löschen → 409
+- [ ] Gesperrte Ware (`locked = true`) bleibt änderbar und löschbar (409 nur bei `verkauft`)
+- [ ] `geaendertAm`: Verkaufen/Sperren setzen es nicht (Verhalten E1-F5a beibehalten)
 - [ ] Soft-gelöschte oder unbekannte ID bei `PUT`/`DELETE` → 404
 
 ## Akzeptanzkriterien
@@ -73,8 +81,13 @@ Als Admin will ich Stammdaten und Waren über eine REST-API vollständig pflegen
 - Beispielware (inkl. Speicher 256 GB) komplett über API anlegbar; Detailantwort enthält alle Felder aus Abschnitt 2
 - Zweiter Warentyp mit eigenen Eigenschaften über API anlegbar, ohne Codeänderung
 - Ungültige Eingaben (Pflichtfeld, Preis < 0, Zustand, Eigenschaft fremder Warentyp, Datentyp, Duplikat, gelöschte Referenz, Zuordnungsänderung) → 422 Problem Details
-- Veraltete `revision` → 409
+- Preis > `100_000_000` Cent → 422
+- Ganzzahl-Wert außerhalb Int32 → 422; leerer/Whitespace-Textwert bei Pflicht-Eigenschaft → 422
+- Referenz unbekannt oder gelöscht → 422 mit Meldung „Unbekannt oder gelöscht.“ am Feld (kein Unterschied nach außen)
+- Veraltete `revision` → 409 `/problems/revision-conflict` (auch bei `OptimisticLockException`)
+- Gleichzeitiges Anlegen gleicher Name → 409 `/problems/concurrent-modification`; reguläres Duplikat → 422
 - Verkaufte Ware ändern/löschen → 409
+- Gesperrte, nicht verkaufte Ware änder-/löschbar
 - `Eigenschaft`-Datentyp ändern bei vorhandenen Werten → 409
 - Customer-JWT auf Admin-Endpoints → 401; ohne Token → 401
 - `locked`, `verkauft`, `verkauftAm`, `kaeufer` im Request → 422 mit Feldfehler in `violations`, Ware unverändert
@@ -99,6 +112,12 @@ Als Admin will ich Stammdaten und Waren über eine REST-API vollständig pflegen
 - PO-Entscheidung: verkaufte Waren in Admin-Liste und Detail sichtbar; optionaler Filter `verkauft`
 - PO-Entscheidung: feste Sortierung in Admin-Listen (Name aufsteigend bzw. `eingestelltAm` absteigend), kein `sort`-Parameter
 - PO-Entscheidung: keine weiteren Filter in Admin-Listen (Katalogfilter nur in E1-F6)
+- User-Entscheidung 2026-11-27: Preis-Obergrenze 1 Mio. € = `100_000_000` Cent; darüber → 422
+- User-Entscheidung 2026-11-27: gesperrte Ware (`locked`) für Admin änderbar/löschbar; 409 nur bei `verkauft`
+- User-Entscheidung 2026-11-27: Anlegen-Race (TOCTOU, DB-Unique) → 409 `/problems/concurrent-modification`; reguläres Duplikat → 422
+- User-Entscheidung 2026-11-27: unbekannte und gelöschte Referenz → einheitlich „Unbekannt oder gelöscht.“ am Feld (422)
+- User-Entscheidung 2026-11-27: ein Controller je Ressource mit 5 Actions statt `__invoke`-Controller je Action (Regel in `.claude/skills/best-practice/SKILL.md`)
+- Review E1-F5a: Int32-Grenze, Whitespace-Textwert, `revision-conflict`-Mapping inkl. `OptimisticLockException`, `geaendertAm` unverändert bei Verkaufen/Sperren → als Aufgaben/AK aufgenommen
 - Voraussetzung E1-F6 entfällt: Pflege-API unabhängig vom Katalog
 - Später (Warenkorb-Story): Admin-Aktion „Sperre aufheben“ (z. B. `POST /api/v1/admin/waren/{id}/freigeben`)
 
