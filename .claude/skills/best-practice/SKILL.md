@@ -23,6 +23,7 @@ Neue Komponenten nur nach Rückfrage (siehe `CLAUDE.md`).
 - Routing per `#[Route]`. YAML-Routing nur für Vendor-Routen (z. B. `config/routes/nelmio_api_doc.yaml`).
 - Autowiring und Autoconfiguration nutzen. Konstruktor-Typ-Hints. Sonst `#[Autowire]` (Parameter, Env) oder `#[Target]` (mehrere Implementierungen). YAML-Service-Definition nur als letzter Ausweg.
 - Controller schlank, Logik in Services. Bevorzugt `final readonly` Klassen mit `__invoke` und Konstruktor-Injection. `AbstractController` nur, wenn dessen Helfer gebraucht werden.
+- Ausnahme CRUD-Ressourcen: Actions einer Ressource mit gemeinsamen Abhängigkeiten (Liste, Detail, Anlegen, Ändern, Löschen) dürfen in einem Controller je Ressource zusammengefasst werden (`final readonly`, je Action eine Methode mit eigenem `#[Route]`, Pfad-/Namenspräfix auf Klassenebene). Actions bleiben dünn (laden → Service → Responder). Kein generischer Basis-Controller.
 - API-Pfade unter `/api/v1/...`. Eigene Controller + DTOs, keine API Platform.
 - Request-Daten per `#[MapRequestPayload]` / `#[MapQueryString]` an DTOs binden (Serializer + Validator). Kein manuelles `json_decode()`.
 - Validierung per Validator (`#[Assert\...]`), Fehler → HTTP 422.
