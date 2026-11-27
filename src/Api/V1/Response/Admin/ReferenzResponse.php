@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Api\V1\Response\Admin;
 
+use App\Api\V1\SerializerGruppen;
+use Symfony\Component\Serializer\Attribute\Groups;
 use App\Entity\Stammdatum;
 
 /**
@@ -12,7 +14,9 @@ use App\Entity\Stammdatum;
 final readonly class ReferenzResponse
 {
     public function __construct(
+        #[Groups([SerializerGruppen::KATALOG])]
         public string $id,
+        #[Groups([SerializerGruppen::KATALOG])]
         public string $name,
     ) {
     }

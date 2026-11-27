@@ -201,6 +201,25 @@ final class Ware implements Loeschbar
     }
 
     /**
+     * Nach Eigenschaftsname, bei Gleichstand nach Eigenschafts-Id.
+     *
+     * @return list<Eigenschaftswert>
+     */
+    public function eigenschaftswerteNachName(): array
+    {
+        $werte = $this->eigenschaftswerte->toArray();
+        usort(
+            $werte,
+            static fn (Eigenschaftswert $a, Eigenschaftswert $b): int => [
+                $a->getEigenschaft()->getName(),
+                $a->getEigenschaft()->getId()->toRfc4122(),
+            ] <=> [$b->getEigenschaft()->getName(), $b->getEigenschaft()->getId()->toRfc4122()],
+        );
+
+        return $werte;
+    }
+
+    /**
      * Nur neu zugewiesene Referenzen dürfen nicht gelöscht sein; unveränderte bleiben erlaubt.
      *
      * @throws GeloeschtesStammdatum

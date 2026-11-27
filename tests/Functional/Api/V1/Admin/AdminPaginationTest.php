@@ -25,6 +25,9 @@ final class AdminPaginationTest extends WebTestCase
         yield 'limit null' => ['limit=0', 'limit'];
         yield 'page null' => ['page=0', 'page'];
         yield 'page keine Zahl' => ['page=abc', 'page'];
+        yield 'page 1001' => ['page=1001', 'page'];
+        yield 'page PHP_INT_MAX' => ['page=9223372036854775807', 'page'];
+        yield 'page ueber PHP_INT_MAX' => ['page=99999999999999999999', 'page'];
     }
 
     #[DataProvider('ungueltigeAbfragen')]

@@ -15,9 +15,10 @@ use Symfony\Component\HttpFoundation\Response;
 final class SeitenAntwort extends OA\Response
 {
     /**
-     * @param class-string $itemClass
+     * @param class-string      $itemClass
+     * @param list<string>|null $groups    Serializer-Gruppen des Item-Schemas
      */
-    public function __construct(string $itemClass, string $description = 'Seite der Liste')
+    public function __construct(string $itemClass, string $description = 'Seite der Liste', ?array $groups = null)
     {
         parent::__construct(
             response: Response::HTTP_OK,
@@ -28,7 +29,7 @@ final class SeitenAntwort extends OA\Response
                     new OA\Property(
                         property: 'items',
                         type: 'array',
-                        items: new OA\Items(ref: new Model(type: $itemClass)),
+                        items: new OA\Items(ref: new Model(type: $itemClass, groups: $groups)),
                     ),
                     new OA\Property(property: 'page', type: 'integer', example: 1),
                     new OA\Property(property: 'limit', type: 'integer', example: 20),

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Api\V1\Response\Admin;
 
-use App\Entity\Eigenschaftswert;
 use App\Entity\Ware;
 use OpenApi\Attributes as OA;
 
@@ -40,15 +39,6 @@ final readonly class WareResponse
 
     public static function fromEntity(Ware $ware): self
     {
-        $werte = $ware->getEigenschaftswerte()->toArray();
-        usort(
-            $werte,
-            static fn (Eigenschaftswert $a, Eigenschaftswert $b): int => [
-                $a->getEigenschaft()->getName(),
-                $a->getEigenschaft()->getId()->toRfc4122(),
-            ] <=> [$b->getEigenschaft()->getName(), $b->getEigenschaft()->getId()->toRfc4122()],
-        );
-
         return new self(
             id: $ware->getId()->toRfc4122(),
             version: ReferenzResponse::fromEntity($ware->getVersion()),
@@ -59,7 +49,7 @@ final readonly class WareResponse
             zustand: $ware->getZustand()->value,
             preis: $ware->getPreis(),
             beschreibung: $ware->getBeschreibung(),
-            eigenschaftswerte: array_map(EigenschaftswertResponse::fromEntity(...), $werte),
+            eigenschaftswerte: array_map(EigenschaftswertResponse::fromEntity(...), $ware->eigenschaftswerteNachName()),
             eingestelltAm: $ware->getEingestelltAm()->format(\DATE_ATOM),
             geaendertAm: $ware->getGeaendertAm()->format(\DATE_ATOM),
             revision: $ware->getRevision(),

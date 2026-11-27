@@ -6,8 +6,11 @@ namespace App\Tests\Integration\Repository;
 
 use App\Entity\Ware;
 use App\Repository\WareRepository;
+use App\Ware\WarenSortierung;
 use App\Tests\Factory\CustomerFactory;
 use App\Tests\Factory\EigenschaftFactory;
+use App\Tests\Factory\FarbeFactory;
+use App\Tests\Factory\HerstellerFactory;
 use App\Tests\Factory\ModellFactory;
 use App\Tests\Factory\VersionFactory;
 use App\Tests\Factory\WareFactory;
@@ -15,6 +18,8 @@ use App\Tests\Factory\WarentypFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\PersistentCollection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+
+use function Zenstruck\Foundry\Persistence\save;
 
 final class WareRepositoryTest extends KernelTestCase
 {
@@ -121,6 +126,193 @@ final class WareRepositoryTest extends KernelTestCase
         self::assertNotNull($repository->findMitDetails($geloescht->getId()));
         self::assertNull($repository->findAktivMitDetails($geloescht->getId()));
         self::assertNull($repository->findMitDetails(\Symfony\Component\Uid\Uuid::v7()));
+    }
+
+    public function testKatalogSeiteEnthaeltWederVerkaufteNochGeloeschteWaren(): void
+    {
+        $frei = WareFactory::createOne();
+        WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        WareFactory::new()->geloescht()->create();
+
+        $seite = $this->repository()->findeKatalogSeite(1, 10, WarenSortierung::EingestelltAmDesc);
+
+        self::assertSame([$frei->getId()->toRfc4122()], $this->ids($seite->items));
+        self::assertSame(1, $seite->total);
+    }
+
+    public function testKatalogSeiteEnthaeltGesperrteWare(): void
+    {
+        $gesperrt = WareFactory::new()->gesperrt()->create();
+
+        $seite = $this->repository()->findeKatalogSeite(1, 10, WarenSortierung::EingestelltAmDesc);
+
+        self::assertSame([$gesperrt->getId()->toRfc4122()], $this->ids($seite->items));
+    }
+
+    public function testKatalogSeiteEnthaeltWareMitGeloeschtemStammdatum(): void
+    {
+        $farbe = FarbeFactory::createOne();
+        $ware = WareFactory::createOne(['farbe' => $farbe]);
+        $farbe->loeschen(new \DateTimeImmutable('2026-01-01'));
+        save($farbe);
+        $hersteller = $ware->getHersteller();
+        $hersteller->loeschen(new \DateTimeImmutable('2026-01-01'));
+        save($hersteller);
+
+        $seite = $this->repository()->findeKatalogSeite(1, 10, WarenSortierung::EingestelltAmDesc);
+
+        self::assertSame([$ware->getId()->toRfc4122()], $this->ids($seite->items));
+    }
+
+    public function testKatalogSeiteFiltertNachWarentyp(): void
+    {
+        $treffer = WareFactory::createOne();
+        WareFactory::createOne();
+
+        $seite = $this->repository()->findeKatalogSeite(
+            1,
+            10,
+            WarenSortierung::EingestelltAmDesc,
+            warentyp: $treffer->getWarentyp()->getId(),
+        );
+
+        self::assertSame([$treffer->getId()->toRfc4122()], $this->ids($seite->items));
+    }
+
+    public function testKatalogSeiteFiltertNachHersteller(): void
+    {
+        $treffer = WareFactory::createOne();
+        WareFactory::createOne();
+
+        $seite = $this->repository()->findeKatalogSeite(
+            1,
+            10,
+            WarenSortierung::EingestelltAmDesc,
+            hersteller: $treffer->getHersteller()->getId(),
+        );
+
+        self::assertSame([$treffer->getId()->toRfc4122()], $this->ids($seite->items));
+    }
+
+    public function testKatalogSeiteFiltertNachModell(): void
+    {
+        $treffer = WareFactory::createOne();
+        WareFactory::createOne();
+
+        $seite = $this->repository()->findeKatalogSeite(
+            1,
+            10,
+            WarenSortierung::EingestelltAmDesc,
+            modell: $treffer->getModell()->getId(),
+        );
+
+        self::assertSame([$treffer->getId()->toRfc4122()], $this->ids($seite->items));
+    }
+
+    public function testKatalogSeiteKombiniertFilterAlsUnd(): void
+    {
+        $hersteller = HerstellerFactory::createOne();
+        $warentyp = WarentypFactory::createOne();
+        $modell = ModellFactory::createOne(['hersteller' => $hersteller, 'warentyp' => $warentyp]);
+        $andererTyp = ModellFactory::createOne(['hersteller' => $hersteller]);
+        $treffer = WareFactory::createOne(['version' => VersionFactory::createOne(['modell' => $modell])]);
+        WareFactory::createOne(['version' => VersionFactory::createOne(['modell' => $andererTyp])]);
+
+        $seite = $this->repository()->findeKatalogSeite(
+            1,
+            10,
+            WarenSortierung::EingestelltAmDesc,
+            $warentyp->getId(),
+            $hersteller->getId(),
+            $modell->getId(),
+        );
+
+        self::assertSame([$treffer->getId()->toRfc4122()], $this->ids($seite->items));
+
+        $keine = $this->repository()->findeKatalogSeite(
+            1,
+            10,
+            WarenSortierung::EingestelltAmDesc,
+            $warentyp->getId(),
+            $andererTyp->getHersteller()->getId(),
+            $andererTyp->getId(),
+        );
+        self::assertSame([], $keine->items);
+    }
+
+    public function testKatalogSeiteSortiertNachPreisAufUndAbsteigend(): void
+    {
+        $mittel = WareFactory::createOne(['preis' => 500]);
+        $teuer = WareFactory::createOne(['preis' => 900]);
+        $billig = WareFactory::createOne(['preis' => 100]);
+        $repository = $this->repository();
+
+        self::assertSame(
+            [$billig->getId()->toRfc4122(), $mittel->getId()->toRfc4122(), $teuer->getId()->toRfc4122()],
+            $this->ids($repository->findeKatalogSeite(1, 10, WarenSortierung::PreisAsc)->items),
+        );
+        self::assertSame(
+            [$teuer->getId()->toRfc4122(), $mittel->getId()->toRfc4122(), $billig->getId()->toRfc4122()],
+            $this->ids($repository->findeKatalogSeite(1, 10, WarenSortierung::PreisDesc)->items),
+        );
+    }
+
+    public function testKatalogSeiteSortiertStandardmaessigNeuesteZuerst(): void
+    {
+        $alt = WareFactory::createOne(['eingestelltAm' => new \DateTimeImmutable('2026-01-01')]);
+        $neu = WareFactory::createOne(['eingestelltAm' => new \DateTimeImmutable('2026-03-01')]);
+
+        $seite = $this->repository()->findeKatalogSeite(1, 10, WarenSortierung::EingestelltAmDesc);
+
+        self::assertSame([$neu->getId()->toRfc4122(), $alt->getId()->toRfc4122()], $this->ids($seite->items));
+    }
+
+    public function testGleicherPreisWirdStabilNachIdSortiert(): void
+    {
+        $waren = WareFactory::createMany(4, ['preis' => 700]);
+        $ids = $this->ids($waren);
+        sort($ids);
+        $repository = $this->repository();
+
+        self::assertSame($ids, $this->ids($repository->findeKatalogSeite(1, 10, WarenSortierung::PreisAsc)->items));
+        self::assertSame(
+            array_reverse($ids),
+            $this->ids($repository->findeKatalogSeite(1, 10, WarenSortierung::PreisDesc)->items),
+        );
+    }
+
+    public function testKatalogSeiteLaedtStammdatenOhneNachladen(): void
+    {
+        $eigenschaft = EigenschaftFactory::createOne();
+        WareFactory::new()->mitEigenschaftswert($eigenschaft, 'x')->create();
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        $seite = $this->repository()->findeKatalogSeite(1, 10, WarenSortierung::EingestelltAmDesc);
+
+        $ware = $seite->items[0];
+        $referenzen = [
+            $ware->getVersion(),
+            $ware->getFarbe(),
+            $ware->getModell(),
+            $ware->getHersteller(),
+            $ware->getWarentyp(),
+        ];
+        foreach ($referenzen as $objekt) {
+            self::assertFalse((new \ReflectionClass($objekt))->isUninitializedLazyObject($objekt));
+        }
+        $werte = $ware->getEigenschaftswerte();
+        self::assertInstanceOf(PersistentCollection::class, $werte);
+        self::assertTrue($werte->isInitialized());
+        $e = $werte->first()?->getEigenschaft();
+        self::assertNotNull($e);
+        self::assertFalse((new \ReflectionClass($e))->isUninitializedLazyObject($e));
+    }
+
+    public function testFindAktivMitDetailsLiefertVerkaufteWare(): void
+    {
+        $verkauft = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+
+        self::assertNotNull($this->repository()->findAktivMitDetails($verkauft->getId()));
     }
 
     private function repository(): WareRepository

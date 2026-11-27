@@ -10,11 +10,12 @@ use App\Repository\Seite;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Baut die JSON-Antworten der Admin-API (Serializer, Seiten, 201 mit Location, 204).
+ * Baut die JSON-Antworten der API (Serializer, Seiten, 201 mit Location, 204).
  */
 final readonly class ApiResponder
 {
@@ -24,9 +25,14 @@ final readonly class ApiResponder
     ) {
     }
 
-    public function json(object $body, int $status = Response::HTTP_OK): JsonResponse
+    /**
+     * @param list<string> $gruppen Serializer-Gruppen; leer = alle Properties
+     */
+    public function json(object $body, int $status = Response::HTTP_OK, array $gruppen = []): JsonResponse
     {
-        return JsonResponse::fromJsonString($this->serializer->serialize($body, 'json'), $status);
+        $context = $gruppen === [] ? [] : [AbstractNormalizer::GROUPS => $gruppen];
+
+        return JsonResponse::fromJsonString($this->serializer->serialize($body, 'json', $context), $status);
     }
 
     /**
@@ -34,15 +40,20 @@ final readonly class ApiResponder
      *
      * @param Seite<T>          $seite
      * @param callable(T): object $mapper
+     * @param list<string>        $gruppen
      */
-    public function seite(Seite $seite, PaginationQuery $pagination, callable $mapper): JsonResponse
-    {
+    public function seite(
+        Seite $seite,
+        PaginationQuery $pagination,
+        callable $mapper,
+        array $gruppen = [],
+    ): JsonResponse {
         return $this->json(new SeitenResponse(
             array_map($mapper, $seite->items),
             $pagination->page,
             $pagination->limit,
             $seite->total,
-        ));
+        ), Response::HTTP_OK, $gruppen);
     }
 
     public function created(object $body, string $showRoute, Uuid $id): JsonResponse

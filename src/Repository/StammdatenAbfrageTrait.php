@@ -38,13 +38,19 @@ trait StammdatenAbfrageTrait
      */
     public function findeSeite(int $page, int $limit, bool $geloescht): Seite
     {
-        $abfrage = $this->listenAbfrage()
+        /** @var Seite<T> */
+        return Seite::ausAbfrage($this->sortierteAbfrage($geloescht), $page, $limit);
+    }
+
+    /**
+     * Listenabfrage nach Löschstatus, sortiert nach Name und Id.
+     */
+    protected function sortierteAbfrage(bool $geloescht): QueryBuilder
+    {
+        return $this->listenAbfrage()
             ->andWhere($geloescht ? 'e.geloeschtAm IS NOT NULL' : 'e.geloeschtAm IS NULL')
             ->orderBy('e.name', 'ASC')
             ->addOrderBy('e.id', 'ASC');
-
-        /** @var Seite<T> */
-        return Seite::ausAbfrage($abfrage, $page, $limit);
     }
 
     /**

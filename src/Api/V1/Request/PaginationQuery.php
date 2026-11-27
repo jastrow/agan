@@ -10,9 +10,14 @@ final readonly class PaginationQuery
 {
     public const int DEFAULT_LIMIT = 20;
     public const int MAX_LIMIT = 100;
+    public const int MAX_PAGE = 1000;
 
     public function __construct(
-        #[Assert\Positive(message: 'Die Seite muss mindestens 1 sein.')]
+        #[Assert\Range(
+            min: 1,
+            max: self::MAX_PAGE,
+            notInRangeMessage: 'Die Seite muss zwischen {{ min }} und {{ max }} liegen.',
+        )]
         public int $page = 1,
         #[Assert\Range(
             min: 1,

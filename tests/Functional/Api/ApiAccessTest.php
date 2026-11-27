@@ -78,6 +78,32 @@ final class ApiAccessTest extends WebTestCase
         ['delete', '/api/v1/admin/waren/{id}', true, ['204', '401', '404', '409']],
     ];
 
+    /**
+     * @var list<array{string, string, list<string>}>
+     */
+    private const array KATALOG_OPERATIONS = [
+        ['get', '/api/v1/waren', ['200', '422']],
+        ['get', '/api/v1/waren/{id}', ['200', '404']],
+        ['get', '/api/v1/warentypen', ['200', '422']],
+        ['get', '/api/v1/warentypen/{id}', ['200', '404']],
+        ['get', '/api/v1/hersteller', ['200', '422']],
+        ['get', '/api/v1/hersteller/{id}', ['200', '404']],
+        ['get', '/api/v1/modelle', ['200', '422']],
+        ['get', '/api/v1/modelle/{id}', ['200', '404']],
+        ['get', '/api/v1/versionen', ['200', '422']],
+        ['get', '/api/v1/versionen/{id}', ['200', '404']],
+        ['get', '/api/v1/farben', ['200', '422']],
+        ['get', '/api/v1/farben/{id}', ['200', '404']],
+    ];
+
+    private const array KATALOG_FILTERS = [
+        '/api/v1/waren' => ['warentyp', 'hersteller', 'modell', 'sort'],
+        '/api/v1/modelle' => ['hersteller', 'warentyp'],
+        '/api/v1/versionen' => ['modell'],
+    ];
+
+    private const array INTERNAL_FIELDS = ['kaeufer', 'verkauftAm', 'revision', 'geaendertAm', 'geloeschtAm'];
+
     public function testApiDocIsPublicAndReturnsOpenApi(): void
     {
         $client = self::createClient();
@@ -254,6 +280,121 @@ final class ApiAccessTest extends WebTestCase
             self::assertSame('array', $properties['items']['type'] ?? null, $name . ': items kein Array.');
             self::assertNotEmpty($properties['items']['items'] ?? null, $name . ': items ohne Elementschema.');
         }
+    }
+
+    public function testOpenApiDocumentsKatalogRoutes(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        foreach (self::KATALOG_OPERATIONS as [$method, $path, $statusCodes]) {
+            $name = sprintf('%s %s', strtoupper($method), $path);
+            $operation = $spec['paths'][$path][$method] ?? null;
+            self::assertIsArray($operation, $name . ' fehlt in OpenAPI.');
+            self::assertSame(['Katalog'], $operation['tags'] ?? null, $name . ': Tag Katalog erwartet.');
+
+            $security = $operation['security'] ?? $spec['security'] ?? [];
+            self::assertIsArray($security);
+            self::assertNotContains(['Bearer' => []], $security, $name . ': darf keine Bearer-Pflicht haben.');
+
+            $responses = $operation['responses'] ?? [];
+            self::assertIsArray($responses);
+            self::assertSame($statusCodes, array_map('strval', array_keys($responses)), $name . ': Statuscodes.');
+            self::assertArrayNotHasKey('401', $responses, $name . ': kein 401 erwartet.');
+            foreach ($statusCodes as $statusCode) {
+                if ((int) $statusCode < 400) {
+                    continue;
+                }
+                $response = $responses[$statusCode];
+                self::assertIsArray($response);
+                self::assertSame(
+                    (int) $statusCode === Response::HTTP_UNPROCESSABLE_ENTITY
+                        ? self::VALIDATION_PROBLEM_SCHEMA_REF
+                        : self::PROBLEM_SCHEMA_REF,
+                    $response['content']['application/problem+json']['schema']['$ref'] ?? null,
+                    sprintf('%s → %s: kein Problem-Schema.', $name, $statusCode),
+                );
+            }
+        }
+
+        self::assertContains('Katalog', array_column($spec['tags'] ?? [], 'name'), 'Tag Katalog ohne Beschreibung.');
+    }
+
+    public function testKatalogListOperationsDocumentPaginationFilterAndItems(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        foreach (self::KATALOG_OPERATIONS as [, $path]) {
+            if (str_contains($path, '{id}')) {
+                continue;
+            }
+            $name = 'GET ' . $path;
+            $operation = $spec['paths'][$path]['get'];
+            $schema = $operation['responses']['200']['content']['application/json']['schema'] ?? null;
+            self::assertIsArray($schema, $name . ': 200 ohne Schema.');
+            $properties = $schema['properties'] ?? [];
+            foreach (['items', 'page', 'limit', 'total'] as $field) {
+                self::assertArrayHasKey($field, $properties, $name . ': Listenantwort ohne ' . $field);
+            }
+            self::assertSame('array', $properties['items']['type'] ?? null, $name . ': items kein Array.');
+            self::assertNotEmpty($properties['items']['items'] ?? null, $name . ': items ohne Elementschema.');
+
+            $parameters = [];
+            foreach ($operation['parameters'] ?? [] as $parameter) {
+                $parameters[$parameter['name']] = $parameter;
+            }
+            foreach (['page', 'limit', ...(self::KATALOG_FILTERS[$path] ?? [])] as $parameterName) {
+                self::assertArrayHasKey($parameterName, $parameters, $name . ': Parameter ' . $parameterName);
+                self::assertSame('query', $parameters[$parameterName]['in'] ?? null);
+            }
+            foreach (array_diff(self::KATALOG_FILTERS[$path] ?? [], ['sort']) as $uuidParameter) {
+                self::assertSame(
+                    'uuid',
+                    $parameters[$uuidParameter]['schema']['format'] ?? null,
+                    $name . ': ' . $uuidParameter,
+                );
+            }
+            if ('/api/v1/waren' === $path) {
+                self::assertEqualsCanonicalizing(
+                    ['eingestelltAm_desc', 'preis_asc', 'preis_desc'],
+                    $parameters['sort']['schema']['enum'] ?? null,
+                );
+            }
+        }
+    }
+
+    public function testKatalogSchemasExcludeInternalFields(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+        $schemas = $spec['components']['schemas'];
+
+        $refs = [];
+        foreach (self::KATALOG_OPERATIONS as [$method, $path]) {
+            $json = json_encode(
+                $spec['paths'][$path][$method]['responses']['200'],
+                JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
+            );
+            preg_match_all('#\#/components/schemas/([A-Za-z0-9_.-]+)#', $json, $matches);
+            array_push($refs, ...$matches[1]);
+        }
+        $queue = array_values(array_unique($refs));
+        self::assertNotEmpty($queue);
+
+        $seen = [];
+        while ([] !== $queue) {
+            $schemaName = array_pop($queue);
+            if (isset($seen[$schemaName])) {
+                continue;
+            }
+            $seen[$schemaName] = true;
+            self::assertArrayHasKey($schemaName, $schemas);
+            $json = json_encode($schemas[$schemaName], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+            foreach (array_keys($schemas[$schemaName]['properties'] ?? []) as $property) {
+                self::assertNotContains($property, self::INTERNAL_FIELDS, $schemaName . ': internes Feld ' . $property);
+            }
+            preg_match_all('#\#/components/schemas/([A-Za-z0-9_.-]+)#', $json, $matches);
+            array_push($queue, ...$matches[1]);
+        }
+        self::assertArrayHasKey('KatalogWareResponse', $seen);
     }
 
     private function isCatalogPath(string $path): bool

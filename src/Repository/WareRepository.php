@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Ware;
+use App\Ware\WarenSortierung;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -34,6 +35,42 @@ final class WareRepository extends ServiceEntityRepository
         if ($verkauft !== null) {
             $abfrage->andWhere('w.verkauft = :verkauft')->setParameter('verkauft', $verkauft);
         }
+
+        /** @var Seite<Ware> */
+        return Seite::ausAbfrage($abfrage, $page, $limit, fetchJoinCollection: true);
+    }
+
+    /**
+     * Öffentlicher Katalog: nicht verkauft, nicht gelöscht; Stammdaten unabhängig von ihrem Löschstatus.
+     *
+     * @return Seite<Ware>
+     */
+    public function findeKatalogSeite(
+        int $page,
+        int $limit,
+        WarenSortierung $sortierung,
+        ?Uuid $warentyp = null,
+        ?Uuid $hersteller = null,
+        ?Uuid $modell = null,
+    ): Seite {
+        $abfrage = $this->detailAbfrage()
+            ->andWhere('w.geloeschtAm IS NULL')
+            ->andWhere('w.verkauft = false');
+
+        foreach (['t.id' => $warentyp, 'h.id' => $hersteller, 'm.id' => $modell] as $feld => $id) {
+            if ($id !== null) {
+                $parameter = 'f_' . str_replace('.', '_', $feld);
+                $abfrage->andWhere($feld . ' = :' . $parameter)->setParameter($parameter, $id, UuidType::NAME);
+            }
+        }
+
+        match ($sortierung) {
+            WarenSortierung::EingestelltAmDesc => $abfrage
+                ->orderBy('w.eingestelltAm', 'DESC')
+                ->addOrderBy('w.id', 'DESC'),
+            WarenSortierung::PreisAsc => $abfrage->orderBy('w.preis', 'ASC')->addOrderBy('w.id', 'ASC'),
+            WarenSortierung::PreisDesc => $abfrage->orderBy('w.preis', 'DESC')->addOrderBy('w.id', 'DESC'),
+        };
 
         /** @var Seite<Ware> */
         return Seite::ausAbfrage($abfrage, $page, $limit, fetchJoinCollection: true);

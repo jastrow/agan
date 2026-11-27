@@ -64,6 +64,12 @@ security:
             login_throttling:
                 max_attempts: 5
                 interval: '15 minutes'
+        # Katalog lesend öffentlich: ohne Listener wird ein Token nie ausgewertet (nie 401).
+        # Schreibende Methoden fallen durch auf `api`.
+        katalog:
+            pattern: ^/api/v1/(waren|warentypen|hersteller|modelle|versionen|farben)(/|$)
+            methods: [GET, HEAD]
+            security: false
         api:
             pattern: ^/api
             stateless: true

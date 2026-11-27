@@ -23,6 +23,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
+use function Zenstruck\Foundry\Persistence\save;
+
 final class StammdatenRepositoryTest extends KernelTestCase
 {
     /**
@@ -146,6 +148,92 @@ final class StammdatenRepositoryTest extends KernelTestCase
 
         self::assertSame($aktiv->getId()->toRfc4122(), $repository->findAktiv($aktiv->getId())?->getId()->toRfc4122());
         self::assertNull($repository->findAktiv($geloescht->getId()));
+    }
+
+    public function testModellKatalogSeiteFiltersByHerstellerAndWarentypCombined(): void
+    {
+        $h1 = HerstellerFactory::createOne(['name' => 'H1']);
+        $h2 = HerstellerFactory::createOne(['name' => 'H2']);
+        $w1 = WarentypFactory::createOne(['name' => 'W1']);
+        $w2 = WarentypFactory::createOne(['name' => 'W2']);
+        ModellFactory::createOne(['name' => 'Treffer', 'hersteller' => $h1, 'warentyp' => $w1]);
+        ModellFactory::createOne(['name' => 'FalscherTyp', 'hersteller' => $h1, 'warentyp' => $w2]);
+        ModellFactory::createOne(['name' => 'FalscherHersteller', 'hersteller' => $h2, 'warentyp' => $w1]);
+        $repository = $this->modellRepository();
+
+        $nachHersteller = $repository->findeKatalogSeite(1, 20, $h1->getId(), null);
+        self::assertSame(['FalscherTyp', 'Treffer'], $this->namen($nachHersteller->items));
+        $nachWarentyp = $repository->findeKatalogSeite(1, 20, null, $w1->getId());
+        self::assertSame(['FalscherHersteller', 'Treffer'], $this->namen($nachWarentyp->items));
+        $seite = $repository->findeKatalogSeite(1, 20, $h1->getId(), $w1->getId());
+        self::assertSame(['Treffer'], $this->namen($seite->items));
+        self::assertSame(1, $seite->total);
+        self::assertSame(3, $repository->findeKatalogSeite(1, 20, null, null)->total);
+    }
+
+    public function testModellKatalogSeiteKeepsActiveModellOfDeletedHersteller(): void
+    {
+        $hersteller = HerstellerFactory::createOne(['name' => 'Weg']);
+        ModellFactory::createOne(['name' => 'Aktiv', 'hersteller' => $hersteller]);
+        $hersteller->loeschen(new \DateTimeImmutable('2026-01-01'));
+        save($hersteller);
+
+        $seite = $this->modellRepository()->findeKatalogSeite(1, 20, $hersteller->getId(), null);
+
+        self::assertSame(['Aktiv'], $this->namen($seite->items));
+    }
+
+    public function testModellKatalogSeiteOmitsDeletedModellAndSortsByName(): void
+    {
+        ModellFactory::createOne(['name' => 'Zeta']);
+        ModellFactory::createOne(['name' => 'Alpha']);
+        ModellFactory::new()->geloescht()->create(['name' => 'Beta']);
+
+        $seite = $this->modellRepository()->findeKatalogSeite(1, 20, null, null);
+
+        self::assertSame(['Alpha', 'Zeta'], $this->namen($seite->items));
+        self::assertSame(2, $seite->total);
+    }
+
+    public function testVersionKatalogSeiteFiltersByModell(): void
+    {
+        $m1 = ModellFactory::createOne(['name' => 'M1']);
+        $m2 = ModellFactory::createOne(['name' => 'M2']);
+        VersionFactory::createOne(['name' => 'B', 'modell' => $m1]);
+        VersionFactory::createOne(['name' => 'A', 'modell' => $m1]);
+        VersionFactory::createOne(['name' => 'C', 'modell' => $m2]);
+        $repository = $this->versionRepository();
+
+        self::assertSame(['A', 'B'], $this->namen($repository->findeKatalogSeite(1, 20, $m1->getId())->items));
+        self::assertSame(3, $repository->findeKatalogSeite(1, 20, null)->total);
+    }
+
+    public function testVersionKatalogSeiteKeepsActiveVersionOfDeletedModell(): void
+    {
+        $modell = ModellFactory::createOne(['name' => 'Weg']);
+        VersionFactory::createOne(['name' => 'Aktiv', 'modell' => $modell]);
+        $modell->loeschen(new \DateTimeImmutable('2026-01-01'));
+        save($modell);
+
+        $seite = $this->versionRepository()->findeKatalogSeite(1, 20, $modell->getId());
+
+        self::assertSame(['Aktiv'], $this->namen($seite->items));
+    }
+
+    private function modellRepository(): ModellRepository
+    {
+        $repository = self::getContainer()->get(ModellRepository::class);
+        self::assertInstanceOf(ModellRepository::class, $repository);
+
+        return $repository;
+    }
+
+    private function versionRepository(): VersionRepository
+    {
+        $repository = self::getContainer()->get(VersionRepository::class);
+        self::assertInstanceOf(VersionRepository::class, $repository);
+
+        return $repository;
     }
 
     /**

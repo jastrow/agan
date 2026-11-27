@@ -245,6 +245,31 @@ final class WareTest extends TestCase
         );
     }
 
+    public function testEigenschaftswerteNachNameSortiertNachNameUndId(): void
+    {
+        $ware = $this->ware();
+        $zeta = new Eigenschaft($ware->getWarentyp(), 'Zeta', EigenschaftDatentyp::Text);
+        $gleichA = new Eigenschaft($ware->getWarentyp(), 'Alpha', EigenschaftDatentyp::Text);
+        $gleichB = new Eigenschaft($ware->getWarentyp(), 'Alpha', EigenschaftDatentyp::Text);
+        foreach ([$zeta, $gleichA, $gleichB] as $eigenschaft) {
+            $ware->setzeEigenschaftswert($eigenschaft, 'x', new \DateTimeImmutable(self::T0));
+        }
+
+        $erwartet = [$gleichA, $gleichB];
+        usort(
+            $erwartet,
+            static fn (Eigenschaft $a, Eigenschaft $b): int => $a->getId()->toRfc4122() <=> $b->getId()->toRfc4122(),
+        );
+        $erwartet[] = $zeta;
+
+        $ids = array_map(
+            static fn (Eigenschaftswert $w): string => $w->getEigenschaft()->getId()->toRfc4122(),
+            $ware->eigenschaftswerteNachName(),
+        );
+
+        self::assertSame(array_map(static fn (Eigenschaft $e): string => $e->getId()->toRfc4122(), $erwartet), $ids);
+    }
+
     private function ware(?Version $version = null): Ware
     {
         $version ??= new Version(new Modell(new Hersteller('Apple'), new Warentyp('Smartphone'), 'iPhone'), '13');
