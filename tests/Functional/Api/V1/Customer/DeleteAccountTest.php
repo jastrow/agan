@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\V1\Customer;
 
 use App\Tests\Factory\CustomerFactory;
+use App\Tests\Factory\WareFactory;
+use App\Tests\Factory\WarenkorbFactory;
 use App\Tests\Support\AuthenticatedClientTrait;
 use App\Tests\Support\ProblemDetailsAssertionsTrait;
 use App\Tests\Support\ResetLinkFromMail;
@@ -64,6 +66,27 @@ final class DeleteAccountTest extends WebTestCase
 
         $client->request('GET', self::URI, server: $this->bearerHeader($firstSession['token']));
         $this->assertProblem($client, Response::HTTP_UNAUTHORIZED, '/problems/authentication-required');
+    }
+
+    public function testDeletingAccountEmptiesCart(): void
+    {
+        $client = self::createClient();
+        $customer = CustomerFactory::new()->verified()->create(['email' => self::EMAIL]);
+        WarenkorbFactory::new()->fuer($customer)->mitWaren(WareFactory::createOne())->create();
+        $session = $this->loginViaApi($client, self::EMAIL);
+
+        $client->jsonRequest(
+            'DELETE',
+            self::URI,
+            ['currentPassword' => CustomerFactory::PASSWORD],
+            $this->bearerHeader($session['token']),
+        );
+
+        self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        $connection = self::getContainer()->get(Connection::class);
+        self::assertInstanceOf(Connection::class, $connection);
+        self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM warenkorbposition'));
+        self::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM warenkorb'));
     }
 
     public function testDeletingAccountRemovesOpenResetRequests(): void

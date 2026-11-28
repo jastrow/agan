@@ -96,6 +96,16 @@ final class ApiAccessTest extends WebTestCase
         ['get', '/api/v1/farben/{id}', ['200', '404']],
     ];
 
+    /**
+     * @var list<array{string, string, list<string>}>
+     */
+    private const array WARENKORB_OPERATIONS = [
+        ['get', '/api/v1/me/warenkorb', ['200', '401']],
+        ['post', '/api/v1/me/warenkorb/positionen', ['200', '201', '401', '404', '409', '422']],
+        ['delete', '/api/v1/me/warenkorb/positionen/{id}', ['204', '401', '404']],
+        ['delete', '/api/v1/me/warenkorb', ['204', '401']],
+    ];
+
     private const array KATALOG_FILTERS = [
         '/api/v1/waren' => ['warentyp', 'hersteller', 'modell', 'sort'],
         '/api/v1/modelle' => ['hersteller', 'warentyp'],
@@ -317,6 +327,42 @@ final class ApiAccessTest extends WebTestCase
         }
 
         self::assertContains('Katalog', array_column($spec['tags'] ?? [], 'name'), 'Tag Katalog ohne Beschreibung.');
+    }
+
+    public function testOpenApiDocumentsWarenkorbRoutes(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        foreach (self::WARENKORB_OPERATIONS as [$method, $path, $statusCodes]) {
+            $name = sprintf('%s %s', strtoupper($method), $path);
+            $operation = $spec['paths'][$path][$method] ?? null;
+            self::assertIsArray($operation, $name . ' fehlt in OpenAPI.');
+            self::assertSame(['Warenkorb'], $operation['tags'] ?? null, $name . ': Tag Warenkorb erwartet.');
+
+            $security = $operation['security'] ?? $spec['security'] ?? [];
+            self::assertIsArray($security);
+            self::assertContains(['Bearer' => []], $security, $name . ': Bearer-Pflicht fehlt.');
+
+            $responses = $operation['responses'] ?? [];
+            self::assertIsArray($responses);
+            $codes = array_map('strval', array_keys($responses));
+            sort($codes);
+            self::assertSame($statusCodes, $codes, $name . ': Statuscodes.');
+            foreach ($statusCodes as $statusCode) {
+                if ((int) $statusCode < 400) {
+                    continue;
+                }
+                $response = $responses[$statusCode];
+                self::assertIsArray($response);
+                self::assertSame(
+                    (int) $statusCode === Response::HTTP_UNPROCESSABLE_ENTITY
+                        ? self::VALIDATION_PROBLEM_SCHEMA_REF
+                        : self::PROBLEM_SCHEMA_REF,
+                    $response['content']['application/problem+json']['schema']['$ref'] ?? null,
+                    sprintf('%s → %s: kein Problem-Schema.', $name, $statusCode),
+                );
+            }
+        }
     }
 
     public function testKatalogListOperationsDocumentPaginationFilterAndItems(): void

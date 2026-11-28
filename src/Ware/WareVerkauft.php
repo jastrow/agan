@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Ware\Pflege;
+namespace App\Ware;
 
 use App\Api\Problem\ProblemDetailsExceptionInterface;
 use App\Api\Problem\ProblemType;

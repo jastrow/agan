@@ -6,6 +6,7 @@ namespace App\Customer;
 
 use App\Entity\Customer;
 use App\Repository\ResetPasswordRequestRepository;
+use App\Repository\WarenkorbRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Gesdinet\JWTRefreshTokenBundle\Model\RevokeRefreshTokenManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
@@ -21,6 +22,7 @@ final readonly class AccountDeleter
         private ClockInterface $clock,
         private RevokeRefreshTokenManagerInterface $refreshTokenRevoker,
         private ResetPasswordRequestRepository $resetPasswordRequestRepository,
+        private WarenkorbRepository $warenkorbRepository,
     ) {
     }
 
@@ -30,6 +32,7 @@ final readonly class AccountDeleter
             $customer->markDeleted($this->clock->now());
             $this->refreshTokenRevoker->revokeAllForUser($customer);
             $this->resetPasswordRequestRepository->removeAllForCustomer($customer);
+            $this->warenkorbRepository->leereFuerCustomer($customer);
         });
     }
 }

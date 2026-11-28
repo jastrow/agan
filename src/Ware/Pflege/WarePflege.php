@@ -14,6 +14,7 @@ use App\Repository\EigenschaftRepository;
 use App\Repository\FarbeRepository;
 use App\Repository\VersionRepository;
 use App\Ware\GeloeschtesStammdatum;
+use App\Ware\WareVerkauft;
 use App\Ware\ValidierteSpeicherung;
 use App\Ware\Zustand;
 use Doctrine\DBAL\LockMode;

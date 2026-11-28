@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Warenkorb;
+
+use App\Entity\Warenkorb;
+use App\Repository\WareRepository;
+use App\Warenkorb\Ansicht\AnsichtBauer;
+use App\Warenkorb\Ansicht\WarenkorbAnsicht;
+use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * Warenkorb eines anonymen Besuchers in der Session. Gleiche Regeln wie der Datenbank-Warenkorb,
+ * aber ohne Zugriff auf dessen Tabellen. In der Session liegen nur Skalare.
+ */
+final readonly class SessionWarenkorb
+{
+    private const string SESSION_KEY = 'warenkorb';
+
+    public function __construct(
+        private RequestStack $requestStack,
+        private WareRepository $wareRepository,
+        private HinzufuegenRegel $regel,
+        private ClockInterface $clock,
+        private AnsichtBauer $ansichtBauer,
+    ) {
+    }
+
+    /**
+     * @throws Exception\WareNichtGefunden
+     * @throws \App\Ware\WareVerkauft
+     * @throws Exception\WarenkorbVoll
+     */
+    public function hinzufuegen(Uuid $wareId): Hinzufuegeergebnis
+    {
+        $positionen = $this->positionen();
+        $enthalten = false;
+        foreach ($positionen as $position) {
+            $enthalten = $enthalten || $position->wareId->equals($wareId);
+        }
+        $ware = $this->wareRepository->findNachIds([$wareId])[$wareId->toRfc4122()] ?? null;
+
+        $entscheidung = $this->regel->bewerte($ware, $enthalten, \count($positionen));
+        $entscheidung->wirfFallsAbgelehnt();
+
+        if ($entscheidung === Entscheidung::BereitsVorhanden) {
+            return Hinzufuegeergebnis::BereitsVorhanden;
+        }
+
+        \assert($ware !== null);
+        $positionen[] = new UebernahmePosition(
+            $wareId,
+            $ware->getPreis(),
+            \DateTimeImmutable::createFromInterface($this->clock->now()),
+        );
+        $this->speichere($positionen);
+
+        return Hinzufuegeergebnis::Neu;
+    }
+
+    /**
+     * @return bool false, wenn die Ware nicht im Session-Warenkorb liegt
+     */
+    public function entfernen(Uuid $wareId): bool
+    {
+        $positionen = $this->positionen();
+        $rest = array_values(array_filter(
+            $positionen,
+            static fn (UebernahmePosition $p): bool => !$p->wareId->equals($wareId),
+        ));
+        if (\count($rest) === \count($positionen)) {
+            return false;
+        }
+
+        $this->speichere($rest);
+
+        return true;
+    }
+
+    public function leeren(): void
+    {
+        $this->requestStack->getSession()->remove(self::SESSION_KEY);
+    }
+
+    public function anzeigen(): WarenkorbAnsicht
+    {
+        $positionen = $this->positionen();
+        $waren = $this->wareRepository->findNachIds(array_map(
+            static fn (UebernahmePosition $p): Uuid => $p->wareId,
+            $positionen,
+        ));
+
+        $eintraege = [];
+        foreach ($positionen as $position) {
+            $eintraege[] = [
+                'positionId' => null,
+                'wareId' => $position->wareId,
+                'snapshot' => $position->preisSnapshot,
+                'am' => $position->hinzugefuegtAm,
+                'ware' => $waren[$position->wareId->toRfc4122()] ?? null,
+            ];
+        }
+
+        return $this->ansichtBauer->baue($eintraege);
+    }
+
+    /**
+     * @return list<UebernahmePosition> in Reihenfolge des Hinzufügens; kaputte Einträge werden übersprungen
+     */
+    public function positionen(): array
+    {
+        $roh = $this->requestStack->getSession()->get(self::SESSION_KEY, []);
+        if (!\is_array($roh)) {
+            return [];
+        }
+
+        $positionen = [];
+        foreach ($roh as $eintrag) {
+            $position = $this->lese($eintrag);
+            if ($position !== null && \count($positionen) < Warenkorb::MAX_POSITIONEN) {
+                $positionen[] = $position;
+            }
+        }
+
+        return $positionen;
+    }
+
+    private function lese(mixed $eintrag): ?UebernahmePosition
+    {
+        if (
+            !\is_array($eintrag)
+            || !\is_string($eintrag['wareId'] ?? null)
+            || !Uuid::isValid($eintrag['wareId'])
+            || !\is_int($eintrag['preisSnapshot'] ?? null)
+            || !\is_string($eintrag['hinzugefuegtAm'] ?? null)
+        ) {
+            return null;
+        }
+
+        $am = \DateTimeImmutable::createFromFormat(\DATE_ATOM, $eintrag['hinzugefuegtAm']);
+        if ($am === false) {
+            return null;
+        }
+
+        return new UebernahmePosition(Uuid::fromString($eintrag['wareId']), $eintrag['preisSnapshot'], $am);
+    }
+
+    /**
+     * @param list<UebernahmePosition> $positionen
+     */
+    private function speichere(array $positionen): void
+    {
+        $this->requestStack->getSession()->set(self::SESSION_KEY, array_map(
+            static fn (UebernahmePosition $p): array => [
+                'wareId' => $p->wareId->toRfc4122(),
+                'preisSnapshot' => $p->preisSnapshot,
+                'hinzugefuegtAm' => $p->hinzugefuegtAm->format(\DATE_ATOM),
+            ],
+            $positionen,
+        ));
+    }
+}

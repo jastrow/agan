@@ -18,6 +18,7 @@ use App\Tests\Factory\WarentypFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\PersistentCollection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Uid\Uuid;
 
 use function Zenstruck\Foundry\Persistence\save;
 
@@ -313,6 +314,22 @@ final class WareRepositoryTest extends KernelTestCase
         $verkauft = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
 
         self::assertNotNull($this->repository()->findAktivMitDetails($verkauft->getId()));
+    }
+
+    public function testFindNachIdsLiefertAuchGeloeschteWarenIndiziertNachId(): void
+    {
+        $aktiv = WareFactory::createOne();
+        $geloescht = WareFactory::new()->geloescht()->create();
+        WareFactory::createOne();
+
+        $gefunden = $this->repository()->findNachIds([$aktiv->getId(), $geloescht->getId(), Uuid::v7()]);
+
+        self::assertSame(
+            [$aktiv->getId()->toRfc4122(), $geloescht->getId()->toRfc4122()],
+            array_keys($gefunden),
+        );
+        self::assertSame($geloescht, $gefunden[$geloescht->getId()->toRfc4122()]);
+        self::assertSame([], $this->repository()->findNachIds([]));
     }
 
     private function repository(): WareRepository

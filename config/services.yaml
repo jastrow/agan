@@ -27,3 +27,10 @@ services:
         class: App\Security\LoginFailureHandler
         arguments:
             $loginLimiter: '@security.login_throttling.api_admin_login.limiter'
+
+when@test:
+    services:
+        # Tests ersetzen die Übernahme durch einen Stub (TestContainer ersetzt nur öffentliche Services)
+        App\Warenkorb\UebernahmeInterface:
+            alias: App\Warenkorb\Uebernahme
+            public: true

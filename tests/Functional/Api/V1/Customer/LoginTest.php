@@ -9,6 +9,7 @@ use App\Entity\RefreshToken;
 use App\Tests\Factory\CustomerFactory;
 use App\Tests\Support\AuthenticatedClientTrait;
 use App\Tests\Support\ProblemDetailsAssertionsTrait;
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Gesdinet\JWTRefreshTokenBundle\Model\RefreshTokenManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
@@ -43,6 +44,9 @@ final class LoginTest extends WebTestCase
         self::assertSame(['token', 'refreshToken'], array_keys($this->decodeJsonResponse($client)));
         self::assertNotSame('', $tokens['token']);
         self::assertNotSame('', $tokens['refreshToken']);
+        self::assertNull($client->getCookieJar()->get('MOCKSESSID'));
+        self::assertCount(0, $client->getResponse()->headers->getCookies());
+        self::assertSame(0, $this->anzahlWarenkoerbe());
 
         $client->request('GET', self::PROFILE_URI, server: $this->bearerHeader($tokens['token']));
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
@@ -423,5 +427,13 @@ final class LoginTest extends WebTestCase
         self::assertInstanceOf(Customer::class, $managedCustomer);
         $managedCustomer->markDeleted(new \DateTimeImmutable('2026-01-01 00:00:00'));
         $entityManager->flush();
+    }
+
+    private function anzahlWarenkoerbe(): int
+    {
+        $connection = self::getContainer()->get(Connection::class);
+        self::assertInstanceOf(Connection::class, $connection);
+
+        return (int) $connection->fetchOne('SELECT COUNT(*) FROM warenkorb');
     }
 }

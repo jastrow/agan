@@ -14,9 +14,9 @@ use App\Entity\Stammdatum;
 final readonly class ReferenzResponse
 {
     public function __construct(
-        #[Groups([SerializerGruppen::KATALOG])]
+        #[Groups([SerializerGruppen::KATALOG, SerializerGruppen::WARENKORB])]
         public string $id,
-        #[Groups([SerializerGruppen::KATALOG])]
+        #[Groups([SerializerGruppen::KATALOG, SerializerGruppen::WARENKORB])]
         public string $name,
     ) {
     }

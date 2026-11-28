@@ -7,4 +7,5 @@ namespace App\Api\V1;
 final class SerializerGruppen
 {
     public const string KATALOG = 'katalog';
+    public const string WARENKORB = 'warenkorb';
 }

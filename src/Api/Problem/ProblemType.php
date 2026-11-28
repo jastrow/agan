@@ -25,6 +25,8 @@ enum ProblemType: string
     case ResetTokenExpired = '/problems/reset-token-expired';
     case RevisionConflict = '/problems/revision-conflict';
     case WareVerkauft = '/problems/ware-verkauft';
+    case WareNichtGefunden = '/problems/ware-nicht-gefunden';
+    case WarenkorbVoll = '/problems/warenkorb-voll';
     case EigenschaftDatentypGesperrt = '/problems/eigenschaft-datentyp-gesperrt';
     case ConcurrentModification = '/problems/concurrent-modification';
 
@@ -36,8 +38,10 @@ enum ProblemType: string
             self::AuthenticationRequired,
             self::RefreshTokenInvalid => Response::HTTP_UNAUTHORIZED,
             self::TooManyRequests => Response::HTTP_TOO_MANY_REQUESTS,
+            self::WareNichtGefunden => Response::HTTP_NOT_FOUND,
             self::RevisionConflict,
             self::WareVerkauft,
+            self::WarenkorbVoll,
             self::EigenschaftDatentypGesperrt,
             self::ConcurrentModification => Response::HTTP_CONFLICT,
             self::VerificationLinkInvalid,
@@ -67,6 +71,8 @@ enum ProblemType: string
             self::ResetTokenExpired => 'Reset-Token abgelaufen',
             self::RevisionConflict => 'Revision veraltet',
             self::WareVerkauft => 'Ware bereits verkauft',
+            self::WareNichtGefunden => 'Ware nicht gefunden',
+            self::WarenkorbVoll => 'Warenkorb voll',
             self::EigenschaftDatentypGesperrt => 'Datentyp der Eigenschaft gesperrt',
             self::ConcurrentModification => 'Gleichzeitige Änderung',
         };

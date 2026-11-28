@@ -35,7 +35,7 @@ final class FirewallMapTest extends KernelTestCase
         yield 'Katalog Waren POST' => ['POST', '/api/v1/waren', 'api', true];
         yield 'Katalog Modell PUT' => ['PUT', '/api/v1/modelle/' . $uuid, 'api', true];
         yield 'Katalog Farbe DELETE' => ['DELETE', '/api/v1/farben/' . $uuid, 'api', true];
-        yield 'Warenkorb GET' => ['GET', '/api/v1/warenkorb', 'api', true];
+        yield 'Warenkorb GET' => ['GET', '/api/v1/me/warenkorb', 'api', true];
         yield 'Admin-Waren GET' => ['GET', '/api/v1/admin/waren', 'api_admin', true];
     }
 

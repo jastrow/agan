@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Ware;
 use App\Ware\WarenSortierung;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -94,6 +95,43 @@ final class WareRepository extends ServiceEntityRepository
             ->setParameter('id', $id, UuidType::NAME)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    /**
+     * Eine Abfrage, auch gelöschte und verkaufte Waren.
+     *
+     * @param list<Uuid> $ids
+     *
+     * @return array<string, Ware> indiziert nach Id (RFC 4122)
+     */
+    public function findNachIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        /** @var list<Ware> $waren */
+        $waren = $this->createQueryBuilder('w')
+            ->addSelect('v', 'm', 'h', 'f')
+            ->join('w.version', 'v')
+            ->join('v.modell', 'm')
+            ->join('m.hersteller', 'h')
+            ->join('w.farbe', 'f')
+            ->andWhere('w.id IN (:ids)')
+            ->setParameter(
+                'ids',
+                array_map(static fn (Uuid $id): string => $id->toRfc4122(), $ids),
+                ArrayParameterType::STRING,
+            )
+            ->getQuery()
+            ->getResult();
+
+        $nachId = [];
+        foreach ($waren as $ware) {
+            $nachId[$ware->getId()->toRfc4122()] = $ware;
+        }
+
+        return $nachId;
     }
 
     private function detailAbfrage(): QueryBuilder
