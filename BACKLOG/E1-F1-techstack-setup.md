@@ -2,7 +2,7 @@
 id: E1-F1
 titel: Aufbau Tech-Stack
 epic: E1
-status: promptready
+status: finished
 voraussetzungen: []
 ---
 

@@ -2,7 +2,7 @@
 id: E1-F8
 titel: Warenkorb – Ware hinzufügen, entfernen, leeren, anzeigen (Customer in DB, Gast in Session)
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F2
   - E1-F5a

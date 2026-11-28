@@ -2,7 +2,7 @@
 id: E1-F6
 titel: Katalog-API – öffentliches Lesen von Waren und Stammdaten
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F5a
   - E1-F4

@@ -2,7 +2,7 @@
 id: E1-F5c
 titel: Admin – Preisänderung und Löschen gesperrter Ware verbieten
 epic: E1
-status: Offen
+status: promptready
 voraussetzungen:
   - E1-F5b
   - E1-F9
@@ -21,7 +21,7 @@ Als Admin darf ich Preis und Löschung einer Ware nicht ändern, solange sie ges
 - [ ] `DELETE /api/v1/admin/waren/{id}` auf gesperrter Ware → 409 Problem Details
 - [ ] Soft-gelöschte oder unbekannte Ware: `PUT`/`DELETE` → 404 (E1-F5b, unverändert)
 - [ ] Prüfung in `WarePflege` (`aendern`/`loeschen`), neben bestehender Prüfung `verkauft` → 409
-- [ ] Hinweis in Fehlerdetail: Sperre aufheben per `POST /api/v1/admin/waren/{id}/freigeben` (E1-F9)
+- [ ] Hinweis in Fehlerdetail: Sperre endet am `lockedUntil` (60 min nach Bestellstart); vorzeitig aufheben per `POST /api/v1/admin/waren/{id}/freigeben` (E1-F10, Hinweis erst nach E1-F10 aufnehmen)
 - [ ] Doku (OpenAPI, Controller-Texte) um 409-Fälle ergänzen
 - [ ] Funktionstests: gesperrt + Preis geändert, gesperrt + Preis gleich, gesperrt + `DELETE`, Sperre abgelaufen, gelöscht
 
@@ -46,8 +46,18 @@ Als Admin darf ich Preis und Löschung einer Ware nicht ändern, solange sie ges
 - Sperre setzt E1-F9 (Sperre hängt an Bestellung, `lockedUntil`) → Umsetzung nach E1-F9
 - Bei Sperre vs. `verkauft`: `verkauft` zuerst (`ware-verkauft`) → PO-Entscheidung
 - Wording: „Checkout“ → „Bestellung“ (Verweis `E1-F9-bestellung.md`) → User 2026-11-28
+- Sperre 60 min (statt 30 min); Admin „freigeben“ wandert nach E1-F10 → User 2026-11-28
+- Problem-Typ → eigener `/problems/ware-gesperrt` (409), `detail` nennt Grund (Preis / Löschen) → wie Empfehlung, User 2026-11-28
 
 ## Offene Fragen
 > Antworten direkt unter die Frage schreiben.
 
-- **Problem-Typ:** Eigener `type` `/problems/ware-gesperrt` für Preis und Löschen, oder bestehender 409-Typ? (Empfehlung: eigener `/problems/ware-gesperrt`, `detail` nennt Grund (Preis / Löschen). Optionen: eigener Typ / bestehender Typ)
+keine
+
+## Developer-Prompt
+```text
+Ziel: E1-F5c umsetzen: PUT (Preisänderung) und DELETE auf gesperrter Ware → 409 `/problems/ware-gesperrt`.
+Vorab: Umsetzung erst nach E1-F9 (lockedUntil). Prüfreihenfolge in WarePflege: 404 (gelöscht/unbekannt), dann verkauft (`ware-verkauft`), dann gesperrt.
+Vorgaben: „gesperrt“ = lockedUntil > Clock::now(); Fehlerdetail nennt lockedUntil; Hinweis auf „freigeben“ erst mit E1-F10.
+Ablauf: Skill feature-umsetzen.
+```

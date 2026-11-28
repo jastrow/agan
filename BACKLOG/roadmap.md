@@ -20,7 +20,8 @@
 - Admin-Customer-Verwaltung: CRUD auf Customer unter `/api/v1/admin/customers` → `E1-F7-admin-customer-verwaltung.md`
 - JWT-Authentifizierung
 - Warenkorb (hinzufügen, entfernen, leeren, anzeigen): Customer in DB, Gast in Session, Übernahme Session → DB beim Web-Login (API-Login bleibt stateless, keine Übernahme), Service-Ebene ohne Web-Seiten → `E1-F8-warenkorb.md`
-- Bestellung: Customer per API (JWT, DB-Warenkorb) und Web, Gast nur per Web (Session-Warenkorb), gemeinsamer Application-Service, Sperre der Einzelstücke (nur hier), Bestätigungsmail; keine Gast-API-Routen; Web-Seiten in Epic 2 → `E1-F9-bestellung.md`
+- Bestellung: Customer per API (JWT, DB-Warenkorb) und Web, Gast nur per Web (Session-Warenkorb), gemeinsamer Application-Service, Sperre der Einzelstücke (nur hier, 60 min); Demo-Umfang ohne Personendaten, Zahlung, Mail; keine Gast-API-Routen; Web-Seiten in Epic 2 → `E1-F9-bestellung.md`
+- Aufräumen: Cronjob löscht abgelaufene Bestellungen und Warenkörbe, Admin „Sperre freigeben“, Löschkonzept → `E1-F10-aufraeumen-cronjob.md`
 
 **Status:** In Planung
 
