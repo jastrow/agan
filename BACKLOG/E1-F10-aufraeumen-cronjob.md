@@ -44,6 +44,34 @@ Als Betreiber will ich, dass abgelaufene Bestellungen und Warenkörbe automatisc
 - [ ] Löschregeln für Customer-bezogene Daten (Warenkorb, Bestellungen)
 - [ ] Konzept dokumentieren (Offene Fragen)
 
+### 6. Aufräumen aus E1-F5c-Review
+**Problem Details**
+- [ ] `detail` sauber durchreichen statt über Erweiterungen
+- [ ] `ProblemDetailsErweiterungInterface` (bzw. Listener) um `getProblemDetail(): ?string` erweitern
+- [ ] `ProblemDetailsExceptionListener` reicht `detail:` an `ProblemDetailsResponseFactory::fromProblemType` durch
+- [ ] Erweiterungen dürfen RFC-9457-Standardfelder (`type`, `title`, `status`, `detail`, `instance`) nicht überschreiben
+- [ ] Betrifft `src/Ware/WareGesperrt.php`, `src/Api/Problem/ProblemDetailsExceptionListener.php`, `src/Api/Problem/ProblemDetailsResponseFactory.php`
+- [ ] `WarenNichtBestellbar` liefert `detail` null
+- [ ] `ware-gesperrt`: zusätzlich strukturiertes Feld `lockedUntil` (ATOM) im Problem-Body, auch im OpenAPI-Schema
+- [ ] `ware-gesperrt`: `detail` bleibt Klartext, ohne englischen Feldnamen in Klammern
+- [ ] `detail` von `ware-gesperrt` enthält Hinweis auf „freigeben“ (`POST /api/v1/admin/waren/{id}/freigeben`), sobald „freigeben“ (Abschnitt 4) existiert
+- [ ] `WareApiTest`: `assertStringNotContainsString('freigeben')` bewusst anpassen
+
+**Domain**
+- [ ] `WarePflege::sperreBis` + `\assert` ersetzen durch Methode an `Ware` (z. B. `sperrendeBis($jetzt): ?\DateTimeImmutable`), die Prüfung und Wert liefert
+
+**OpenAPI**
+- [ ] `src/Controller/Api/V1/Admin/WareController.php`: 409-Beschreibungen für PUT/DELETE je Problem-Typ eine Zeile, einheitlich
+
+**Tests**
+- [ ] `tests/Integration/Ware/WarePflegeSperreTest.php` und `tests/Functional/Api/V1/Admin/WareApiTest.php`: nach 409 übrige Felder (z. B. `beschreibung`) unverändert prüfen
+- [ ] Integration-Löschtest prüft zusätzlich `getGeloeschtAm()` null
+- [ ] Vorrangtest (leeres `catch`, zwei Szenarien) in zwei Tests oder DataProvider aufteilen
+
+**Kosmetik**
+- [ ] Importreihenfolge in `src/Ware/Pflege/WarePflege.php`
+- [ ] `aendern` kürzen: Sperrprüfung in private Methode
+
 ## Akzeptanzkriterien
 > Entwurf. Nach Klärung der offenen Fragen finalisieren.
 - Command löscht abgelaufene `in_bestellung`-Bestellungen samt Positionen (MockClock)
@@ -51,6 +79,9 @@ Als Betreiber will ich, dass abgelaufene Bestellungen und Warenkörbe automatisc
 - Abgeschlossene Bestellungen und verkaufte Waren bleiben konsistent (`Ware.bestellung` zeigt auf existierende Bestellung)
 - Admin „freigeben“: Sperre aufgehoben; ohne Admin-JWT → 401
 - Command idempotent, mehrfacher Lauf ohne Fehler
+- Problem Details: `detail` kommt über `getProblemDetail()`; Erweiterungen überschreiben keine Standardfelder
+- `ware-gesperrt`: Body enthält `lockedUntil` (ATOM), `detail` mit Hinweis auf „freigeben“
+- Admin-Ware 409 (PUT/DELETE): übrige Felder bleiben unverändert (Tests)
 - PHPUnit, PHPStan (Level 8), PHPCS (PSR-12) grün
 
 ## Entscheidungen
