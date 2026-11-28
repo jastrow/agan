@@ -59,8 +59,13 @@ final class Ware implements Loeschbar
     #[ORM\Column]
     private \DateTimeImmutable $geaendertAm;
 
-    #[ORM\Column(options: ['default' => false])]
-    private bool $locked = false;
+    /** Ende der Sperre durch `lockedBy`; abgelaufene Sperren gelten als frei und werden nicht aktiv entfernt. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lockedUntil = null;
+
+    #[ORM\ManyToOne(targetEntity: Bestellung::class)]
+    #[ORM\JoinColumn(name: 'locked_by', nullable: true, onDelete: 'SET NULL')]
+    private ?Bestellung $lockedBy = null;
 
     #[ORM\Column(options: ['default' => false])]
     private bool $verkauft = false;
@@ -68,9 +73,9 @@ final class Ware implements Loeschbar
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $verkauftAm = null;
 
-    #[ORM\ManyToOne(targetEntity: Customer::class)]
-    #[ORM\JoinColumn(name: 'kaeufer_id', nullable: true)]
-    private ?Customer $kaeufer = null;
+    #[ORM\ManyToOne(targetEntity: Bestellung::class)]
+    #[ORM\JoinColumn(name: 'bestellung_id', nullable: true)]
+    private ?Bestellung $bestellung = null;
 
     /** Optimistisches Locking. */
     #[ORM\Version]
@@ -162,9 +167,25 @@ final class Ware implements Loeschbar
         return $this->geaendertAm;
     }
 
-    public function isLocked(): bool
+    public function getLockedUntil(): ?\DateTimeImmutable
     {
-        return $this->locked;
+        return $this->lockedUntil;
+    }
+
+    public function getLockedBy(): ?Bestellung
+    {
+        return $this->lockedBy;
+    }
+
+    /** Gesperrt ist die Ware nur bis ausschließlich `lockedUntil`; zum Ablaufzeitpunkt ist sie frei. */
+    public function isGesperrt(\DateTimeImmutable $jetzt): bool
+    {
+        return $this->lockedUntil !== null && $this->lockedUntil > $jetzt;
+    }
+
+    public function aktiveSperreVon(\DateTimeImmutable $jetzt): ?Bestellung
+    {
+        return $this->isGesperrt($jetzt) ? $this->lockedBy : null;
     }
 
     public function isVerkauft(): bool
@@ -177,14 +198,14 @@ final class Ware implements Loeschbar
         return $this->verkauftAm;
     }
 
-    public function getKaeufer(): ?Customer
+    public function getBestellung(): ?Bestellung
     {
-        return $this->kaeufer;
+        return $this->bestellung;
     }
 
-    public function getKaeuferId(): ?Uuid
+    public function getBestellungId(): ?Uuid
     {
-        return $this->kaeufer?->getId();
+        return $this->bestellung?->getId();
     }
 
     public function getRevision(): int
@@ -299,7 +320,10 @@ final class Ware implements Loeschbar
         }
     }
 
-    public function verkaufen(Customer $kaeufer, \DateTimeImmutable $am): void
+    /**
+     * @throws \LogicException wenn die Ware bereits verkauft ist
+     */
+    public function verkaufen(Bestellung $bestellung, \DateTimeImmutable $am): void
     {
         if ($this->verkauft) {
             throw new \LogicException('Die Ware ist bereits verkauft.');
@@ -307,17 +331,34 @@ final class Ware implements Loeschbar
 
         $this->verkauft = true;
         $this->verkauftAm = $am;
-        $this->kaeufer = $kaeufer;
+        $this->bestellung = $bestellung;
+        $this->lockedUntil = null;
+        $this->lockedBy = null;
     }
 
-    public function sperren(): void
+    /**
+     * Prüft nicht, ob eine fremde Sperre noch aktiv ist; das entscheidet der Aufrufer (Bestellstart).
+     *
+     * @throws \LogicException wenn die Ware verkauft ist
+     */
+    public function sperren(Bestellung $bestellung, \DateTimeImmutable $bis): void
     {
-        $this->locked = true;
+        if ($this->verkauft) {
+            throw new \LogicException('Eine verkaufte Ware kann nicht gesperrt werden.');
+        }
+
+        // Die Spalte ist TIMESTAMP(0); Zeitpunkt auf Sekunden kürzen, damit Entity und DB übereinstimmen.
+        $this->lockedUntil = $bis->setTimestamp($bis->getTimestamp());
+        $this->lockedBy = $bestellung;
     }
 
-    public function entsperren(): void
+    /** Wirkt nur, wenn die Sperre von dieser Bestellung stammt. */
+    public function freigeben(Bestellung $bestellung): void
     {
-        $this->locked = false;
+        if ($this->lockedBy !== null && $this->lockedBy->getId()->equals($bestellung->getId())) {
+            $this->lockedUntil = null;
+            $this->lockedBy = null;
+        }
     }
 
     public function loeschen(\DateTimeImmutable $jetzt): void
@@ -360,9 +401,9 @@ final class Ware implements Loeschbar
                     ->atPath('verkauftAm')
                     ->addViolation();
             }
-            if ($this->kaeufer === null) {
-                $context->buildViolation('Eine verkaufte Ware benötigt einen Käufer.')
-                    ->atPath('kaeufer')
+            if ($this->bestellung === null) {
+                $context->buildViolation('Eine verkaufte Ware benötigt eine Bestellung.')
+                    ->atPath('bestellung')
                     ->addViolation();
             }
 
@@ -374,9 +415,9 @@ final class Ware implements Loeschbar
                 ->atPath('verkauftAm')
                 ->addViolation();
         }
-        if ($this->kaeufer !== null) {
-            $context->buildViolation('Eine unverkaufte Ware darf keinen Käufer haben.')
-                ->atPath('kaeufer')
+        if ($this->bestellung !== null) {
+            $context->buildViolation('Eine unverkaufte Ware darf keine Bestellung haben.')
+                ->atPath('bestellung')
                 ->addViolation();
         }
     }

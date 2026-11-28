@@ -18,6 +18,15 @@ framework:
             policy: fixed_window
             limit: 3
             interval: '1 hour'
+        # Je Customer-ID bzw. IP (Limiter wird in BestellDrosselung verbraucht)
+        bestellung_start:
+            policy: fixed_window
+            limit: 5
+            interval: '1 hour'
+        bestellung_abschluss:
+            policy: fixed_window
+            limit: 5
+            interval: '1 hour'
 
 when@test:
     framework:
@@ -28,6 +37,8 @@ when@test:
             verification_resend: { cache_pool: app.test.rate_limiter_storage }
             password_reset_request: { cache_pool: app.test.rate_limiter_storage }
             email_change: { cache_pool: app.test.rate_limiter_storage }
+            bestellung_start: { cache_pool: app.test.rate_limiter_storage }
+            bestellung_abschluss: { cache_pool: app.test.rate_limiter_storage }
 
     services:
         # Ohne kernel.reset-Tag: lebt so lange wie der Kernel, also genau einen Test.

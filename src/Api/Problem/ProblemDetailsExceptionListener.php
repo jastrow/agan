@@ -40,6 +40,13 @@ final readonly class ProblemDetailsExceptionListener
 
     private function createResponse(\Throwable $exception): Response
     {
+        if ($exception instanceof ProblemDetailsErweiterungInterface) {
+            return $this->responseFactory->fromProblemType(
+                $exception->getProblemType(),
+                extensions: $exception->getProblemErweiterungen(),
+            );
+        }
+
         if ($exception instanceof ProblemDetailsExceptionInterface) {
             return $this->responseFactory->fromProblemType($exception->getProblemType());
         }

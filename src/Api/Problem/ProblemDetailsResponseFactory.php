@@ -20,16 +20,22 @@ final readonly class ProblemDetailsResponseFactory
     private const int JSON_FLAGS = \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES;
 
     /**
-     * @param array<string, string> $headers z. B. Retry-After bei 429
+     * @param array<string, string> $headers    z. B. Retry-After bei 429
+     * @param array<string, mixed>  $extensions zusätzliche Felder im Antwortkörper
      */
-    public function fromProblemType(ProblemType $problemType, ?string $detail = null, array $headers = []): JsonResponse
-    {
+    public function fromProblemType(
+        ProblemType $problemType,
+        ?string $detail = null,
+        array $headers = [],
+        array $extensions = [],
+    ): JsonResponse {
         return $this->create(
             $problemType->value,
             $problemType->title(),
             $problemType->status(),
             $detail,
-            headers: $headers,
+            $extensions,
+            $headers,
         );
     }
 

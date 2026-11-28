@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Warenkorb;
 
+use App\Bestellung\GastBestellungSitzung;
+use App\Tests\Factory\BestellungFactory;
 use App\Tests\Factory\WareFactory;
 use App\Ware\WareVerkauft;
-use App\Tests\Factory\CustomerFactory;
 use App\Repository\WareRepository;
 use App\Warenkorb\Ansicht\AnsichtBauer;
 use App\Warenkorb\Exception\WareNichtGefunden;
@@ -64,7 +65,7 @@ final class SessionWarenkorbTest extends KernelTestCase
 
     public function testVerkaufteWareWirdAbgelehnt(): void
     {
-        $ware = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $ware = WareFactory::new()->verkauft()->create();
 
         $this->expectException(WareVerkauft::class);
 
@@ -123,7 +124,7 @@ final class SessionWarenkorbTest extends KernelTestCase
         $weg = WareFactory::createOne(['preis' => 2000]);
         $this->korb()->hinzufuegen($frei->getId());
         $this->korb()->hinzufuegen($weg->getId());
-        $weg->verkaufen(CustomerFactory::createOne(), new \DateTimeImmutable('2026-01-02'));
+        $weg->verkaufen(BestellungFactory::new()->bestellt()->create(), new \DateTimeImmutable('2026-01-02'));
         self::getContainer()->get(EntityManagerInterface::class)->flush();
 
         $ansicht = $this->korb()->anzeigen();
@@ -191,10 +192,49 @@ final class SessionWarenkorbTest extends KernelTestCase
         self::assertSame(700, $positionen[0]->preisSnapshot);
     }
 
+    public function testEntferneWarenEntferntNurDieGenannten(): void
+    {
+        $a = WareFactory::createOne();
+        $b = WareFactory::createOne();
+        $c = WareFactory::createOne();
+        foreach ([$a, $b, $c] as $ware) {
+            $this->korb()->hinzufuegen($ware->getId());
+        }
+
+        $this->korb()->entferneWaren([$a->getId(), $c->getId(), Uuid::v7()]);
+
+        self::assertSame(
+            [$b->getId()->toRfc4122()],
+            array_map(static fn ($p) => $p->wareId->toRfc4122(), $this->korb()->positionen()),
+        );
+    }
+
     /**
      * Der Container-Service nutzt den globalen RequestStack; der Test braucht einen eigenen mit Mock-Session,
      * daher wird er mit den echten Services des Containers selbst zusammengesetzt.
      */
+    public function testAnzeigeMarkiertFremdUndEigenGesperrteWare(): void
+    {
+        $fremd = WareFactory::new()->gesperrt()->create();
+        $eigeneBestellung = BestellungFactory::new()->laufend()->create();
+        $eigen = WareFactory::new()->gesperrt($eigeneBestellung)->create();
+        $frei = WareFactory::createOne();
+        $korb = $this->korb();
+        foreach ([$fremd, $eigen, $frei] as $ware) {
+            $korb->hinzufuegen($ware->getId());
+        }
+        (new GastBestellungSitzung($this->stack))->merken($eigeneBestellung->getId());
+
+        $positionen = $korb->anzeigen()->positionen;
+
+        self::assertTrue($positionen[0]->gesperrt);
+        self::assertFalse($positionen[0]->inEigenerBestellung);
+        self::assertFalse($positionen[1]->gesperrt);
+        self::assertTrue($positionen[1]->inEigenerBestellung);
+        self::assertFalse($positionen[2]->gesperrt);
+        self::assertFalse($positionen[2]->inEigenerBestellung);
+    }
+
     private function korb(): SessionWarenkorb
     {
         if (!isset($this->session)) {
@@ -212,6 +252,7 @@ final class SessionWarenkorbTest extends KernelTestCase
             $c->get(HinzufuegenRegel::class),
             $c->get(ClockInterface::class),
             $c->get(AnsichtBauer::class),
+            new GastBestellungSitzung($this->stack),
         );
     }
 

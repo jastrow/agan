@@ -8,7 +8,8 @@ use App\Entity\Ware;
 use App\Entity\Warenkorb;
 
 /**
- * Fachliche Entscheidung, ob eine Ware in den Warenkorb gelegt wird. Eine gesperrte Ware (`locked`) ist erlaubt.
+ * Fachliche Entscheidung, ob eine Ware in den Warenkorb gelegt wird.
+ * Eine gesperrte Ware (`lockedUntil` in der Zukunft) ist erlaubt.
  */
 final readonly class HinzufuegenRegel
 {

@@ -45,7 +45,7 @@ final readonly class KatalogWareResponse
     ) {
     }
 
-    public static function fromEntity(Ware $ware): self
+    public static function fromEntity(Ware $ware, \DateTimeImmutable $jetzt): self
     {
         return new self(
             id: $ware->getId()->toRfc4122(),
@@ -58,7 +58,7 @@ final readonly class KatalogWareResponse
             preis: $ware->getPreis(),
             beschreibung: $ware->getBeschreibung(),
             eingestelltAm: $ware->getEingestelltAm()->format(\DATE_ATOM),
-            locked: $ware->isLocked(),
+            locked: $ware->isGesperrt($jetzt),
             verkauft: $ware->isVerkauft(),
             eigenschaftswerte: array_map(EigenschaftswertResponse::fromEntity(...), $ware->eigenschaftswerteNachName()),
         );

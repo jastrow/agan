@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\V1\Katalog;
 
 use App\Entity\Ware;
-use App\Tests\Factory\CustomerFactory;
 use App\Tests\Factory\EigenschaftFactory;
 use App\Tests\Factory\FarbeFactory;
 use App\Tests\Factory\HerstellerFactory;
@@ -17,6 +16,7 @@ use App\Tests\Support\AdminAuthenticatedClientTrait;
 use App\Tests\Support\ProblemDetailsAssertionsTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Uuid;
 
@@ -25,9 +25,19 @@ use function Zenstruck\Foundry\Persistence\save;
 final class WarenKatalogApiTest extends WebTestCase
 {
     use AdminAuthenticatedClientTrait;
+    use ClockSensitiveTrait;
     use ProblemDetailsAssertionsTrait;
 
-    private const array INTERNE_FELDER = ['kaeufer', 'verkauftAm', 'revision', 'geaendertAm', 'geloeschtAm'];
+    private const array INTERNE_FELDER = [
+        'kaeufer',
+        'bestellungId',
+        'lockedUntil',
+        'lockedBestellungId',
+        'verkauftAm',
+        'revision',
+        'geaendertAm',
+        'geloeschtAm',
+    ];
 
     public function testListeOhneTokenLiefert200MitSeite(): void
     {
@@ -59,7 +69,7 @@ final class WarenKatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
         $frei = WareFactory::createOne();
-        WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        WareFactory::new()->verkauft()->create();
 
         $client->request('GET', '/api/v1/waren');
 
@@ -89,6 +99,44 @@ final class WarenKatalogApiTest extends WebTestCase
         self::assertIsArray($body['items']);
         self::assertIsArray($body['items'][0]);
         self::assertTrue($body['items'][0]['locked']);
+    }
+
+    public function testAbgelaufeneSperreIstImKatalogNichtLocked(): void
+    {
+        self::mockTime('2026-06-15 10:00:00');
+        $client = self::createClient();
+        WareFactory::new()->gesperrt(null, new \DateTimeImmutable('2026-06-15 10:00:00'))->create();
+        $aktiv = WareFactory::new()->gesperrt(null, new \DateTimeImmutable('2026-06-15 10:00:01'))->create();
+
+        $client->request('GET', '/api/v1/waren');
+
+        $body = $this->decodeJsonResponse($client);
+        self::assertIsArray($body['items']);
+        $locked = [];
+        foreach ($body['items'] as $item) {
+            self::assertIsArray($item);
+            $locked[(string) $item['id']] = $item['locked'];
+        }
+        self::assertSame(1, \count(array_filter($locked)));
+        self::assertTrue($locked[$this->id($aktiv)]);
+    }
+
+    public function testKatalogZeigtKeineSperrOderBestellIdsBeiGesperrterUndVerkaufterWare(): void
+    {
+        $client = self::createClient();
+        $gesperrt = WareFactory::new()->gesperrt()->create();
+        WareFactory::new()->verkauft()->create();
+
+        $client->request('GET', '/api/v1/waren');
+        $liste = (string) $client->getResponse()->getContent();
+        $client->request('GET', '/api/v1/waren/' . $this->id($gesperrt));
+        $detail = $this->decodeJsonResponse($client);
+
+        foreach (['lockedUntil', 'lockedBestellungId', 'bestellungId', 'lockedBy', 'bestellung'] as $feld) {
+            self::assertStringNotContainsString('"' . $feld . '"', $liste);
+            self::assertArrayNotHasKey($feld, $detail);
+        }
+        self::assertTrue($detail['locked']);
     }
 
     public function testListeEnthaeltWareMitGeloeschtemStammdatum(): void
@@ -181,7 +229,7 @@ final class WarenKatalogApiTest extends WebTestCase
     public function testDetailVerkaufteWareLiefert200MitVerkauftTrue(): void
     {
         $client = self::createClient();
-        $ware = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $ware = WareFactory::new()->verkauft()->create();
 
         $client->request('GET', '/api/v1/waren/' . $this->id($ware));
 
@@ -228,7 +276,7 @@ final class WarenKatalogApiTest extends WebTestCase
     public function testAntwortEnthaeltNieInterneFelder(): void
     {
         $client = self::createClient();
-        $verkauft = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $verkauft = WareFactory::new()->verkauft()->create();
         $frei = WareFactory::createOne();
 
         $client->request('GET', '/api/v1/waren');

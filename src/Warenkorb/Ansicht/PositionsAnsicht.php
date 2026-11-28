@@ -22,6 +22,8 @@ final readonly class PositionsAnsicht
         public ?int $aktuellerPreis,
         public bool $preisAbweichung,
         public bool $verfuegbar,
+        public bool $gesperrt,
+        public bool $inEigenerBestellung,
         public \DateTimeImmutable $hinzugefuegtAm,
         public ?Ware $ware,
     ) {

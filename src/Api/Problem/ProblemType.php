@@ -27,6 +27,13 @@ enum ProblemType: string
     case WareVerkauft = '/problems/ware-verkauft';
     case WareNichtGefunden = '/problems/ware-nicht-gefunden';
     case WarenkorbVoll = '/problems/warenkorb-voll';
+    case WarenkorbLeer = '/problems/warenkorb-leer';
+    case WarenNichtBestellbar = '/problems/waren-nicht-bestellbar';
+    case BestellungKonflikt = '/problems/bestellung-konflikt';
+    case BestellungNichtGefunden = '/problems/bestellung-nicht-gefunden';
+    case BestellungAbgelaufen = '/problems/bestellung-abgelaufen';
+    case BestellungAbgebrochen = '/problems/bestellung-abgebrochen';
+    case BestellungAbgeschlossen = '/problems/bestellung-abgeschlossen';
     case EigenschaftDatentypGesperrt = '/problems/eigenschaft-datentyp-gesperrt';
     case ConcurrentModification = '/problems/concurrent-modification';
 
@@ -38,10 +45,17 @@ enum ProblemType: string
             self::AuthenticationRequired,
             self::RefreshTokenInvalid => Response::HTTP_UNAUTHORIZED,
             self::TooManyRequests => Response::HTTP_TOO_MANY_REQUESTS,
-            self::WareNichtGefunden => Response::HTTP_NOT_FOUND,
+            self::WareNichtGefunden,
+            self::BestellungNichtGefunden => Response::HTTP_NOT_FOUND,
             self::RevisionConflict,
             self::WareVerkauft,
             self::WarenkorbVoll,
+            self::WarenkorbLeer,
+            self::WarenNichtBestellbar,
+            self::BestellungKonflikt,
+            self::BestellungAbgelaufen,
+            self::BestellungAbgebrochen,
+            self::BestellungAbgeschlossen,
             self::EigenschaftDatentypGesperrt,
             self::ConcurrentModification => Response::HTTP_CONFLICT,
             self::VerificationLinkInvalid,
@@ -73,6 +87,13 @@ enum ProblemType: string
             self::WareVerkauft => 'Ware bereits verkauft',
             self::WareNichtGefunden => 'Ware nicht gefunden',
             self::WarenkorbVoll => 'Warenkorb voll',
+            self::WarenkorbLeer => 'Warenkorb leer',
+            self::WarenNichtBestellbar => 'Waren nicht bestellbar',
+            self::BestellungKonflikt => 'Gleichzeitige Änderung der Bestellung',
+            self::BestellungNichtGefunden => 'Bestellung nicht gefunden',
+            self::BestellungAbgelaufen => 'Bestellung abgelaufen',
+            self::BestellungAbgebrochen => 'Bestellung abgebrochen',
+            self::BestellungAbgeschlossen => 'Bestellung bereits abgeschlossen',
             self::EigenschaftDatentypGesperrt => 'Datentyp der Eigenschaft gesperrt',
             self::ConcurrentModification => 'Gleichzeitige Änderung',
         };

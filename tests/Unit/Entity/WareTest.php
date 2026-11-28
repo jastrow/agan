@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Entity;
 
-use App\Customer\Salutation;
-use App\Entity\Customer;
+use App\Entity\Bestellung;
 use App\Entity\Eigenschaft;
 use App\Entity\Eigenschaftswert;
 use App\Entity\Farbe;
@@ -31,10 +30,12 @@ final class WareTest extends TestCase
 
         self::assertEquals(new \DateTimeImmutable(self::T0), $ware->getEingestelltAm());
         self::assertEquals(new \DateTimeImmutable(self::T0), $ware->getGeaendertAm());
-        self::assertFalse($ware->isLocked());
+        self::assertFalse($ware->isGesperrt(new \DateTimeImmutable(self::T0)));
         self::assertFalse($ware->isVerkauft());
         self::assertNull($ware->getVerkauftAm());
-        self::assertNull($ware->getKaeufer());
+        self::assertNull($ware->getBestellung());
+        self::assertNull($ware->getLockedUntil());
+        self::assertNull($ware->getLockedBy());
         self::assertFalse($ware->isGeloescht());
         self::assertCount(0, $ware->getEigenschaftswerte());
     }
@@ -147,39 +148,90 @@ final class WareTest extends TestCase
         $ware->aendern($ware->getVersion(), $geloescht, Zustand::Gut, 55, 'x', new \DateTimeImmutable(self::T1));
     }
 
-    public function testVerkaufenSetztVerkauftVerkauftAmUndKaeufer(): void
+    public function testVerkaufenSetztVerkauftVerkauftAmUndBestellung(): void
     {
         $ware = $this->ware();
-        $kaeufer = $this->kaeufer();
+        $bestellung = $this->bestellung();
         $am = new \DateTimeImmutable(self::T1);
 
-        $ware->verkaufen($kaeufer, $am);
+        $ware->verkaufen($bestellung, $am);
 
         self::assertTrue($ware->isVerkauft());
         self::assertEquals($am, $ware->getVerkauftAm());
-        self::assertSame($kaeufer, $ware->getKaeufer());
+        self::assertSame($bestellung, $ware->getBestellung());
         self::assertEquals(new \DateTimeImmutable(self::T0), $ware->getGeaendertAm());
+    }
+
+    public function testVerkaufenEntferntDieSperre(): void
+    {
+        $ware = $this->ware();
+        $bestellung = $this->bestellung();
+        $ware->sperren($bestellung, new \DateTimeImmutable('2026-03-01 13:00:00'));
+
+        $ware->verkaufen($bestellung, new \DateTimeImmutable(self::T1));
+
+        self::assertNull($ware->getLockedUntil());
+        self::assertNull($ware->getLockedBy());
     }
 
     public function testVerkaufenEinerVerkauftenWareWirft(): void
     {
         $ware = $this->ware();
-        $ware->verkaufen($this->kaeufer(), new \DateTimeImmutable(self::T1));
+        $ware->verkaufen($this->bestellung(), new \DateTimeImmutable(self::T1));
 
         $this->expectException(\LogicException::class);
-        $ware->verkaufen($this->kaeufer(), new \DateTimeImmutable(self::T1));
+        $ware->verkaufen($this->bestellung(), new \DateTimeImmutable(self::T1));
     }
 
-    public function testSperrenUndEntsperren(): void
+    public function testSperrenSetztLockedUntilUndLockedBy(): void
     {
         $ware = $this->ware();
+        $bestellung = $this->bestellung();
+        $bis = new \DateTimeImmutable('2026-03-01 13:00:00');
 
-        $ware->sperren();
-        self::assertTrue($ware->isLocked());
+        $ware->sperren($bestellung, $bis);
+
+        self::assertEquals($bis, $ware->getLockedUntil());
+        self::assertSame($bestellung, $ware->getLockedBy());
         self::assertFalse($ware->isVerkauft());
+        self::assertTrue($ware->isGesperrt(new \DateTimeImmutable('2026-03-01 12:30:00')));
+        self::assertSame($bestellung, $ware->aktiveSperreVon(new \DateTimeImmutable('2026-03-01 12:30:00')));
+    }
 
-        $ware->entsperren();
-        self::assertFalse($ware->isLocked());
+    public function testAbgelaufeneSperreGiltAlsFreiGrenzeIstFrei(): void
+    {
+        $ware = $this->ware();
+        $ware->sperren($this->bestellung(), new \DateTimeImmutable('2026-03-01 13:00:00'));
+
+        self::assertTrue($ware->isGesperrt(new \DateTimeImmutable('2026-03-01 12:59:59')));
+        self::assertFalse($ware->isGesperrt(new \DateTimeImmutable('2026-03-01 13:00:00')));
+        self::assertNull($ware->aktiveSperreVon(new \DateTimeImmutable('2026-03-01 13:00:00')));
+        self::assertFalse($ware->isGesperrt(new \DateTimeImmutable('2026-03-01 13:00:01')));
+    }
+
+    public function testFreigebenDurchEigeneBestellungHebtSperreAuf(): void
+    {
+        $ware = $this->ware();
+        $bestellung = $this->bestellung();
+        $ware->sperren($bestellung, new \DateTimeImmutable('2026-03-01 13:00:00'));
+
+        $ware->freigeben($bestellung);
+
+        self::assertNull($ware->getLockedBy());
+        self::assertNull($ware->getLockedUntil());
+    }
+
+    public function testFreigebenDurchFremdeBestellungHatKeineWirkung(): void
+    {
+        $ware = $this->ware();
+        $bestellung = $this->bestellung();
+        $bis = new \DateTimeImmutable('2026-03-01 13:00:00');
+        $ware->sperren($bestellung, $bis);
+
+        $ware->freigeben($this->bestellung());
+
+        self::assertSame($bestellung, $ware->getLockedBy());
+        self::assertEquals($bis, $ware->getLockedUntil());
     }
 
     public function testErsetzeEigenschaftswerteAktualisiertVorhandenenWertStattZuErsetzen(): void
@@ -222,27 +274,20 @@ final class WareTest extends TestCase
         self::assertEquals(new \DateTimeImmutable(self::T1), $ware->getGeaendertAm());
     }
 
-    public function testGetKaeuferIdLiefertUuid(): void
+    public function testGetBestellungIdLiefertUuid(): void
     {
         $ware = $this->ware();
-        self::assertNull($ware->getKaeuferId());
+        self::assertNull($ware->getBestellungId());
 
-        $kaeufer = $this->kaeufer();
-        $ware->verkaufen($kaeufer, new \DateTimeImmutable(self::T1));
+        $bestellung = $this->bestellung();
+        $ware->verkaufen($bestellung, new \DateTimeImmutable(self::T1));
 
-        self::assertEquals($kaeufer->getId(), $ware->getKaeuferId());
+        self::assertEquals($bestellung->getId(), $ware->getBestellungId());
     }
 
-    private function kaeufer(): Customer
+    private function bestellung(): Bestellung
     {
-        return new Customer(
-            'kaeufer@example.com',
-            'hash',
-            Salutation::from('herr'),
-            'Max',
-            'Muster',
-            new \DateTimeImmutable('1990-05-17'),
-        );
+        return new Bestellung(null, new \DateTimeImmutable(self::T0));
     }
 
     public function testEigenschaftswerteNachNameSortiertNachNameUndId(): void

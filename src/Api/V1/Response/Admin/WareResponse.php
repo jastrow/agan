@@ -7,8 +7,8 @@ namespace App\Api\V1\Response\Admin;
 use App\Entity\Ware;
 use OpenApi\Attributes as OA;
 
-// verkauftAm, kaeufer und geloeschtAm sind immer enthalten (null möglich); nelmio wertet nullable sonst als optional.
-#[OA\Schema(required: ['verkauftAm', 'kaeufer', 'geloeschtAm'])]
+// Nullable Felder sind immer enthalten (null möglich); nelmio wertet nullable sonst als optional.
+#[OA\Schema(required: ['lockedUntil', 'lockedBestellungId', 'verkauftAm', 'bestellungId', 'geloeschtAm'])]
 final readonly class WareResponse
 {
     /**
@@ -28,17 +28,24 @@ final readonly class WareResponse
         public string $eingestelltAm,
         public string $geaendertAm,
         public int $revision,
+        #[OA\Property(description: 'Abgeleitet: lockedUntil liegt in der Zukunft')]
         public bool $locked,
+        #[OA\Property(description: 'Ende der aktiven Sperre; null, wenn nicht gesperrt oder abgelaufen')]
+        public ?string $lockedUntil,
+        #[OA\Property(description: 'UUID der sperrenden Bestellung; null ohne aktive Sperre', format: 'uuid')]
+        public ?string $lockedBestellungId,
         public bool $verkauft,
         public ?string $verkauftAm,
-        #[OA\Property(description: 'UUID des Käufers, keine Customer-Daten', format: 'uuid')]
-        public ?string $kaeufer,
+        #[OA\Property(description: 'UUID der Bestellung des Verkaufs; keine Personendaten', format: 'uuid')]
+        public ?string $bestellungId,
         public ?string $geloeschtAm,
     ) {
     }
 
-    public static function fromEntity(Ware $ware): self
+    public static function fromEntity(Ware $ware, \DateTimeImmutable $jetzt): self
     {
+        $sperre = $ware->aktiveSperreVon($jetzt);
+
         return new self(
             id: $ware->getId()->toRfc4122(),
             version: ReferenzResponse::fromEntity($ware->getVersion()),
@@ -53,10 +60,12 @@ final readonly class WareResponse
             eingestelltAm: $ware->getEingestelltAm()->format(\DATE_ATOM),
             geaendertAm: $ware->getGeaendertAm()->format(\DATE_ATOM),
             revision: $ware->getRevision(),
-            locked: $ware->isLocked(),
+            locked: $ware->isGesperrt($jetzt),
+            lockedUntil: $sperre === null ? null : $ware->getLockedUntil()?->format(\DATE_ATOM),
+            lockedBestellungId: $sperre?->getId()->toRfc4122(),
             verkauft: $ware->isVerkauft(),
             verkauftAm: $ware->getVerkauftAm()?->format(\DATE_ATOM),
-            kaeufer: $ware->getKaeuferId()?->toRfc4122(),
+            bestellungId: $ware->getBestellungId()?->toRfc4122(),
             geloeschtAm: $ware->getGeloeschtAm()?->format(\DATE_ATOM),
         );
     }

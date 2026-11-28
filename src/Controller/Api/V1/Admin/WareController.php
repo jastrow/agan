@@ -18,6 +18,7 @@ use App\Ware\Pflege\WarePflege;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -32,7 +33,8 @@ final readonly class WareController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
     private const string INVALID_BODY = 'Validierung fehlgeschlagen, Referenz unbekannt oder gelöscht, '
-        . 'Eigenschaftswert ungültig oder unbekanntes Feld (z. B. locked, verkauft, verkauftAm, kaeufer)';
+        . 'Eigenschaftswert ungültig oder unbekanntes Feld '
+        . '(z. B. locked, lockedUntil, lockedBestellungId, verkauft, verkauftAm, bestellungId)';
     private const string CONFLICT = 'Revision veraltet (type /problems/revision-conflict) '
         . 'oder Ware verkauft (type /problems/ware-verkauft)';
 
@@ -40,6 +42,7 @@ final readonly class WareController
         private WareRepository $repository,
         private WarePflege $pflege,
         private ApiResponder $responder,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -51,10 +54,12 @@ final readonly class WareController
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] WarenListFilterQuery $filter = new WarenListFilterQuery(),
     ): Response {
+        $jetzt = $this->jetzt();
+
         return $this->responder->seite(
             $this->repository->findeSeite($pagination->page, $pagination->limit, $filter->geloescht, $filter->verkauft),
             $pagination,
-            WareResponse::fromEntity(...),
+            static fn (Ware $ware): WareResponse => WareResponse::fromEntity($ware, $jetzt),
         );
     }
 
@@ -70,7 +75,7 @@ final readonly class WareController
     {
         $ware = $this->repository->findMitDetails($id) ?? throw new NotFoundHttpException();
 
-        return $this->responder->json(WareResponse::fromEntity($ware));
+        return $this->responder->json(WareResponse::fromEntity($ware, $this->jetzt()));
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
@@ -91,7 +96,11 @@ final readonly class WareController
     ): Response {
         $ware = $this->pflege->anlegen($request);
 
-        return $this->responder->created(WareResponse::fromEntity($ware), 'api_v1_admin_waren_show', $ware->getId());
+        return $this->responder->created(
+            WareResponse::fromEntity($ware, $this->jetzt()),
+            'api_v1_admin_waren_show',
+            $ware->getId(),
+        );
     }
 
     #[Route('/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
@@ -116,7 +125,7 @@ final readonly class WareController
         $ware = $this->findenAktiv($id);
         $this->pflege->aendern($ware, $request);
 
-        return $this->responder->json(WareResponse::fromEntity($ware));
+        return $this->responder->json(WareResponse::fromEntity($ware, $this->jetzt()));
     }
 
     #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
@@ -134,5 +143,10 @@ final readonly class WareController
     private function findenAktiv(Uuid $id): Ware
     {
         return $this->repository->findAktivMitDetails($id) ?? throw new NotFoundHttpException();
+    }
+
+    private function jetzt(): \DateTimeImmutable
+    {
+        return \DateTimeImmutable::createFromInterface($this->clock->now());
     }
 }

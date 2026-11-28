@@ -106,13 +106,33 @@ final class ApiAccessTest extends WebTestCase
         ['delete', '/api/v1/me/warenkorb', ['204', '401']],
     ];
 
+    /**
+     * @var list<array{string, string, list<string>}>
+     */
+    private const array BESTELLUNG_OPERATIONS = [
+        ['post', '/api/v1/me/bestellungen', ['201', '401', '409', '429']],
+        ['post', '/api/v1/me/bestellungen/{id}/abschliessen', ['200', '401', '404', '409', '429']],
+        ['delete', '/api/v1/me/bestellungen/{id}', ['204', '401', '404', '409']],
+    ];
+
+    private const string WAREN_NICHT_BESTELLBAR_SCHEMA_REF = '#/components/schemas/WarenNichtBestellbarProblemDetails';
+
     private const array KATALOG_FILTERS = [
         '/api/v1/waren' => ['warentyp', 'hersteller', 'modell', 'sort'],
         '/api/v1/modelle' => ['hersteller', 'warentyp'],
         '/api/v1/versionen' => ['modell'],
     ];
 
-    private const array INTERNAL_FIELDS = ['kaeufer', 'verkauftAm', 'revision', 'geaendertAm', 'geloeschtAm'];
+    private const array INTERNAL_FIELDS = [
+        'kaeufer',
+        'bestellungId',
+        'lockedUntil',
+        'lockedBestellungId',
+        'verkauftAm',
+        'revision',
+        'geaendertAm',
+        'geloeschtAm',
+    ];
 
     public function testApiDocIsPublicAndReturnsOpenApi(): void
     {
@@ -327,6 +347,54 @@ final class ApiAccessTest extends WebTestCase
         }
 
         self::assertContains('Katalog', array_column($spec['tags'] ?? [], 'name'), 'Tag Katalog ohne Beschreibung.');
+    }
+
+    public function testOpenApiDocumentsBestellungRoutes(): void
+    {
+        $spec = $this->fetchOpenApiSpec();
+
+        foreach (self::BESTELLUNG_OPERATIONS as [$method, $path, $statusCodes]) {
+            $name = sprintf('%s %s', strtoupper($method), $path);
+            $operation = $spec['paths'][$path][$method] ?? null;
+            self::assertIsArray($operation, $name . ' fehlt in OpenAPI.');
+            self::assertSame(['Bestellung'], $operation['tags'] ?? null, $name . ': Tag Bestellung erwartet.');
+
+            $security = $operation['security'] ?? $spec['security'] ?? [];
+            self::assertIsArray($security);
+            self::assertContains(['Bearer' => []], $security, $name . ': Bearer-Pflicht fehlt.');
+
+            $responses = $operation['responses'] ?? [];
+            self::assertIsArray($responses);
+            $codes = array_map('strval', array_keys($responses));
+            sort($codes);
+            self::assertSame($statusCodes, $codes, $name . ': Statuscodes.');
+            foreach ($statusCodes as $statusCode) {
+                if ((int) $statusCode < 400) {
+                    continue;
+                }
+                $response = $responses[$statusCode];
+                self::assertIsArray($response);
+                $erwartet = $statusCode === '409' && $method === 'post'
+                    ? self::WAREN_NICHT_BESTELLBAR_SCHEMA_REF
+                    : self::PROBLEM_SCHEMA_REF;
+                self::assertSame(
+                    $erwartet,
+                    $response['content']['application/problem+json']['schema']['$ref'] ?? null,
+                    sprintf('%s → %s: Problem-Schema.', $name, $statusCode),
+                );
+            }
+        }
+
+        $schemas = $spec['components']['schemas'] ?? [];
+        self::assertIsArray($schemas);
+        self::assertArrayHasKey('WarenNichtBestellbarProblemDetails', $schemas);
+        $schemaJson = json_encode($schemas['WarenNichtBestellbarProblemDetails'], JSON_THROW_ON_ERROR);
+        foreach (['waren', 'wareId', 'grund', 'gesperrt'] as $member) {
+            self::assertStringContainsString($member, $schemaJson);
+        }
+        $bestellung = $schemas['BestellungResponse'] ?? null;
+        self::assertIsArray($bestellung);
+        self::assertContains('abgeschlossenAm', $bestellung['required'] ?? []);
     }
 
     public function testOpenApiDocumentsWarenkorbRoutes(): void

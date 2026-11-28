@@ -40,7 +40,8 @@ final class WarePersistenzTest extends KernelTestCase
         self::assertSame(Zustand::SehrGut, $geladen->getZustand());
         self::assertSame(89900, $geladen->getPreis());
         self::assertSame('Wie neu, mit Originalverpackung.', $geladen->getBeschreibung());
-        self::assertFalse($geladen->isLocked());
+        self::assertNull($geladen->getLockedUntil());
+        self::assertNull($geladen->getLockedBy());
         self::assertFalse($geladen->isVerkauft());
         self::assertCount(1, $geladen->getEigenschaftswerte());
         $wert = $geladen->getEigenschaftswerte()->first();

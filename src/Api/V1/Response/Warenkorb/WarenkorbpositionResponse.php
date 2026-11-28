@@ -30,6 +30,12 @@ final readonly class WarenkorbpositionResponse
         #[OA\Property(description: 'false, wenn die Ware verkauft oder gelöscht ist')]
         public bool $verfuegbar,
         #[Groups([SerializerGruppen::WARENKORB])]
+        #[OA\Property(description: 'true, wenn die Ware aktuell von einer fremden Bestellung gesperrt ist')]
+        public bool $gesperrt,
+        #[Groups([SerializerGruppen::WARENKORB])]
+        #[OA\Property(description: 'true, wenn die Ware aktuell von der eigenen laufenden Bestellung gesperrt ist')]
+        public bool $inEigenerBestellung,
+        #[Groups([SerializerGruppen::WARENKORB])]
         public string $hinzugefuegtAm,
         #[Groups([SerializerGruppen::WARENKORB])]
         public ?WarenkorbWareResponse $ware,
@@ -47,6 +53,8 @@ final readonly class WarenkorbpositionResponse
             aktuellerPreis: $position->aktuellerPreis,
             preisAbweichung: $position->preisAbweichung,
             verfuegbar: $position->verfuegbar,
+            gesperrt: $position->gesperrt,
+            inEigenerBestellung: $position->inEigenerBestellung,
             hinzugefuegtAm: $position->hinzugefuegtAm->format(\DATE_ATOM),
             ware: $ware === null ? null : WarenkorbWareResponse::fromEntity($ware),
         );

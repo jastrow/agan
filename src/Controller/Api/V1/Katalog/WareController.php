@@ -11,9 +11,11 @@ use App\Api\V1\Request\Katalog\WarenKatalogQuery;
 use App\Api\V1\Request\PaginationQuery;
 use App\Api\V1\Response\Katalog\KatalogWareResponse;
 use App\Api\V1\SerializerGruppen;
+use App\Entity\Ware;
 use App\Repository\WareRepository;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -28,6 +30,7 @@ final readonly class WareController
     public function __construct(
         private WareRepository $repository,
         private ApiResponder $responder,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -60,6 +63,8 @@ final readonly class WareController
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] WarenKatalogQuery $query = new WarenKatalogQuery(),
     ): Response {
+        $jetzt = $this->jetzt();
+
         return $this->responder->seite(
             $this->repository->findeKatalogSeite(
                 $pagination->page,
@@ -70,7 +75,7 @@ final readonly class WareController
                 $query->modellId(),
             ),
             $pagination,
-            KatalogWareResponse::fromEntity(...),
+            static fn (Ware $ware): KatalogWareResponse => KatalogWareResponse::fromEntity($ware, $jetzt),
             [SerializerGruppen::KATALOG],
         );
     }
@@ -88,6 +93,14 @@ final readonly class WareController
     {
         $ware = $this->repository->findAktivMitDetails($id) ?? throw new NotFoundHttpException();
 
-        return $this->responder->json(KatalogWareResponse::fromEntity($ware), gruppen: [SerializerGruppen::KATALOG]);
+        return $this->responder->json(
+            KatalogWareResponse::fromEntity($ware, $this->jetzt()),
+            gruppen: [SerializerGruppen::KATALOG],
+        );
+    }
+
+    private function jetzt(): \DateTimeImmutable
+    {
+        return \DateTimeImmutable::createFromInterface($this->clock->now());
     }
 }

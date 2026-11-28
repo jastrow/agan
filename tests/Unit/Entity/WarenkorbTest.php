@@ -36,6 +36,22 @@ final class WarenkorbTest extends TestCase
         self::assertSame(1, $korb->anzahlPositionen());
     }
 
+    public function testEntferneWarenEntferntNurDieGenanntenPositionen(): void
+    {
+        $korb = $this->korb();
+        $a = $this->ware();
+        $b = $this->ware();
+        $c = $this->ware();
+        foreach ([$a, $b, $c] as $ware) {
+            $korb->hinzufuegen($ware, 100, new \DateTimeImmutable(self::T0));
+        }
+
+        $korb->entferneWaren([$a->getId(), $c->getId(), Uuid::v7()]);
+
+        self::assertSame(1, $korb->anzahlPositionen());
+        self::assertTrue($korb->enthaelt($b->getId()));
+    }
+
     public function testDuplikatWirftLogicException(): void
     {
         $korb = $this->korb();

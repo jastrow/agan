@@ -8,6 +8,7 @@ use App\Entity\Eigenschaft;
 use App\Entity\Farbe;
 use App\Entity\Version;
 use App\Entity\Ware;
+use App\Tests\Factory\BestellungFactory;
 use App\Tests\Factory\CustomerFactory;
 use App\Tests\Factory\EigenschaftFactory;
 use App\Tests\Factory\FarbeFactory;
@@ -56,9 +57,11 @@ final class WareApiTest extends WebTestCase
         'geaendertAm',
         'revision',
         'locked',
+        'lockedUntil',
+        'lockedBestellungId',
         'verkauft',
         'verkauftAm',
-        'kaeufer',
+        'bestellungId',
         'geloeschtAm',
     ];
 
@@ -120,9 +123,11 @@ final class WareApiTest extends WebTestCase
             'geaendertAm' => self::JETZT,
             'revision' => 1,
             'locked' => false,
+            'lockedUntil' => null,
+            'lockedBestellungId' => null,
             'verkauft' => false,
             'verkauftAm' => null,
-            'kaeufer' => null,
+            'bestellungId' => null,
             'geloeschtAm' => null,
         ], $detail);
     }
@@ -184,7 +189,7 @@ final class WareApiTest extends WebTestCase
         $alt = WareFactory::createOne(['eingestelltAm' => new \DateTimeImmutable('2026-01-01')]);
         $neu = WareFactory::createOne(['eingestelltAm' => new \DateTimeImmutable('2026-03-01')]);
         $verkauft = WareFactory::new(['eingestelltAm' => new \DateTimeImmutable('2026-02-01')])
-            ->verkauftAn(CustomerFactory::createOne())
+            ->verkauft()
             ->create();
         WareFactory::new()->geloescht()->create();
 
@@ -222,11 +227,12 @@ final class WareApiTest extends WebTestCase
         $this->assertValidationProblemForField($client, 'limit');
     }
 
-    public function testVerkaufteWareInListeUndDetailMitKaeuferUuidOhneCustomerDaten(): void
+    public function testVerkaufteWareInListeUndDetailMitBestellungIdOhneCustomerDaten(): void
     {
         $client = self::createClient();
         $customer = CustomerFactory::createOne();
-        $ware = WareFactory::new()->verkauftAn($customer, new \DateTimeImmutable('2026-05-05 12:00:00'))->create();
+        $bestellung = BestellungFactory::new()->fuer($customer)->bestellt()->create();
+        $ware = WareFactory::new()->verkauft($bestellung, new \DateTimeImmutable('2026-05-05 12:00:00'))->create();
         $id = $ware->getId()->toRfc4122();
 
         $detail = $this->anfrage($client, 'GET', self::PFAD . '/' . $id);
@@ -235,16 +241,65 @@ final class WareApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         self::assertTrue($detail['verkauft']);
         self::assertSame('2026-05-05T12:00:00+00:00', $detail['verkauftAm']);
-        self::assertSame($customer->getId()->toRfc4122(), $detail['kaeufer']);
+        self::assertSame($bestellung->getId()->toRfc4122(), $detail['bestellungId']);
+        self::assertArrayNotHasKey('kaeufer', $detail);
         self::assertStringNotContainsString($customer->getEmail(), $roh);
+        self::assertStringNotContainsString($customer->getId()->toRfc4122(), $roh);
 
         $liste = $this->anfrage($client, 'GET', self::PFAD . '?verkauft=true');
         self::assertIsArray($liste['items']);
         $item = $liste['items'][0];
         self::assertIsArray($item);
         self::assertTrue($item['verkauft']);
-        self::assertSame($customer->getId()->toRfc4122(), $item['kaeufer']);
+        self::assertSame($bestellung->getId()->toRfc4122(), $item['bestellungId']);
         self::assertStringNotContainsString($customer->getEmail(), (string) $client->getResponse()->getContent());
+    }
+
+    public function testDetailZeigtAktiveSperreMitLockedUntilUndLockedBestellungId(): void
+    {
+        self::mockTime('2026-06-15 10:00:00');
+        $client = self::createClient();
+        $bestellung = BestellungFactory::new()->create();
+        $ware = WareFactory::new()->gesperrt($bestellung)->create();
+
+        $detail = $this->anfrage($client, 'GET', self::PFAD . '/' . $ware->getId()->toRfc4122());
+
+        self::assertTrue($detail['locked']);
+        self::assertSame('2026-06-15T11:00:00+00:00', $detail['lockedUntil']);
+        self::assertSame($bestellung->getId()->toRfc4122(), $detail['lockedBestellungId']);
+        self::assertNull($detail['bestellungId']);
+    }
+
+    public function testAbgelaufeneSperreIstNichtLockedUndOhneSperrdaten(): void
+    {
+        self::mockTime('2026-06-15 10:00:00');
+        $client = self::createClient();
+        $ware = WareFactory::new()->gesperrt(null, new \DateTimeImmutable('2026-06-15 09:59:59'))->create();
+        $id = $ware->getId()->toRfc4122();
+
+        $detail = $this->anfrage($client, 'GET', self::PFAD . '/' . $id);
+
+        self::assertFalse($detail['locked']);
+        self::assertNull($detail['lockedUntil']);
+        self::assertNull($detail['lockedBestellungId']);
+
+        $liste = $this->anfrage($client, 'GET', self::PFAD);
+        self::assertIsArray($liste['items']);
+        self::assertIsArray($liste['items'][0]);
+        self::assertFalse($liste['items'][0]['locked']);
+        self::assertNull($liste['items'][0]['lockedBestellungId']);
+    }
+
+    public function testSperreEndetGenauZumLockedUntilZeitpunkt(): void
+    {
+        self::mockTime('2026-06-15 10:00:00');
+        $client = self::createClient();
+        $ware = WareFactory::new()->gesperrt(null, new \DateTimeImmutable('2026-06-15 10:00:00'))->create();
+
+        $detail = $this->anfrage($client, 'GET', self::PFAD . '/' . $ware->getId()->toRfc4122());
+
+        self::assertFalse($detail['locked']);
+        self::assertNull($detail['lockedBestellungId']);
     }
 
     public function testDetailUnbekannteWareLiefert404(): void
@@ -321,6 +376,9 @@ final class WareApiTest extends WebTestCase
         yield 'locked' => ['locked', true];
         yield 'verkauft' => ['verkauft', true];
         yield 'verkauftAm' => ['verkauftAm', '2026-01-01T00:00:00+00:00'];
+        yield 'lockedUntil' => ['lockedUntil', '2030-01-01T00:00:00+00:00'];
+        yield 'lockedBestellungId' => ['lockedBestellungId', '0190a0a0-0000-7000-8000-000000000001'];
+        yield 'bestellungId' => ['bestellungId', '0190a0a0-0000-7000-8000-000000000001'];
         yield 'kaeufer' => ['kaeufer', '0190a0a0-0000-7000-8000-000000000001'];
     }
 
@@ -483,7 +541,7 @@ final class WareApiTest extends WebTestCase
     public function testAendernVerkaufterWareLiefert409(): void
     {
         $client = self::createClient();
-        $ware = WareFactory::new(['preis' => 1000])->verkauftAn(CustomerFactory::createOne())->create();
+        $ware = WareFactory::new(['preis' => 1000])->verkauft()->create();
         $id = $ware->getId()->toRfc4122();
         $payload = $this->putPayload($ware->getVersion(), $ware->getFarbe(), 1);
         $payload['preis'] = 5;
@@ -497,7 +555,7 @@ final class WareApiTest extends WebTestCase
     public function testLoeschenVerkaufterWareLiefert409(): void
     {
         $client = self::createClient();
-        $ware = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $ware = WareFactory::new()->verkauft()->create();
         $id = $ware->getId()->toRfc4122();
 
         $this->anfrage($client, 'DELETE', self::PFAD . '/' . $id);

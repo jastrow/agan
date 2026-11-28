@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Warenkorb;
 
+use App\Bestellung\GastBestellungSitzung;
 use App\Entity\Warenkorb;
 use App\Repository\WareRepository;
 use App\Warenkorb\Ansicht\AnsichtBauer;
@@ -26,6 +27,7 @@ final readonly class SessionWarenkorb
         private HinzufuegenRegel $regel,
         private ClockInterface $clock,
         private AnsichtBauer $ansichtBauer,
+        private GastBestellungSitzung $gastBestellung,
     ) {
     }
 
@@ -80,6 +82,20 @@ final readonly class SessionWarenkorb
         return true;
     }
 
+    /**
+     * Entfernt die genannten Waren; andere Positionen bleiben.
+     *
+     * @param list<Uuid> $wareIds
+     */
+    public function entferneWaren(array $wareIds): void
+    {
+        $zuEntfernen = array_map(static fn (Uuid $id): string => $id->toRfc4122(), $wareIds);
+        $this->speichere(array_values(array_filter(
+            $this->positionen(),
+            static fn (UebernahmePosition $p): bool => !\in_array($p->wareId->toRfc4122(), $zuEntfernen, true),
+        )));
+    }
+
     public function leeren(): void
     {
         $this->requestStack->getSession()->remove(self::SESSION_KEY);
@@ -104,7 +120,11 @@ final readonly class SessionWarenkorb
             ];
         }
 
-        return $this->ansichtBauer->baue($eintraege);
+        return $this->ansichtBauer->baue(
+            $eintraege,
+            \DateTimeImmutable::createFromInterface($this->clock->now()),
+            $this->gastBestellung->id(),
+        );
     }
 
     /**

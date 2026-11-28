@@ -116,4 +116,21 @@ final class Warenkorb
 
         return false;
     }
+
+    /**
+     * Entfernt die Positionen der genannten Waren (orphanRemoval); unbekannte Waren werden ignoriert.
+     *
+     * @param list<Uuid> $wareIds
+     */
+    public function entferneWaren(array $wareIds): void
+    {
+        foreach ($this->positionen as $position) {
+            foreach ($wareIds as $wareId) {
+                if ($position->getWare()->getId()->equals($wareId)) {
+                    $this->positionen->removeElement($position);
+                    break;
+                }
+            }
+        }
+    }
 }

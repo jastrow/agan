@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Warenkorb;
 
-use App\Customer\Salutation;
-use App\Entity\Customer;
+use App\Entity\Bestellung;
 use App\Entity\Farbe;
 use App\Entity\Hersteller;
 use App\Entity\Modell;
@@ -23,7 +22,7 @@ final class AnsichtBauerTest extends TestCase
     {
         $verfuegbar = $this->ware(1000);
         $verkauft = $this->ware(2000);
-        $verkauft->verkaufen($this->kaeufer(), new \DateTimeImmutable('2026-01-02'));
+        $verkauft->verkaufen($this->bestellung(), new \DateTimeImmutable('2026-01-02'));
         $geloescht = $this->ware(4000);
         $geloescht->loeschen(new \DateTimeImmutable('2026-01-02'));
 
@@ -31,7 +30,7 @@ final class AnsichtBauerTest extends TestCase
             $this->eintrag($verfuegbar, 1000),
             $this->eintrag($verkauft, 2000),
             $this->eintrag($geloescht, 4000),
-        ]);
+        ], $this->jetzt(), null);
 
         self::assertSame(1000, $ansicht->summe);
         self::assertSame(3, $ansicht->anzahl);
@@ -44,19 +43,81 @@ final class AnsichtBauerTest extends TestCase
     public function testGesperrteWareIstVerfuegbarUndInDerSumme(): void
     {
         $ware = $this->ware(1500);
-        $ware->sperren();
+        $ware->sperren($this->bestellung(), new \DateTimeImmutable('2026-01-01 01:00:00'));
 
-        $ansicht = (new AnsichtBauer())->baue([$this->eintrag($ware, 1500)]);
+        $ansicht = (new AnsichtBauer())->baue([$this->eintrag($ware, 1500)], $this->jetzt(), null);
 
         self::assertTrue($ansicht->positionen[0]->verfuegbar);
         self::assertSame(1500, $ansicht->summe);
+    }
+
+    public function testFremdGesperrteWareSetztGesperrtUndZaehltInDieSumme(): void
+    {
+        $ware = $this->ware(1500);
+        $ware->sperren($this->bestellung(), new \DateTimeImmutable('2026-01-01 01:00:00'));
+
+        $ansicht = (new AnsichtBauer())->baue([$this->eintrag($ware, 1500)], $this->jetzt(), Uuid::v7());
+
+        self::assertTrue($ansicht->positionen[0]->gesperrt);
+        self::assertFalse($ansicht->positionen[0]->inEigenerBestellung);
+        self::assertTrue($ansicht->positionen[0]->verfuegbar);
+        self::assertSame(1500, $ansicht->summe);
+    }
+
+    public function testFremdGesperrteWareOhneEigeneBestellungIstGesperrt(): void
+    {
+        $ware = $this->ware(1500);
+        $ware->sperren($this->bestellung(), new \DateTimeImmutable('2026-01-01 01:00:00'));
+
+        $ansicht = (new AnsichtBauer())->baue([$this->eintrag($ware, 1500)], $this->jetzt(), null);
+
+        self::assertTrue($ansicht->positionen[0]->gesperrt);
+        self::assertFalse($ansicht->positionen[0]->inEigenerBestellung);
+    }
+
+    public function testWareInEigenerBestellungSetztInEigenerBestellung(): void
+    {
+        $ware = $this->ware(1500);
+        $eigene = $this->bestellung();
+        $ware->sperren($eigene, new \DateTimeImmutable('2026-01-01 01:00:00'));
+
+        $ansicht = (new AnsichtBauer())->baue([$this->eintrag($ware, 1500)], $this->jetzt(), $eigene->getId());
+
+        self::assertTrue($ansicht->positionen[0]->inEigenerBestellung);
+        self::assertFalse($ansicht->positionen[0]->gesperrt);
+        self::assertSame(1500, $ansicht->summe);
+    }
+
+    public function testAbgelaufeneSperreSetztKeinFlag(): void
+    {
+        $ware = $this->ware(1500);
+        $eigene = $this->bestellung();
+        $ware->sperren($eigene, new \DateTimeImmutable('2025-12-31 23:00:00'));
+
+        $fremd = (new AnsichtBauer())->baue([$this->eintrag($ware, 1500)], $this->jetzt(), Uuid::v7());
+        $eigen = (new AnsichtBauer())->baue([$this->eintrag($ware, 1500)], $this->jetzt(), $eigene->getId());
+
+        foreach ([$fremd, $eigen] as $ansicht) {
+            self::assertFalse($ansicht->positionen[0]->gesperrt);
+            self::assertFalse($ansicht->positionen[0]->inEigenerBestellung);
+        }
+    }
+
+    public function testUngesperrteWareHatKeineFlags(): void
+    {
+        $eintrag = $this->eintrag($this->ware(100), 100);
+        $ansicht = (new AnsichtBauer())->baue([$eintrag], $this->jetzt(), Uuid::v7());
+
+        self::assertFalse($ansicht->positionen[0]->gesperrt);
+        self::assertFalse($ansicht->positionen[0]->inEigenerBestellung);
     }
 
     public function testPreisabweichungZeigtAktuellenPreisUndBehaeltSnapshotInDerSumme(): void
     {
         $ware = $this->ware(1200);
 
-        $ansicht = (new AnsichtBauer())->baue([$this->eintrag($ware, 1000), $this->eintrag($this->ware(500), 500)]);
+        $eintraege = [$this->eintrag($ware, 1000), $this->eintrag($this->ware(500), 500)];
+        $ansicht = (new AnsichtBauer())->baue($eintraege, $this->jetzt(), null);
 
         self::assertSame(1000, $ansicht->positionen[0]->preisSnapshot);
         self::assertSame(1200, $ansicht->positionen[0]->aktuellerPreis);
@@ -75,7 +136,7 @@ final class AnsichtBauerTest extends TestCase
                 'am' => new \DateTimeImmutable('2026-01-01'),
                 'ware' => null,
             ],
-        ]);
+        ], $this->jetzt(), null);
 
         $position = $ansicht->positionen[0];
         self::assertNull($position->positionId);
@@ -88,7 +149,7 @@ final class AnsichtBauerTest extends TestCase
 
     public function testLeereListeErgibtLeereAnsicht(): void
     {
-        $ansicht = (new AnsichtBauer())->baue([]);
+        $ansicht = (new AnsichtBauer())->baue([], $this->jetzt(), null);
 
         self::assertSame([], $ansicht->positionen);
         self::assertSame(0, $ansicht->summe);
@@ -109,6 +170,11 @@ final class AnsichtBauerTest extends TestCase
         ];
     }
 
+    private function jetzt(): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable('2026-01-01 00:00:00');
+    }
+
     private function ware(int $preis): Ware
     {
         return new Ware(
@@ -121,15 +187,8 @@ final class AnsichtBauerTest extends TestCase
         );
     }
 
-    private function kaeufer(): Customer
+    private function bestellung(): Bestellung
     {
-        return new Customer(
-            'a@example.com',
-            'hash',
-            Salutation::from('herr'),
-            'A',
-            'B',
-            new \DateTimeImmutable('1990-01-01'),
-        );
+        return new Bestellung(null, new \DateTimeImmutable('2026-01-01'));
     }
 }

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Warenkorb;
 
-use App\Customer\Salutation;
-use App\Entity\Customer;
+use App\Entity\Bestellung;
 use App\Entity\Farbe;
 use App\Entity\Hersteller;
 use App\Entity\Modell;
@@ -32,7 +31,7 @@ final class HinzufuegenRegelTest extends TestCase
     {
         $regel = new HinzufuegenRegel();
         $verkauft = $this->ware();
-        $verkauft->verkaufen($this->kaeufer(), new \DateTimeImmutable('2026-01-02'));
+        $verkauft->verkaufen($this->bestellung(), new \DateTimeImmutable('2026-01-02'));
         $geloescht = $this->ware();
         $geloescht->loeschen(new \DateTimeImmutable('2026-01-02'));
 
@@ -59,7 +58,7 @@ final class HinzufuegenRegelTest extends TestCase
     public function testVerkaufteWareIstVerkauft(): void
     {
         $ware = $this->ware();
-        $ware->verkaufen($this->kaeufer(), new \DateTimeImmutable('2026-01-02'));
+        $ware->verkaufen($this->bestellung(), new \DateTimeImmutable('2026-01-02'));
 
         self::assertSame(Entscheidung::Verkauft, (new HinzufuegenRegel())->bewerte($ware, false, 0));
     }
@@ -67,7 +66,7 @@ final class HinzufuegenRegelTest extends TestCase
     public function testGesperrteWareWirdHinzugefuegt(): void
     {
         $ware = $this->ware();
-        $ware->sperren();
+        $ware->sperren($this->bestellung(), new \DateTimeImmutable('2026-01-01 01:00:00'));
 
         self::assertSame(Entscheidung::Hinzufuegen, (new HinzufuegenRegel())->bewerte($ware, false, 0));
     }
@@ -125,15 +124,8 @@ final class HinzufuegenRegelTest extends TestCase
         );
     }
 
-    private function kaeufer(): Customer
+    private function bestellung(): Bestellung
     {
-        return new Customer(
-            'a@example.com',
-            'hash',
-            Salutation::from('herr'),
-            'A',
-            'B',
-            new \DateTimeImmutable('1990-01-01'),
-        );
+        return new Bestellung(null, new \DateTimeImmutable('2026-01-01'));
     }
 }

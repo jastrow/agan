@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Factory;
 
-use App\Entity\Customer;
+use App\Entity\Bestellung;
 use App\Entity\Eigenschaft;
 use App\Entity\Farbe;
 use App\Entity\Version;
@@ -35,17 +35,21 @@ final class WareFactory extends PersistentObjectFactory
         return $this->with(['geloeschtAm' => $geloeschtAm]);
     }
 
-    public function verkauftAn(Customer $kaeufer, ?\DateTimeImmutable $am = null): static
+    /** Verkaufte Ware; ohne Angabe wird eine abgeschlossene Bestellung (ohne Customer) angelegt. */
+    public function verkauft(?Bestellung $bestellung = null, ?\DateTimeImmutable $am = null): static
     {
-        return $this->afterInstantiate(function (Ware $ware) use ($kaeufer, $am): void {
-            $ware->verkaufen($kaeufer, $am ?? \DateTimeImmutable::createFromInterface($this->clock->now()));
+        return $this->afterInstantiate(function (Ware $ware) use ($bestellung, $am): void {
+            $bestellung ??= BestellungFactory::new()->bestellt()->create();
+            $ware->verkaufen($bestellung, $am ?? \DateTimeImmutable::createFromInterface($this->clock->now()));
         });
     }
 
-    public function gesperrt(): static
+    /** Gesperrte Ware; ohne Angabe sperrt eine neue laufende Bestellung bis zu deren Ablauf. */
+    public function gesperrt(?Bestellung $bestellung = null, ?\DateTimeImmutable $bis = null): static
     {
-        return $this->afterInstantiate(static function (Ware $ware): void {
-            $ware->sperren();
+        return $this->afterInstantiate(static function (Ware $ware) use ($bestellung, $bis): void {
+            $bestellung ??= BestellungFactory::new()->laufend($bis)->create();
+            $ware->sperren($bestellung, $bis ?? $bestellung->getLaeuftAbAm());
         });
     }
 

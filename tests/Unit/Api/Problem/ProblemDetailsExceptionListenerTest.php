@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Api\Problem;
 
+use App\Api\Problem\ProblemDetailsErweiterungInterface;
 use App\Api\Problem\ProblemDetailsExceptionInterface;
 use App\Api\Problem\ProblemDetailsExceptionListener;
 use App\Api\Problem\ProblemDetailsResponseFactory;
@@ -81,6 +82,27 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
         self::assertSame($problemType->title(), $body['title']);
         self::assertSame(Response::HTTP_BAD_REQUEST, $body['status']);
         self::assertArrayNotHasKey('violations', $body);
+    }
+
+    public function testProblemDetailsErweiterungWirdInDieAntwortUebernommen(): void
+    {
+        $exception = new class extends \RuntimeException implements ProblemDetailsErweiterungInterface {
+            public function getProblemType(): ProblemType
+            {
+                return ProblemType::WarenkorbVoll;
+            }
+
+            public function getProblemErweiterungen(): array
+            {
+                return ['waren' => [['wareId' => 'abc', 'grund' => 'verkauft']]];
+            }
+        };
+
+        $event = $this->dispatch('/api/v1/customer/bestellung', $exception);
+
+        $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
+        self::assertSame('/problems/warenkorb-voll', $body['type']);
+        self::assertSame([['wareId' => 'abc', 'grund' => 'verkauft']], $body['waren']);
     }
 
     public function testUnexpectedExceptionBecomes500WithoutInternalDetails(): void

@@ -9,6 +9,7 @@ use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\Exception\ORMException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
 /**
@@ -54,8 +55,9 @@ final readonly class WarenkorbUebernahmeBeimLogin
         }
 
         $this->sessionWarenkorb->leeren();
-        if ($ergebnis->hatAblehnungen()) {
-            $request->getSession()->getFlashBag()->add(self::FLASH_ABGELEHNT, $ergebnis->toArray());
+        $session = $request->getSession();
+        if ($ergebnis->hatAblehnungen() && $session instanceof FlashBagAwareSessionInterface) {
+            $session->getFlashBag()->add(self::FLASH_ABGELEHNT, $ergebnis->toArray());
         }
     }
 }

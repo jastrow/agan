@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Ware;
 
 use App\Entity\Ware;
+use App\Tests\Factory\BestellungFactory;
 use App\Tests\Factory\EigenschaftFactory;
 use App\Tests\Factory\ModellFactory;
 use App\Tests\Factory\VersionFactory;
@@ -28,9 +29,10 @@ final class WareOptimisticLockingTest extends KernelTestCase
         $em->clear();
         $geladen = $em->find(Ware::class, $id);
         self::assertInstanceOf(Ware::class, $geladen);
+        $bestellung = BestellungFactory::createOne();
 
         $this->revisionHochzaehlen($id->toRfc4122());
-        $geladen->sperren();
+        $geladen->sperren($bestellung, new \DateTimeImmutable('2026-05-01 13:00:00'));
 
         $this->expectException(OptimisticLockException::class);
         $em->flush();
@@ -42,7 +44,7 @@ final class WareOptimisticLockingTest extends KernelTestCase
         $em = $this->em();
         self::assertSame(1, $ware->getRevision());
 
-        $ware->sperren();
+        $ware->sperren(BestellungFactory::createOne(), new \DateTimeImmutable('2026-05-01 13:00:00'));
         $em->flush();
 
         self::assertSame(2, $ware->getRevision());

@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Api\V1\Customer;
 
 use App\Entity\Customer;
 use App\Repository\WarenkorbRepository;
+use App\Tests\Factory\BestellungFactory;
 use App\Tests\Factory\CustomerFactory;
 use App\Tests\Factory\WareFactory;
 use App\Tests\Factory\WarenkorbFactory;
@@ -71,7 +72,7 @@ final class WarenkorbApiTest extends WebTestCase
     {
         $client = self::createClient();
         $customer = CustomerFactory::new()->verified()->create();
-        $ware = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $ware = WareFactory::new()->verkauft()->create();
 
         $this->hinzufuegen($client, $customer, $ware->getId()->toRfc4122());
 
@@ -142,7 +143,7 @@ final class WarenkorbApiTest extends WebTestCase
         $client = self::createClient();
         $customer = CustomerFactory::new()->verified()->create();
         $aktiv = WareFactory::createOne(['preis' => 1000]);
-        $verkauft = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create(['preis' => 500]);
+        $verkauft = WareFactory::new()->verkauft()->create(['preis' => 500]);
         WarenkorbFactory::new()->fuer($customer)->mitWaren($aktiv, $verkauft)->create();
         $aktiv->aendern(
             $aktiv->getVersion(),
@@ -197,6 +198,39 @@ final class WarenkorbApiTest extends WebTestCase
         self::assertIsArray($body['positionen']);
         self::assertIsArray($body['positionen'][0]);
         self::assertTrue($body['positionen'][0]['verfuegbar']);
+        self::assertTrue($body['positionen'][0]['gesperrt']);
+    }
+
+    public function testShowMarksForeignLockedWare(): void
+    {
+        $client = self::createClient();
+        $customer = CustomerFactory::new()->verified()->create();
+        $gesperrt = WareFactory::new()->gesperrt()->create();
+        $frei = WareFactory::createOne();
+        WarenkorbFactory::new()->fuer($customer)->mitWaren($gesperrt, $frei)->create();
+
+        $client->request('GET', self::URI, server: $this->bearerHeaderFor($customer));
+
+        $nachWare = $this->positionenNachWare($this->decodeJsonResponse($client));
+        self::assertTrue($nachWare[$gesperrt->getId()->toRfc4122()]['gesperrt']);
+        self::assertFalse($nachWare[$gesperrt->getId()->toRfc4122()]['inEigenerBestellung']);
+        self::assertFalse($nachWare[$frei->getId()->toRfc4122()]['gesperrt']);
+        self::assertFalse($nachWare[$frei->getId()->toRfc4122()]['inEigenerBestellung']);
+    }
+
+    public function testShowMarksWareInOwnRunningOrder(): void
+    {
+        $client = self::createClient();
+        $customer = CustomerFactory::new()->verified()->create();
+        $bestellung = BestellungFactory::new()->fuer($customer)->laufend()->create();
+        $ware = WareFactory::new()->gesperrt($bestellung)->create();
+        WarenkorbFactory::new()->fuer($customer)->mitWaren($ware)->create();
+
+        $client->request('GET', self::URI, server: $this->bearerHeaderFor($customer));
+
+        $position = $this->positionenNachWare($this->decodeJsonResponse($client))[$ware->getId()->toRfc4122()];
+        self::assertTrue($position['inEigenerBestellung']);
+        self::assertFalse($position['gesperrt']);
     }
 
     public function testRemovingPositionReturns204(): void
@@ -342,6 +376,24 @@ final class WarenkorbApiTest extends WebTestCase
 
         self::assertResponseNotHasCookie('PHPSESSID');
         self::assertSame([], $client->getResponse()->headers->getCookies());
+    }
+
+    /**
+     * @param array<array-key, mixed> $body
+     *
+     * @return array<string, array<array-key, mixed>>
+     */
+    private function positionenNachWare(array $body): array
+    {
+        self::assertIsArray($body['positionen']);
+        $nachWare = [];
+        foreach ($body['positionen'] as $position) {
+            self::assertIsArray($position);
+            self::assertIsString($position['wareId']);
+            $nachWare[$position['wareId']] = $position;
+        }
+
+        return $nachWare;
     }
 
     private function hinzufuegen(KernelBrowser $client, Customer $customer, string $wareId): void

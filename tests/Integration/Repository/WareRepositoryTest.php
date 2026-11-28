@@ -7,7 +7,6 @@ namespace App\Tests\Integration\Repository;
 use App\Entity\Ware;
 use App\Repository\WareRepository;
 use App\Ware\WarenSortierung;
-use App\Tests\Factory\CustomerFactory;
 use App\Tests\Factory\EigenschaftFactory;
 use App\Tests\Factory\FarbeFactory;
 use App\Tests\Factory\HerstellerFactory;
@@ -42,7 +41,7 @@ final class WareRepositoryTest extends KernelTestCase
     public function testFilterVerkauft(): void
     {
         $frei = WareFactory::createOne();
-        $verkauft = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $verkauft = WareFactory::new()->verkauft()->create();
         $repository = $this->repository();
 
         self::assertSame([$verkauft->getId()->toRfc4122()], $this->ids(
@@ -132,7 +131,7 @@ final class WareRepositoryTest extends KernelTestCase
     public function testKatalogSeiteEnthaeltWederVerkaufteNochGeloeschteWaren(): void
     {
         $frei = WareFactory::createOne();
-        WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        WareFactory::new()->verkauft()->create();
         WareFactory::new()->geloescht()->create();
 
         $seite = $this->repository()->findeKatalogSeite(1, 10, WarenSortierung::EingestelltAmDesc);
@@ -311,7 +310,7 @@ final class WareRepositoryTest extends KernelTestCase
 
     public function testFindAktivMitDetailsLiefertVerkaufteWare(): void
     {
-        $verkauft = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $verkauft = WareFactory::new()->verkauft()->create();
 
         self::assertNotNull($this->repository()->findAktivMitDetails($verkauft->getId()));
     }

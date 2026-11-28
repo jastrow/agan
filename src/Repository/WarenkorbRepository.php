@@ -67,6 +67,32 @@ final class WarenkorbRepository extends ServiceEntityRepository
         return $warenkorb;
     }
 
+    /**
+     * Liest Ware-ID und Preis-Snapshot der Positionen direkt aus der Datenbank (Skalar-Abfrage, nie aus dem
+     * Identity Map). Zusammen mit `findOderLegeAnGesperrt()` in derselben Transaktion aufrufen.
+     *
+     * @return list<array{wareId: Uuid, preisSnapshot: int}>
+     */
+    public function findPositionenAktuell(Warenkorb $warenkorb): array
+    {
+        /** @var list<array{wareId: string, preisSnapshot: int}> $zeilen */
+        $zeilen = $this->getEntityManager()
+            ->createQuery(
+                'SELECT IDENTITY(p.ware) AS wareId, p.preisSnapshot AS preisSnapshot FROM '
+                . Warenkorbposition::class . ' p WHERE p.warenkorb = :warenkorb ORDER BY p.hinzugefuegtAm, p.id',
+            )
+            ->setParameter('warenkorb', $warenkorb->getId(), UuidType::NAME)
+            ->getArrayResult();
+
+        return array_map(
+            static fn (array $zeile): array => [
+                'wareId' => Uuid::fromString($zeile['wareId']),
+                'preisSnapshot' => $zeile['preisSnapshot'],
+            ],
+            $zeilen,
+        );
+    }
+
     /** Löscht alle Positionen; die Warenkorb-Zeile bleibt bestehen. */
     public function leereFuerCustomer(Customer $customer): int
     {

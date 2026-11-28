@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Warenkorb;
 
 use App\Entity\Customer;
+use App\Repository\BestellungRepository;
 use App\Repository\WareRepository;
 use App\Repository\WarenkorbRepository;
 use App\Warenkorb\Ansicht\AnsichtBauer;
@@ -25,6 +26,7 @@ final readonly class CustomerWarenkorb
         private HinzufuegenRegel $regel,
         private ClockInterface $clock,
         private AnsichtBauer $ansichtBauer,
+        private BestellungRepository $bestellungRepository,
     ) {
     }
 
@@ -100,6 +102,10 @@ final readonly class CustomerWarenkorb
             ];
         }
 
-        return $this->ansichtBauer->baue($eintraege);
+        return $this->ansichtBauer->baue(
+            $eintraege,
+            \DateTimeImmutable::createFromInterface($this->clock->now()),
+            $this->bestellungRepository->findLaufendeIdFuerCustomer($customer),
+        );
     }
 }

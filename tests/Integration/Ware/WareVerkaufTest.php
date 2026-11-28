@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Ware;
 
-use App\Entity\Customer;
 use App\Entity\Ware;
-use App\Tests\Factory\CustomerFactory;
+use App\Tests\Factory\BestellungFactory;
 use App\Tests\Factory\WareFactory;
 use App\Ware\ValidierteSpeicherung;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,51 +17,44 @@ final class WareVerkaufTest extends KernelTestCase
 {
     use Factories;
 
-    public function testVerkaufteWareOhneKaeuferNichtSpeicherbar(): void
+    public function testVerkaufteWareOhneBestellungNichtSpeicherbar(): void
     {
-        $kaeufer = CustomerFactory::createOne();
-        $ware = WareFactory::new()->verkauftAn($kaeufer)->create();
-        $this->dbalSetzen($ware, 'kaeufer_id = NULL');
+        $ware = WareFactory::new()->verkauft()->create();
+        $this->dbalSetzen($ware, 'bestellung_id = NULL');
 
-        $this->assertNichtSpeicherbar($ware, 'kaeufer');
+        $this->assertNichtSpeicherbar($ware, 'bestellung');
     }
 
     public function testVerkaufteWareOhneVerkauftAmNichtSpeicherbar(): void
     {
-        $ware = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $ware = WareFactory::new()->verkauft()->create();
         $this->dbalSetzen($ware, 'verkauft_am = NULL');
 
         $this->assertNichtSpeicherbar($ware, 'verkauftAm');
     }
 
-    public function testUnverkaufteWareMitKaeuferNichtSpeicherbar(): void
+    public function testUnverkaufteWareMitBestellungNichtSpeicherbar(): void
     {
-        $kaeufer = CustomerFactory::createOne();
+        $bestellung = BestellungFactory::new()->bestellt()->create();
         $ware = WareFactory::createOne();
-        $this->dbalSetzen($ware, 'kaeufer_id = \'' . $kaeufer->getId()->toRfc4122() . '\'');
+        $this->dbalSetzen($ware, 'bestellung_id = \'' . $bestellung->getId()->toRfc4122() . '\'');
 
-        $this->assertNichtSpeicherbar($ware, 'kaeufer');
+        $this->assertNichtSpeicherbar($ware, 'bestellung');
     }
 
-    public function testSoftGeloeschterKaeuferBleibtReferenziertUndWareLesbar(): void
+    public function testVerkaufteWareBleibtMitBestellungOhneCustomerLesbar(): void
     {
-        $kaeufer = CustomerFactory::createOne();
-        $ware = WareFactory::new()->verkauftAn($kaeufer)->create();
+        $bestellung = BestellungFactory::new()->bestellt()->create();
+        $ware = WareFactory::new()->verkauft($bestellung)->create();
         $id = $ware->getId();
-        $kaeuferId = $kaeufer->getId();
         $em = $this->em();
-
-        $kaeufer->markDeleted(new \DateTimeImmutable('2026-06-01'));
-        $em->flush();
         $em->clear();
 
         $geladen = $em->find(Ware::class, $id);
+
         self::assertInstanceOf(Ware::class, $geladen);
         self::assertTrue($geladen->isVerkauft());
-        $referenz = $geladen->getKaeufer();
-        self::assertInstanceOf(Customer::class, $referenz);
-        self::assertTrue($referenz->getId()->equals($kaeuferId));
-        self::assertTrue($referenz->isDeleted());
+        self::assertEquals($bestellung->getId(), $geladen->getBestellungId());
     }
 
     private function assertNichtSpeicherbar(Ware $ware, string $feldpfad): void

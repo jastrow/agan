@@ -13,8 +13,9 @@ final readonly class AnsichtBauer
      * @param list<array{
      *     positionId: ?Uuid, wareId: Uuid, snapshot: int, am: \DateTimeImmutable, ware: ?Ware
      * }> $eintraege
+     * @param ?Uuid $eigeneBestellungId laufende Bestellung des Besuchers; unterscheidet eigene von fremder Sperre
      */
-    public function baue(array $eintraege): WarenkorbAnsicht
+    public function baue(array $eintraege, \DateTimeImmutable $jetzt, ?Uuid $eigeneBestellungId): WarenkorbAnsicht
     {
         $positionen = [];
         $summe = 0;
@@ -23,6 +24,11 @@ final readonly class AnsichtBauer
             $ware = $eintrag['ware'];
             $verfuegbar = $ware !== null && !$ware->isGeloescht() && !$ware->isVerkauft();
             $aktuellerPreis = $ware?->getPreis();
+
+            $sperrer = $ware?->aktiveSperreVon($jetzt);
+            $eigene = $sperrer !== null
+                && $eigeneBestellungId !== null
+                && $sperrer->getId()->equals($eigeneBestellungId);
 
             if ($verfuegbar) {
                 $summe += $eintrag['snapshot'];
@@ -35,6 +41,8 @@ final readonly class AnsichtBauer
                 $aktuellerPreis,
                 $aktuellerPreis !== null && $aktuellerPreis !== $eintrag['snapshot'],
                 $verfuegbar,
+                $sperrer !== null && !$eigene,
+                $eigene,
                 $eintrag['am'],
                 $ware,
             );

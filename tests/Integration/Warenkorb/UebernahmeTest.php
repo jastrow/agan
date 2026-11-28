@@ -85,7 +85,7 @@ final class UebernahmeTest extends KernelTestCase
     public function testVerkaufteWareWirdAlsVerkauftAbgelehnt(): void
     {
         $customer = CustomerFactory::createOne();
-        $ware = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $ware = WareFactory::new()->verkauft()->create();
 
         $ergebnis = $this->uebernahme()->uebernehmen($customer, [$this->position($ware->getId())]);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Warenkorb;
 
+use App\Tests\Factory\BestellungFactory;
 use App\Entity\Customer;
 use App\Entity\Ware;
 use App\Tests\Factory\CustomerFactory;
@@ -43,6 +44,20 @@ final class CustomerWarenkorbTest extends KernelTestCase
         self::assertSame('2026-06-15 10:00:00', $zeile['hinzugefuegt_am']);
     }
 
+    public function testHinzufuegenSetztKeineSperreAufDieWare(): void
+    {
+        $customer = CustomerFactory::createOne();
+        $ware = WareFactory::createOne();
+
+        $this->service()->hinzufuegen($customer, $ware->getId());
+
+        $zeile = $this->connection()->fetchAssociative(
+            'SELECT locked_by, locked_until FROM ware WHERE id = ?',
+            [$ware->getId()->toRfc4122()],
+        );
+        self::assertSame(['locked_by' => null, 'locked_until' => null], $zeile);
+    }
+
     public function testErneutesHinzufuegenIstBereitsVorhandenOhneDuplikat(): void
     {
         $customer = CustomerFactory::createOne();
@@ -60,7 +75,7 @@ final class CustomerWarenkorbTest extends KernelTestCase
         $customer = CustomerFactory::createOne();
         $ware = WareFactory::createOne();
         WarenkorbFactory::new()->fuer($customer)->mitWaren($ware)->create();
-        $ware->verkaufen(CustomerFactory::createOne(), new \DateTimeImmutable('2026-01-02'));
+        $ware->verkaufen(BestellungFactory::new()->bestellt()->create(), new \DateTimeImmutable('2026-01-02'));
         $this->em()->flush();
 
         $ergebnis = $this->service()->hinzufuegen($customer, $ware->getId());
@@ -71,7 +86,7 @@ final class CustomerWarenkorbTest extends KernelTestCase
     public function testVerkaufteWareWirdAbgelehnt(): void
     {
         $customer = CustomerFactory::createOne();
-        $ware = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $ware = WareFactory::new()->verkauft()->create();
 
         $this->expectException(WareVerkauft::class);
 
@@ -135,7 +150,7 @@ final class CustomerWarenkorbTest extends KernelTestCase
         $frei = WareFactory::createOne(['preis' => 1000]);
         $weg = WareFactory::createOne(['preis' => 2000]);
         WarenkorbFactory::new()->fuer($customer)->mitWaren($frei, $weg)->create();
-        $weg->verkaufen(CustomerFactory::createOne(), new \DateTimeImmutable('2026-01-02'));
+        $weg->verkaufen(BestellungFactory::new()->bestellt()->create(), new \DateTimeImmutable('2026-01-02'));
         $this->em()->flush();
         $this->em()->clear();
 
@@ -146,10 +161,33 @@ final class CustomerWarenkorbTest extends KernelTestCase
         self::assertCount(1, array_filter($ansicht->positionen, static fn ($p): bool => !$p->verfuegbar));
     }
 
+    public function testAnsichtMarkiertFremdUndEigenGesperrteWare(): void
+    {
+        $customer = CustomerFactory::createOne();
+        $fremd = WareFactory::new()->gesperrt()->create();
+        $eigeneBestellung = BestellungFactory::new()->fuer($customer)->laufend()->create();
+        $eigen = WareFactory::new()->gesperrt($eigeneBestellung)->create();
+        $frei = WareFactory::createOne();
+        WarenkorbFactory::new()->fuer($customer)->mitWaren($fremd, $eigen, $frei)->create();
+        $this->em()->clear();
+
+        $nachWare = [];
+        foreach ($this->service()->anzeigen($customer)->positionen as $position) {
+            $nachWare[$position->wareId->toRfc4122()] = $position;
+        }
+
+        self::assertTrue($nachWare[$fremd->getId()->toRfc4122()]->gesperrt);
+        self::assertFalse($nachWare[$fremd->getId()->toRfc4122()]->inEigenerBestellung);
+        self::assertFalse($nachWare[$eigen->getId()->toRfc4122()]->gesperrt);
+        self::assertTrue($nachWare[$eigen->getId()->toRfc4122()]->inEigenerBestellung);
+        self::assertFalse($nachWare[$frei->getId()->toRfc4122()]->gesperrt);
+        self::assertFalse($nachWare[$frei->getId()->toRfc4122()]->inEigenerBestellung);
+    }
+
     public function testAbgelehnteHinzufuegungSchliesstEntityManagerNicht(): void
     {
         $customer = CustomerFactory::createOne();
-        $verkauft = WareFactory::new()->verkauftAn(CustomerFactory::createOne())->create();
+        $verkauft = WareFactory::new()->verkauft()->create();
         $frei = WareFactory::createOne();
 
         foreach ([$verkauft->getId(), Uuid::v7()] as $wareId) {
