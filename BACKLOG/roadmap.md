@@ -15,10 +15,12 @@
 - Admin: eigene Benutzergruppe unabhängig von Customer (keine Rolle am Customer) → `E1-F4-admin.md`
 - Waren-Entities: gemeinsame Stammdaten (Warentyp, Hersteller, Modell, Version, Farbe, Zustand), Einzelstücke, Beispiel Smartphone → `E1-F5a-waren-entities.md` (`E1-F5-waren.md` aufgeteilt, nur Hinweis)
 - Waren-Pflege-API: volles CRUD unter `/api/v1/admin` (nur Admin) → `E1-F5b-waren-pflege-api.md`
+- Admin darf Preis ändern und Löschen bei gesperrter Ware nicht (409; Folge von E1-F5b, nach Bestellung E1-F9) → `E1-F5c-admin-preis-sperre.md`
 - Katalog-API: öffentliches Lesen von Waren und Stammdaten, Admin-JWT ebenfalls akzeptiert → `E1-F6-katalog-api.md`
 - Admin-Customer-Verwaltung: CRUD auf Customer unter `/api/v1/admin/customers` → `E1-F7-admin-customer-verwaltung.md`
 - JWT-Authentifizierung
-- Warenkorb (Produkte hinzufügen, ändern, entfernen)
+- Warenkorb (hinzufügen, entfernen, leeren, anzeigen): Customer in DB, Gast in Session, Übernahme Session → DB beim Web-Login (API-Login bleibt stateless, keine Übernahme), Service-Ebene ohne Web-Seiten → `E1-F8-warenkorb.md`
+- Bestellung: Customer per API (JWT, DB-Warenkorb) und Web, Gast nur per Web (Session-Warenkorb), gemeinsamer Application-Service, Sperre der Einzelstücke (nur hier), Bestätigungsmail; keine Gast-API-Routen; Web-Seiten in Epic 2 → `E1-F9-bestellung.md`
 
 **Status:** In Planung
 
@@ -29,6 +31,7 @@
 - **REST/JSON-API als Kern**, plus Web-Frontend in Twig (Epic 2). Beide nutzen dieselben Application-Services, die Domänenlogik gibt es nur einmal.
 - **Keine Rollen** (entschieden): keine `ROLE_*`-Rollen, keine Rollenhierarchie. Zugriff = als Customer angemeldet. Objektbezogene Rechte (z. B. eigener Warenkorb) per Voter.
 - **Ein aktiver Warenkorb pro Customer.** Er wird beim ersten Hinzufügen automatisch angelegt.
+- **Idee (später):** Konto nach Gastbestellung anlegen, Gastbestellungen einem Konto zuordnen.
 - **Beträge als Integer in Cent**, nie als Float. Optional als eigenes Value Object `Money`.
 - **Preis beim Hinzufügen in der Warenkorbposition speichern** (Snapshot). Dadurch sind spätere Preisänderungen nachvollziehbar.
 - **API-Pfad `/api/v1/...`**. Fehler im einheitlichen JSON-Format, Problem Details nach RFC 9457 (entschieden in `E1-F2-customer.md`).
@@ -37,9 +40,9 @@
   1. Aufbau Tech-Stack: Docker/Compose, Symfony, Installation aller Komponenten, Qualitätswerkzeuge (→ `E1-F1-techstack-setup.md`)
   2. Customer-Entity, Registrierung, Login mit JWT (→ `E1-F2-customer.md`)
   3. Produktkatalog (öffentliches Lesen)
-  4. Warenkorb (hinzufügen, Menge ändern, entfernen, leeren, Summe berechnen)
+  4. Warenkorb (hinzufügen, entfernen, leeren, Summe berechnen; kein Editieren/keine Menge, Einzelstücke)
   5. Web-Frontend mit Login (Epic 2)
-  6. Optional: Checkout / Bestellung
+  6. Optional: Bestellung (→ `E1-F9-bestellung.md`)
 - **Definition of Done:**
   - Umsetzung nach TDD
   - PHPUnit grün
@@ -68,8 +71,10 @@
 - Aufbau Frontend-Stack: Twig, AssetMapper, Stimulus, Turbo, Basis-Layout → `E2-F1-frontend-setup.md`
 - Login / Logout / Registrierung (Formulare)
 - Produktliste und Produktdetail
-- Warenkorb-Seite: Mengen ändern, entfernen, Summe anzeigen (Turbo Frames/Streams)
+- Warenkorb-Seite: entfernen, leeren, Summe anzeigen (Turbo Frames/Streams); keine Mengen (Einzelstücke)
 - Warenkorb-Anzeige im Header (Anzahl Positionen)
+- Warenkorb-Seiten und Header nutzen Gast-Warenkorb (Session, Firewall `main`) und Merge beim Web-Login; Services `SessionWarenkorb`, `Übernahme` und Login-Listener liegen in `E1-F8-warenkorb.md` (nicht Epic 2)
+- Bestellungs-Seiten und Web-Controller für Gast (Session, `SessionBestellung`) und Customer, nutzen Services aus `E1-F9-bestellung.md`; Gast-Rate-Limiting (je IP) im Web-Controller
 
 **Status:** In Planung
 
@@ -82,7 +87,7 @@
 ### 1. Ziel & Abgrenzung
 - Was ist das Ziel: Lern-/Referenzprojekt, MVP oder produktiver Einsatz?
 - ~~Nur eine API?~~ Entschieden: REST / RESTful API. Frontend mit Login: siehe Frage 8.
-- Wo endet der Umfang: nur der Warenkorb, oder auch Checkout, Bestellung und Bezahlung?
+- Wo endet der Umfang: nur der Warenkorb, oder auch Bestellung (Zahlungsabwicklung bleibt außerhalb)?
 
 ### 2. Customer
 - ~~Welche Rollen gibt es?~~ Entschieden: keine Rollen.
@@ -102,13 +107,13 @@
 - Gibt es einen Lagerbestand, und soll er geprüft werden?
 
 ### 5. Warenkorb
-- Hat jeder Customer genau einen aktiven Warenkorb?
-- Gibt es einen Gast-Warenkorb, der beim Login übernommen wird?
-- Welche Operationen gibt es: hinzufügen, Menge ändern, entfernen, leeren?
-- Wird der Preis beim Hinzufügen eingefroren oder immer aktuell berechnet?
+- ~~Hat jeder Customer genau einen aktiven Warenkorb?~~ Entschieden: ja, genau einer (`E1-F8-warenkorb.md`).
+- ~~Gibt es einen Gast-Warenkorb, der beim Login übernommen wird?~~ Entschieden: Gast-Warenkorb im Web in der Session, bei API-Clients beim Client; kein Gast-Warenkorb in der DB. Beim Web-Login Merge der Session in den DB-Warenkorb (keine Übernahme beim API-Login, keine `wareIds`), alles in E1-F8 (`E1-F8-warenkorb.md`). Gastbestellung ohne Konto möglich (`E1-F9-bestellung.md`).
+- ~~Welche Operationen gibt es: hinzufügen, Menge ändern, entfernen, leeren?~~ Entschieden: hinzufügen, entfernen, leeren, anzeigen. Kein Editieren/keine Menge (Einzelstücke).
+- ~~Wird der Preis beim Hinzufügen eingefroren oder immer aktuell berechnet?~~ Entschieden: Snapshot, Abweichung wird angezeigt.
 - Werden Steuern (MwSt.), Rabatte oder Gutscheine berücksichtigt?
 - Gibt es mehrere Währungen?
-- Gibt es Maximalmengen und ein Ablaufdatum für Warenkörbe?
+- ~~Gibt es Maximalmengen und ein Ablaufdatum für Warenkörbe?~~ Entschieden: max. 50 Positionen, kein Ablauf (`E1-F8-warenkorb.md`; kein Gast-Warenkorb im Backend, daher kein Gast-Ablauf).
 
 ### 6. Nicht-funktionale Anforderungen
 - ~~Gibt es eine API-Dokumentation?~~ Entschieden: OpenAPI über `nelmio/api-doc-bundle`.
