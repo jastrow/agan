@@ -25,6 +25,7 @@ enum ProblemType: string
     case ResetTokenExpired = '/problems/reset-token-expired';
     case RevisionConflict = '/problems/revision-conflict';
     case WareVerkauft = '/problems/ware-verkauft';
+    case WareGesperrt = '/problems/ware-gesperrt';
     case WareNichtGefunden = '/problems/ware-nicht-gefunden';
     case WarenkorbVoll = '/problems/warenkorb-voll';
     case WarenkorbLeer = '/problems/warenkorb-leer';
@@ -49,6 +50,7 @@ enum ProblemType: string
             self::BestellungNichtGefunden => Response::HTTP_NOT_FOUND,
             self::RevisionConflict,
             self::WareVerkauft,
+            self::WareGesperrt,
             self::WarenkorbVoll,
             self::WarenkorbLeer,
             self::WarenNichtBestellbar,
@@ -85,6 +87,7 @@ enum ProblemType: string
             self::ResetTokenExpired => 'Reset-Token abgelaufen',
             self::RevisionConflict => 'Revision veraltet',
             self::WareVerkauft => 'Ware bereits verkauft',
+            self::WareGesperrt => 'Ware gesperrt',
             self::WareNichtGefunden => 'Ware nicht gefunden',
             self::WarenkorbVoll => 'Warenkorb voll',
             self::WarenkorbLeer => 'Warenkorb leer',

@@ -2,7 +2,7 @@
 id: E1-F5c
 titel: Admin – Preisänderung und Löschen gesperrter Ware verbieten
 epic: E1
-status: promptready
+status: finished
 voraussetzungen:
   - E1-F5b
   - E1-F9

@@ -39,6 +39,7 @@ nelmio_api_doc:
                                 - /problems/reset-token-expired
                                 - /problems/revision-conflict
                                 - /problems/ware-verkauft
+                                - /problems/ware-gesperrt
                                 - /problems/ware-nicht-gefunden
                                 - /problems/warenkorb-voll
                                 - /problems/warenkorb-leer

@@ -14,6 +14,7 @@ use App\Repository\EigenschaftRepository;
 use App\Repository\FarbeRepository;
 use App\Repository\VersionRepository;
 use App\Ware\GeloeschtesStammdatum;
+use App\Ware\WareGesperrt;
 use App\Ware\WareVerkauft;
 use App\Ware\ValidierteSpeicherung;
 use App\Ware\Zustand;
@@ -71,6 +72,7 @@ final readonly class WarePflege
     /**
      * @throws ValidationFailedException
      * @throws WareVerkauft
+     * @throws WareGesperrt
      * @throws \Doctrine\ORM\OptimisticLockException
      */
     public function aendern(Ware $ware, WareRequest $request): void
@@ -79,6 +81,12 @@ final readonly class WarePflege
         $this->entityManager->lock($ware, LockMode::OPTIMISTIC, $request->revision);
         if ($ware->isVerkauft()) {
             throw new WareVerkauft();
+        }
+
+        $jetzt = \DateTimeImmutable::createFromInterface($this->clock->now());
+        // Vergleich gegen den aktuellen Preis, bevor Änderungen angewendet werden.
+        if ($request->preis !== $ware->getPreis() && $ware->isGesperrt($jetzt)) {
+            throw WareGesperrt::fuerPreisaenderung($this->sperreBis($ware));
         }
 
         $fehler = new Feldfehler();
@@ -92,7 +100,6 @@ final readonly class WarePflege
         $fehler->werfenFallsVorhanden();
         \assert($version !== null && $farbe !== null);
 
-        $jetzt = \DateTimeImmutable::createFromInterface($this->clock->now());
         $ware->aendern(
             $version,
             $farbe,
@@ -107,6 +114,7 @@ final readonly class WarePflege
 
     /**
      * @throws WareVerkauft
+     * @throws WareGesperrt
      */
     public function loeschen(Ware $ware): void
     {
@@ -114,8 +122,21 @@ final readonly class WarePflege
             throw new WareVerkauft();
         }
 
-        $ware->loeschen(\DateTimeImmutable::createFromInterface($this->clock->now()));
+        $jetzt = \DateTimeImmutable::createFromInterface($this->clock->now());
+        if ($ware->isGesperrt($jetzt)) {
+            throw WareGesperrt::fuerLoeschen($this->sperreBis($ware));
+        }
+
+        $ware->loeschen($jetzt);
         $this->entityManager->flush();
+    }
+
+    private function sperreBis(Ware $ware): \DateTimeImmutable
+    {
+        $bis = $ware->getLockedUntil();
+        \assert($bis !== null);
+
+        return $bis;
     }
 
     /**

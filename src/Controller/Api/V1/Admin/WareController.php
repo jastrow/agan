@@ -36,7 +36,8 @@ final readonly class WareController
         . 'Eigenschaftswert ungültig oder unbekanntes Feld '
         . '(z. B. locked, lockedUntil, lockedBestellungId, verkauft, verkauftAm, bestellungId)';
     private const string CONFLICT = 'Revision veraltet (type /problems/revision-conflict) '
-        . 'oder Ware verkauft (type /problems/ware-verkauft)';
+        . 'oder Ware verkauft (type /problems/ware-verkauft) '
+        . 'oder Ware gesperrt und Preis geändert (type /problems/ware-gesperrt)';
 
     public function __construct(
         private WareRepository $repository,
@@ -132,7 +133,8 @@ final readonly class WareController
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Soft Delete durchgeführt')]
     #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
     #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Ware unbekannt oder bereits gelöscht')]
-    #[ProblemResponse(Response::HTTP_CONFLICT, 'Ware verkauft (type /problems/ware-verkauft)')]
+    #[ProblemResponse(Response::HTTP_CONFLICT, 'Ware verkauft (type /problems/ware-verkauft) '
+        . 'oder gesperrt (type /problems/ware-gesperrt)')]
     public function delete(Uuid $id): Response
     {
         $this->pflege->loeschen($this->findenAktiv($id));

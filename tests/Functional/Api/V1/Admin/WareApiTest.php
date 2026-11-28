@@ -564,16 +564,74 @@ final class WareApiTest extends WebTestCase
         self::assertNull($this->anfrage($client, 'GET', self::PFAD . '/' . $id)['geloeschtAm']);
     }
 
-    public function testGesperrteWareBleibtAenderbarUndLoeschbar(): void
+    public function testGesperrteWareMitGeaendertemPreisLiefert409UndBleibtUnveraendert(): void
     {
+        self::mockTime('2026-06-15 10:00:00');
         $client = self::createClient();
-        $ware = WareFactory::new()->gesperrt()->create();
+        $bis = new \DateTimeImmutable('2026-06-15 10:30:00');
+        $ware = WareFactory::new(['preis' => 1000])->gesperrt(null, $bis)->create();
         $id = $ware->getId()->toRfc4122();
         $payload = $this->putPayload($ware->getVersion(), $ware->getFarbe(), 1);
+        $payload['preis'] = 2000;
+
+        $this->anfrage($client, 'PUT', self::PFAD . '/' . $id, $payload);
+
+        $problem = $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/ware-gesperrt');
+        self::assertIsString($problem['detail'] ?? null);
+        self::assertStringContainsString('Preis', $problem['detail']);
+        self::assertStringContainsString('2026-06-15T10:30:00+00:00', $problem['detail']);
+        self::assertStringNotContainsString('freigeben', $problem['detail']);
+        $detail = $this->anfrage($client, 'GET', self::PFAD . '/' . $id);
+        self::assertSame(1000, $detail['preis']);
+        self::assertSame(1, $detail['revision']);
+    }
+
+    public function testGesperrteWareMitGleichemPreisUndAnderenFeldernLiefert200(): void
+    {
+        self::mockTime('2026-06-15 10:00:00');
+        $client = self::createClient();
+        $bis = new \DateTimeImmutable('2026-06-15 10:30:00');
+        $ware = WareFactory::new(['preis' => 1000])->gesperrt(null, $bis)->create();
+        $payload = $this->putPayload($ware->getVersion(), $ware->getFarbe(), 1);
+        $payload['beschreibung'] = 'Geänderte Beschreibung';
+
+        $body = $this->anfrage($client, 'PUT', self::PFAD . '/' . $ware->getId()->toRfc4122(), $payload);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertTrue($body['locked']);
+        self::assertSame('Geänderte Beschreibung', $body['beschreibung']);
+    }
+
+    public function testLoeschenGesperrterWareLiefert409UndWareBleibt(): void
+    {
+        self::mockTime('2026-06-15 10:00:00');
+        $client = self::createClient();
+        $bis = new \DateTimeImmutable('2026-06-15 10:30:00');
+        $ware = WareFactory::new()->gesperrt(null, $bis)->create();
+        $id = $ware->getId()->toRfc4122();
+
+        $this->anfrage($client, 'DELETE', self::PFAD . '/' . $id);
+
+        $problem = $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/ware-gesperrt');
+        self::assertIsString($problem['detail'] ?? null);
+        self::assertStringContainsString('2026-06-15T10:30:00+00:00', $problem['detail']);
+        self::assertStringNotContainsString('freigeben', $problem['detail']);
+        self::assertNull($this->anfrage($client, 'GET', self::PFAD . '/' . $id)['geloeschtAm']);
+    }
+
+    public function testAbgelaufeneSperreErlaubtPreisaenderungUndLoeschen(): void
+    {
+        self::mockTime('2026-06-15 10:00:00');
+        $client = self::createClient();
+        $bis = new \DateTimeImmutable('2026-06-15 10:00:00');
+        $ware = WareFactory::new(['preis' => 1000])->gesperrt(null, $bis)->create();
+        $id = $ware->getId()->toRfc4122();
+        $payload = $this->putPayload($ware->getVersion(), $ware->getFarbe(), 1);
+        $payload['preis'] = 2000;
 
         $body = $this->anfrage($client, 'PUT', self::PFAD . '/' . $id, $payload);
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
-        self::assertTrue($body['locked']);
+        self::assertSame(2000, $body['preis']);
 
         $this->anfrage($client, 'DELETE', self::PFAD . '/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
