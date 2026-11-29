@@ -2,7 +2,7 @@
 id: E2-F3
 titel: Shop und Gast-Warenkorb (Liste, Detail, Warenkorb, Tauschen)
 epic: E2
-status: mergerequest
+status: finished
 voraussetzungen:
   - E2-F2
   - E1-F6
