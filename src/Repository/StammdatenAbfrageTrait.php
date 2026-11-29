@@ -43,6 +43,17 @@ trait StammdatenAbfrageTrait
     }
 
     /**
+     * Alle nicht gelöschten Einträge, sortiert nach Name und Id (für Auswahllisten).
+     *
+     * @return list<T>
+     */
+    public function findeAlleAktiv(): array
+    {
+        /** @var list<T> */
+        return $this->sortierteAbfrage(false)->getQuery()->getResult();
+    }
+
+    /**
      * Listenabfrage nach Löschstatus, sortiert nach Name und Id.
      */
     protected function sortierteAbfrage(bool $geloescht): QueryBuilder

@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Anmelden{% endblock %}
+
+{% block body %}
+    <h1>Admin-Anmeldung</h1>
+    {% if fehlermeldung is not null %}
+        <div class="alert alert-danger" role="alert">{{ fehlermeldung }}</div>
+    {% endif %}
+    <form method="post" action="{{ path('admin_login') }}">
+        <div class="mb-3">
+            <label for="_username" class="form-label">Benutzername</label>
+            <input type="text" id="_username" name="_username" value="{{ letzterBenutzername }}" class="form-control" autocomplete="username" required autofocus>
+        </div>
+        <div class="mb-3">
+            <label for="_password" class="form-label">Passwort</label>
+            <input type="password" id="_password" name="_password" class="form-control" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" data-controller="csrf-protection">
+        <button type="submit" class="btn btn-primary">Anmelden</button>
+    </form>
+{% endblock %}

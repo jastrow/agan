@@ -12,6 +12,8 @@ use App\Api\Problem\ProblemType;
 use App\Entity\Farbe;
 use App\Entity\Hersteller;
 use App\Ware\GeloeschtesStammdatum;
+use App\Ware\WareGesperrt;
+use App\Ware\WareVerkauft;
 use Doctrine\DBAL\Driver\PDO\Exception as PdoDriverException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\OptimisticLockException;
@@ -162,6 +164,35 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
         $body = $this->assertProblemResponse($event, Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame('/problems/validation-failed', $body['type']);
         self::assertSame([['field' => 'farbeId', 'message' => 'Unbekannt oder gelöscht.']], $body['violations']);
+    }
+
+    public function testWareVerkauftWird409WareVerkauft(): void
+    {
+        $event = $this->dispatch('/api/v1/customer/warenkorb/positionen', new WareVerkauft());
+
+        $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
+        self::assertSame(
+            ['type' => '/problems/ware-verkauft', 'title' => 'Ware bereits verkauft', 'status' => 409],
+            $body,
+        );
+        self::assertSame(['type', 'title', 'status'], array_keys($body));
+    }
+
+    public function testWareGesperrtWird409MitDetail(): void
+    {
+        $exception = WareGesperrt::fuerPreisaenderung(new \DateTimeImmutable('2026-06-15T11:00:00+00:00'));
+
+        $event = $this->dispatch('/api/v1/admin/waren/x', $exception);
+
+        $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
+        self::assertSame(['type', 'title', 'status', 'detail'], array_keys($body));
+        self::assertSame('/problems/ware-gesperrt', $body['type']);
+        self::assertSame('Ware gesperrt', $body['title']);
+        self::assertSame(
+            'Der Preis kann nicht geändert werden, solange die Ware gesperrt ist '
+            . '(lockedUntil: 2026-06-15T11:00:00+00:00).',
+            $body['detail'],
+        );
     }
 
     private function validationFailed(): ValidationFailedException

@@ -66,13 +66,15 @@
 - Firewalls:
   - API-Firewalls (`/api`): stateless, JWT
   - `admin` (`/admin`): Session, Formular-Login, CSRF, Provider `admin` (E2-F2)
+  - Shop und Gast-Warenkorb: E2-F3
   - `main` (`/`): Session, Gast-Warenkorb, Provider `customer_by_email`; Customer-Formular-Login später
 - Web-Controller rufen dieselben Application-Services wie die API-Controller auf. Sie nehmen nicht den HTTP-Umweg über die eigene API.
 - Login-Throttling (Rate Limiter) gilt für beide Logins.
 
 **Bestandteile (grob):**
 - E2-F1 Installation + Grundkonfiguration: Twig, Form, AssetMapper, Stimulus, Turbo, Bootstrap, Firewall `main`-Gerüst, Swagger-UI → `E2-F1-frontend-setup.md`
-- E2-F2 Webseiten: Layout, Admin-Login + Waren-CRUD, öffentliche Warenliste/Detail, Gast-Warenkorb (entfernen, leeren, Tauschen, Badge im Header; keine Mengen) → `E2-F2-webseiten.md`
+- E2-F2 Admin-Weboberfläche: Basis-Layout, Entkopplung `WarePflege`, Firewall `admin` + Login, Admin-Waren-CRUD → `E2-F2-admin.md`
+- E2-F3 Shop und Gast-Warenkorb: öffentliche Warenliste/Detail, Warenkorb-Seite (hinzufügen, entfernen, leeren, Tauschen, Badge im Header; keine Mengen) → `E2-F3-shop.md`
 - Später: Customer-Web-Login / Registrierung, Bestellseiten (Details in `E2-F1-frontend-setup.md`, „Später“)
 - Warenkorb-Seiten und Header nutzen Gast-Warenkorb (Session, Firewall `main`) und Merge beim Web-Login; Services `SessionWarenkorb`, `Übernahme` und Login-Listener liegen in `E1-F8-warenkorb.md` (nicht Epic 2)
 - Bestellungs-Seiten und Web-Controller für Gast (Session, `SessionBestellung`) und Customer, nutzen Services aus `E1-F9-bestellung.md`; Gast-Rate-Limiting (je IP) im Web-Controller
@@ -133,5 +135,5 @@
 - ~~Welche Variante?~~ Entschieden: **Variante A**, Twig + Symfony UX (Stimulus/Turbo) + AssetMapper im selben Projekt (siehe Epic 2).
 - ~~JWT im Browser?~~ Entfällt: Das Web-Frontend nutzt Session-Login, JWT gilt nur für die API.
 - ~~Domain / CORS?~~ Gleiche Domain, kein CORS fürs Web-Frontend nötig.
-- ~~Welche Seiten gibt es?~~ Entschieden: Admin-Login, Admin-Warenliste/-Formular, öffentliche Warenliste/Detail, Warenkorb (E2-F2). Customer-Login, Registrierung, Bestellseiten später.
+- ~~Welche Seiten gibt es?~~ Entschieden: Admin-Login, Admin-Warenliste/-Formular, öffentliche Warenliste/Detail, Warenkorb (E2-F2, E2-F3). Customer-Login, Registrierung, Bestellseiten später.
 - ~~Welches CSS-Framework wird verwendet?~~ Entschieden: Bootstrap 5, kein jQuery.

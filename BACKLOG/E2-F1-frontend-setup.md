@@ -12,7 +12,7 @@ voraussetzungen:
 # E2-F1: Aufbau Frontend-Stack (Variante A)
 
 ## User Story
-Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguriert, ohne fachliche Seiten. Nutzen: Webseiten (E2-F2) direkt darauf aufbauen.
+Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguriert, ohne fachliche Seiten. Nutzen: Webseiten (E2-F2, E2-F3) direkt darauf aufbauen.
 
 ## Aufgaben
 
@@ -44,7 +44,7 @@ Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguri
 - [ ] `assets/app.js` lädt Bootstrap-CSS, Bootstrap-JS, Stimulus
 - [ ] Basis-Layout `templates/base.html.twig`: Bootstrap eingebunden, `importmap('app')`, Blöcke `title`, `body`
 - [ ] Basis-Layout minimal: keine Navbar, keine Flash-Bereiche (kommen in E2-F2)
-- [ ] Platzhalter-Startseite `/` (Twig, erbt `base.html.twig`); nur technischer Nachweis, wird in E2-F2 ersetzt
+- [ ] Platzhalter-Startseite `/` (Twig, erbt `base.html.twig`); nur technischer Nachweis, wird in E2-F3 ersetzt
 - [ ] Texte nur Deutsch, direkt in Twig; keine Übersetzungsdateien, kein `|trans`
 - [ ] CSRF: Flex-Rezept-Standard Symfony 8 übernehmen (stateless CSRF: `config/packages/csrf.yaml`, `assets/controllers/csrf_protection_controller.js`)
 - [ ] Kein `package.json`, kein `node_modules`, kein Build-Schritt
@@ -110,7 +110,7 @@ Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguri
 - Admin / EasyAdmin? → kein EasyAdmin; Admin-Weboberfläche in E2-F2; Admin-API (E1-F4) unverändert
 - CSRF? → Flex-Rezept-Standard Symfony 8 (stateless CSRF)
 - Bootstrap-Icons? → nicht in E2-F1; nur wenn eine Story sie braucht
-- Trennung Installation / Seitenbau? → E2-F1 nur Installation + Grundkonfiguration; Webseiten (Layout, Admin, Shop, Warenkorb) komplett in E2-F2 (User)
+- Trennung Installation / Seitenbau? → E2-F1 nur Installation + Grundkonfiguration; Webseiten in E2-F2 (Layout, Admin) und E2-F3 (Shop, Warenkorb) (User)
 - Navbar, Flash-Bereich, Firewall `admin` in E2-F1? → nein, gehören zu E2-F2
 - Voraussetzungen? → E1-F1; E1-F2 (Provider `customer_by_email`); E1-F8 (Firewall-Name `main`)
 - symfony/asset? → ja, Voraussetzung Swagger-UI: NelmioApiDocBundle entfernt Service `nelmio_api_doc.controller.swagger_ui` ohne `symfony/asset` (`/api/doc` → 500) (User 2026-11-29)
@@ -120,7 +120,8 @@ Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguri
 Bereits getroffene Entscheidungen gelten weiter.
 
 **Webseiten (Layout, Admin-Login + Waren-CRUD, Shop, Gast-Warenkorb, Tauschen)**
-- → `E2-F2-webseiten.md`
+- Layout, Admin → `E2-F2-admin.md`
+- Shop, Warenkorb → `E2-F3-shop.md`
 
 **Customer-Web-Login (eigene Story)**
 - Firewall `main`: `form_login` für Customer, `logout`, `remember_me` („Angemeldet bleiben“, Entscheidung: ja; Dauer offen: 7 Tage Symfony-Standard / 30 Tage / anderer Wert)

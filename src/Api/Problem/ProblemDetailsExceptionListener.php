@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Api\Problem;
 
 use App\Ware\GeloeschtesStammdatum;
+use App\Ware\WareGesperrt;
+use App\Ware\WareVerkauft;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\OptimisticLockException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -40,6 +42,11 @@ final readonly class ProblemDetailsExceptionListener
 
     private function createResponse(\Throwable $exception): Response
     {
+        $domaenenProblem = $this->domaenenProblem($exception);
+        if ($domaenenProblem !== null) {
+            return $domaenenProblem;
+        }
+
         if ($exception instanceof ProblemDetailsErweiterungInterface) {
             return $this->responseFactory->fromProblemType(
                 $exception->getProblemType(),
@@ -81,6 +88,21 @@ final readonly class ProblemDetailsExceptionListener
         }
 
         return $this->responseFactory->fromStatus(Response::HTTP_INTERNAL_SERVER_ERROR);
+    }
+
+    /**
+     * Fachliche Ausnahmen ohne API-Abhängigkeit, die auch aus Warenkorb und Bestellung kommen.
+     */
+    private function domaenenProblem(\Throwable $exception): ?Response
+    {
+        return match (true) {
+            $exception instanceof WareGesperrt => $this->responseFactory->fromProblemType(
+                ProblemType::WareGesperrt,
+                extensions: ['detail' => $exception->getMessage()],
+            ),
+            $exception instanceof WareVerkauft => $this->responseFactory->fromProblemType(ProblemType::WareVerkauft),
+            default => null,
+        };
     }
 
     /**

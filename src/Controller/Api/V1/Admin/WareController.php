@@ -95,7 +95,7 @@ final readonly class WareController
     public function create(
         #[MapAdminPayload(validationGroups: ['Default', WareRequest::GRUPPE_ANLEGEN])] WareRequest $request,
     ): Response {
-        $ware = $this->pflege->anlegen($request);
+        $ware = $this->pflege->anlegen($request->zuEingabe());
 
         return $this->responder->created(
             WareResponse::fromEntity($ware, $this->jetzt()),
@@ -124,7 +124,11 @@ final readonly class WareController
         #[MapAdminPayload(validationGroups: ['Default', WareRequest::GRUPPE_AENDERN])] WareRequest $request,
     ): Response {
         $ware = $this->findenAktiv($id);
-        $this->pflege->aendern($ware, $request);
+        $this->pflege->aendern(
+            $ware,
+            $request->zuEingabe(),
+            $request->revision ?? throw new \LogicException('revision durch Validierungsgruppe aendern garantiert'),
+        );
 
         return $this->responder->json(WareResponse::fromEntity($ware, $this->jetzt()));
     }

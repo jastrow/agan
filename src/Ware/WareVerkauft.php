@@ -4,21 +4,13 @@ declare(strict_types=1);
 
 namespace App\Ware;
 
-use App\Api\Problem\ProblemDetailsExceptionInterface;
-use App\Api\Problem\ProblemType;
-
 /**
  * Eine verkaufte Ware ist weder änderbar noch löschbar.
  */
-final class WareVerkauft extends \DomainException implements ProblemDetailsExceptionInterface
+final class WareVerkauft extends \DomainException
 {
     public function __construct()
     {
-        parent::__construct(ProblemType::WareVerkauft->title());
-    }
-
-    public function getProblemType(): ProblemType
-    {
-        return ProblemType::WareVerkauft;
+        parent::__construct('Ware bereits verkauft');
     }
 }

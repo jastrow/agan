@@ -82,8 +82,32 @@ security:
                 failure_handler: App\Security\RefreshTokenFailureHandler
             jwt:
                 provider: customer_by_id
-        # Grundgerüst für die Web-Seiten (Session, lazy): Login folgt in eigener Story,
-        # E2-F2 setzt die Firewall `admin` davor. Name siehe WarenkorbUebernahmeBeimLogin::FIREWALL.
+        # Web-Admin: Session + Formular-Login (Admin-Provider, kein JWT)
+        admin:
+            pattern: ^/admin(/|$)
+            lazy: true
+            provider: admin
+            user_checker: App\Security\AdminChecker
+            form_login:
+                login_path: admin_login
+                check_path: admin_login
+                default_target_path: admin_waren_liste
+                username_parameter: _username
+                password_parameter: _password
+                enable_csrf: true
+                csrf_parameter: _csrf_token
+                csrf_token_id: authenticate
+            logout:
+                path: admin_logout
+                target: admin_login
+                enable_csrf: true
+                csrf_parameter: _csrf_token
+                csrf_token_id: logout
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+        # Grundgerüst für die Web-Seiten (Session, lazy): Customer-Login folgt in eigener Story.
+        # Name siehe WarenkorbUebernahmeBeimLogin::FIREWALL.
         main:
             lazy: true
             provider: customer_by_email
@@ -97,6 +121,8 @@ security:
         - { path: ^/api/v1/admin/(login|token/refresh)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/v1/auth/(login|token/refresh)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/v1/auth/password-reset(/confirm)?$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin(/|$), roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:
@@ -108,6 +134,9 @@ when@test:
                 time_cost: 3
                 memory_cost: 10
         firewalls:
+            admin:
+                login_throttling:
+                    cache_pool: app.test.rate_limiter_storage
             api_admin_login:
                 login_throttling:
                     cache_pool: app.test.rate_limiter_storage

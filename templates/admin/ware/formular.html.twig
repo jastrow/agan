@@ -1,0 +1,26 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ titel }}{% endblock %}
+
+{% block body %}
+    <h1>{{ titel }}</h1>
+    {% if konflikt %}
+        <p><a href="{{ path('admin_waren_bearbeiten', {id: ware.id.toRfc4122}) }}">Neu laden</a></p>
+    {% endif %}
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.version) }}
+        {{ form_row(form.farbeId) }}
+        {{ form_row(form.zustand) }}
+        {{ form_row(form.preis) }}
+        {{ form_row(form.beschreibung) }}
+        {% if form.eigenschaftswerte|length > 0 %}
+            <h2 class="fs-5">Eigenschaften</h2>
+            {{ form_errors(form.eigenschaftswerte) }}
+            {{ form_widget(form.eigenschaftswerte) }}
+        {% endif %}
+        {{ form_rest(form) }}
+        <button type="submit" class="btn btn-primary">Speichern</button>
+        <a href="{{ path('admin_waren_liste') }}" class="btn btn-link">Abbrechen</a>
+    {{ form_end(form) }}
+{% endblock %}

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ware\Pflege;
 
-use App\Api\Problem\Feldfehler;
+use App\Ware\Feldfehler;
 use App\Repository\AktivFindbar;
 use App\Ware\GeloeschtesStammdatum;
 use Symfony\Component\Uid\Uuid;

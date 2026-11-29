@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Api\Problem;
+namespace App\Ware;
 
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;

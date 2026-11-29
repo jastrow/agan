@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Ware\Pflege;
 
-use App\Api\Problem\Feldfehler;
+use App\Ware\Feldfehler;
 use App\Entity\Hersteller;
 use App\Repository\AktivFindbar;
 use App\Ware\Pflege\Referenzen;

@@ -49,4 +49,29 @@ final class VersionRepository extends ServiceEntityRepository implements AktivFi
         /** @var Seite<Version> */
         return Seite::ausAbfrage($abfrage, $page, $limit);
     }
+
+    /**
+     * Alle aktiven Versionen mit aktivem Modell, Hersteller und Warentyp für Auswahllisten, ohne N+1.
+     *
+     * @return list<Version>
+     */
+    public function findeAuswahl(): array
+    {
+        /** @var list<Version> */
+        return $this->createQueryBuilder('e')
+            ->addSelect('m', 'h', 't')
+            ->innerJoin('e.modell', 'm')
+            ->innerJoin('m.hersteller', 'h')
+            ->innerJoin('m.warentyp', 't')
+            ->andWhere('e.geloeschtAm IS NULL')
+            ->andWhere('m.geloeschtAm IS NULL')
+            ->andWhere('h.geloeschtAm IS NULL')
+            ->andWhere('t.geloeschtAm IS NULL')
+            ->orderBy('h.name', 'ASC')
+            ->addOrderBy('m.name', 'ASC')
+            ->addOrderBy('e.name', 'ASC')
+            ->addOrderBy('e.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

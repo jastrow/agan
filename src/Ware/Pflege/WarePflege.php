@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Ware\Pflege;
 
-use App\Api\Problem\Feldfehler;
-use App\Api\V1\Request\Admin\WareRequest;
 use App\Entity\Eigenschaft;
 use App\Entity\Farbe;
 use App\Entity\Version;
@@ -13,11 +11,11 @@ use App\Entity\Ware;
 use App\Repository\EigenschaftRepository;
 use App\Repository\FarbeRepository;
 use App\Repository\VersionRepository;
+use App\Ware\Feldfehler;
 use App\Ware\GeloeschtesStammdatum;
 use App\Ware\WareGesperrt;
 use App\Ware\WareVerkauft;
 use App\Ware\ValidierteSpeicherung;
-use App\Ware\Zustand;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
@@ -43,22 +41,22 @@ final readonly class WarePflege
     /**
      * @throws ValidationFailedException
      */
-    public function anlegen(WareRequest $request): Ware
+    public function anlegen(WareEingabe $eingabe): Ware
     {
         $fehler = new Feldfehler();
-        $version = $this->versionAufloesen($request->versionId, $fehler);
-        $farbe = $this->referenzen->aufloesen($this->farbeRepository, $request->farbeId, 'farbeId', $fehler);
-        $werte = $this->werteAufloesen($request, $version, null, $fehler);
+        $version = $this->versionAufloesen($eingabe->versionId, $fehler);
+        $farbe = $this->referenzen->aufloesen($this->farbeRepository, $eingabe->farbeId, 'farbeId', $fehler);
+        $werte = $this->werteAufloesen($eingabe, $version, null, $fehler);
         $fehler->werfenFallsVorhanden();
-        \assert($version !== null && $farbe !== null && $request->preis !== null);
+        \assert($version !== null && $farbe !== null);
 
         $jetzt = \DateTimeImmutable::createFromInterface($this->clock->now());
         $ware = new Ware(
             $version,
             $farbe,
-            Zustand::from($request->zustand),
-            $request->preis,
-            $request->beschreibung,
+            $eingabe->zustand,
+            $eingabe->preis,
+            $eingabe->beschreibung,
             $jetzt,
         );
         foreach ($werte as [$eigenschaft, $wert]) {
@@ -75,37 +73,36 @@ final readonly class WarePflege
      * @throws WareGesperrt
      * @throws \Doctrine\ORM\OptimisticLockException
      */
-    public function aendern(Ware $ware, WareRequest $request): void
+    public function aendern(Ware $ware, WareEingabe $eingabe, int $revision): void
     {
-        \assert($request->revision !== null && $request->preis !== null);
-        $this->entityManager->lock($ware, LockMode::OPTIMISTIC, $request->revision);
+        $this->entityManager->lock($ware, LockMode::OPTIMISTIC, $revision);
         if ($ware->isVerkauft()) {
             throw new WareVerkauft();
         }
 
         $jetzt = \DateTimeImmutable::createFromInterface($this->clock->now());
         // Vergleich gegen den aktuellen Preis, bevor Änderungen angewendet werden.
-        if ($request->preis !== $ware->getPreis() && $ware->isGesperrt($jetzt)) {
+        if ($eingabe->preis !== $ware->getPreis() && $ware->isGesperrt($jetzt)) {
             throw WareGesperrt::fuerPreisaenderung($this->sperreBis($ware));
         }
 
         $fehler = new Feldfehler();
-        $version = $this->unveraendert($request->versionId, $ware->getVersion()->getId())
+        $version = $this->unveraendert($eingabe->versionId, $ware->getVersion()->getId())
             ? $ware->getVersion()
-            : $this->versionAufloesen($request->versionId, $fehler);
-        $farbe = $this->unveraendert($request->farbeId, $ware->getFarbe()->getId())
+            : $this->versionAufloesen($eingabe->versionId, $fehler);
+        $farbe = $this->unveraendert($eingabe->farbeId, $ware->getFarbe()->getId())
             ? $ware->getFarbe()
-            : $this->referenzen->aufloesen($this->farbeRepository, $request->farbeId, 'farbeId', $fehler);
-        $werte = $this->werteAufloesen($request, $version, $ware, $fehler);
+            : $this->referenzen->aufloesen($this->farbeRepository, $eingabe->farbeId, 'farbeId', $fehler);
+        $werte = $this->werteAufloesen($eingabe, $version, $ware, $fehler);
         $fehler->werfenFallsVorhanden();
         \assert($version !== null && $farbe !== null);
 
         $ware->aendern(
             $version,
             $farbe,
-            Zustand::from($request->zustand),
-            $request->preis,
-            $request->beschreibung,
+            $eingabe->zustand,
+            $eingabe->preis,
+            $eingabe->beschreibung,
             $jetzt,
         );
         $ware->ersetzeEigenschaftswerte($werte, $jetzt);
@@ -163,10 +160,10 @@ final readonly class WarePflege
     /**
      * @return list<array{Eigenschaft, int|string}>
      */
-    private function werteAufloesen(WareRequest $request, ?Version $version, ?Ware $ware, Feldfehler $fehler): array
+    private function werteAufloesen(WareEingabe $eingabe, ?Version $version, ?Ware $ware, Feldfehler $fehler): array
     {
         $werte = [];
-        foreach ($request->eigenschaftswerte as $index => $eintrag) {
+        foreach ($eingabe->eigenschaftswerte as $index => $eintrag) {
             $feld = \sprintf('eigenschaftswerte[%d]', $index);
             $eigenschaftFeld = $feld . '.eigenschaftId';
             $eigenschaft = $this->eigenschaftAufloesen($eintrag->eigenschaftId, $ware, $eigenschaftFeld, $fehler);
@@ -175,7 +172,6 @@ final readonly class WarePflege
             }
 
             $wert = $eintrag->wert;
-            \assert($wert !== null);
             $fremderWarentyp = $version !== null
                 && !$eigenschaft->getWarentyp()->getId()->equals($version->getModell()->getWarentyp()->getId());
             if ($fremderWarentyp) {

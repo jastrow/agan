@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Api\V1\Request\Admin;
 
 use App\Entity\Ware;
+use App\Ware\Pflege\EigenschaftswertEingabe;
+use App\Ware\Pflege\WareEingabe;
 use App\Ware\Zustand;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -50,5 +52,28 @@ final readonly class WareRequest
         #[Assert\IsNull(message: 'revision beim Anlegen nicht erlaubt', groups: [self::GRUPPE_ANLEGEN])]
         public ?int $revision = null,
     ) {
+    }
+
+    /**
+     * Nur nach erfolgreicher Validierung aufrufen (preis und wert sind dann gesetzt).
+     */
+    public function zuEingabe(): WareEingabe
+    {
+        \assert($this->preis !== null);
+
+        $werte = [];
+        foreach ($this->eigenschaftswerte as $eintrag) {
+            \assert($eintrag->wert !== null);
+            $werte[] = new EigenschaftswertEingabe($eintrag->eigenschaftId, $eintrag->wert);
+        }
+
+        return new WareEingabe(
+            $this->versionId,
+            $this->farbeId,
+            Zustand::from($this->zustand),
+            $this->preis,
+            $this->beschreibung,
+            $werte,
+        );
     }
 }

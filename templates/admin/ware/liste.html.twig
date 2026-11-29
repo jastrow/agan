@@ -1,0 +1,92 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Waren{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Waren{{ geloescht ? ' (gelöscht)' : '' }}</h1>
+        <div>
+            {% if geloescht %}
+                <a href="{{ path('admin_waren_liste') }}" class="btn btn-outline-secondary">Aktive Waren anzeigen</a>
+            {% else %}
+                <a href="{{ path('admin_waren_liste', {geloescht: 1}) }}" class="btn btn-outline-secondary">Nur gelöschte anzeigen</a>
+            {% endif %}
+            <a href="{{ path('admin_waren_neu') }}" class="btn btn-primary">Neue Ware</a>
+        </div>
+    </div>
+
+    {% if waren is empty %}
+        <p>Keine Waren vorhanden.</p>
+    {% else %}
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Hersteller</th>
+                    <th>Modell</th>
+                    <th>Version</th>
+                    <th>Farbe</th>
+                    <th>Zustand</th>
+                    <th class="text-end">Preis</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ware in waren %}
+                    {% set id = ware.id.toRfc4122 %}
+                    {% set aenderbar = ware.geloeschtAm is null and not ware.verkauft %}
+                    <tr>
+                        <td>{{ ware.hersteller.name }}</td>
+                        <td>{{ ware.modell.name }}</td>
+                        <td>{{ ware.version.name }}</td>
+                        <td>{{ ware.farbe.name }}</td>
+                        <td>{{ ware.zustand.label }}</td>
+                        <td class="text-end">{{ ware.preis|preis }}</td>
+                        <td>
+                            {% if ware.verkauft %}<span class="badge text-bg-secondary">Verkauft</span>{% endif %}
+                            {% if ware_reserviert(ware) %}<span class="badge text-bg-warning">Reserviert</span>{% endif %}
+                            {% if ware.geloeschtAm is not null %}<span class="badge text-bg-danger">Gelöscht</span>{% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if aenderbar %}
+                                <a href="{{ path('admin_waren_bearbeiten', {id: id}) }}" class="btn btn-sm btn-outline-primary">Bearbeiten</a>
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#loeschen-{{ id }}">Löschen</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% for ware in waren %}
+            {% if ware.geloeschtAm is null and not ware.verkauft %}
+                {% set id = ware.id.toRfc4122 %}
+                <div class="modal fade" id="loeschen-{{ id }}" tabindex="-1" aria-labelledby="loeschen-titel-{{ id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <form method="post" action="{{ path('admin_waren_loeschen', {id: id}) }}" class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title fs-5" id="loeschen-titel-{{ id }}">Ware löschen?</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
+                            </div>
+                            <div class="modal-body">
+                                {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} wird gelöscht.
+                            </div>
+                            <div class="modal-footer">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('ware_loeschen') }}" data-controller="csrf-protection">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                                <button type="submit" class="btn btn-danger">Ware löschen</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    {{ include('web/_pagination.html.twig', {
+        route: 'admin_waren_liste',
+        parameter: geloescht ? {geloescht: 1} : {},
+        seite: seite,
+        seiten: seiten,
+    }, with_context = false) }}
+{% endblock %}

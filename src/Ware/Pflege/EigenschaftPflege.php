@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ware\Pflege;
 
-use App\Api\Problem\Feldfehler;
+use App\Ware\Feldfehler;
 use App\Api\V1\Request\Admin\EigenschaftRequest;
 use App\Entity\Eigenschaft;
 use App\Repository\EigenschaftswertRepository;

@@ -37,6 +37,12 @@ final class FirewallMapTest extends KernelTestCase
         yield 'Katalog Farbe DELETE' => ['DELETE', '/api/v1/farben/' . $uuid, 'api', true];
         yield 'Warenkorb GET' => ['GET', '/api/v1/me/warenkorb', 'api', true];
         yield 'Admin-Waren GET' => ['GET', '/api/v1/admin/waren', 'api_admin', true];
+        yield 'Web-Admin-Login' => ['GET', '/admin/login', 'admin', true];
+        yield 'Web-Admin-Wurzel' => ['GET', '/admin', 'admin', true];
+        yield 'Web-Admin-Waren' => ['GET', '/admin/waren/x', 'admin', true];
+        yield 'Web-Admin-Präfix ohne Slash-Grenze' => ['GET', '/administration', 'main', true];
+        yield 'Web-Startseite' => ['GET', '/', 'main', true];
+        yield 'Web-Warenkorb' => ['GET', '/warenkorb', 'main', true];
     }
 
     #[DataProvider('pathProvider')]

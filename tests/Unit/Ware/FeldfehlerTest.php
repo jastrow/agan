@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Api\Problem;
+namespace App\Tests\Unit\Ware;
 
-use App\Api\Problem\Feldfehler;
+use App\Ware\Feldfehler;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 

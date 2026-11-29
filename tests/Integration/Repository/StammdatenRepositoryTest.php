@@ -220,6 +220,53 @@ final class StammdatenRepositoryTest extends KernelTestCase
         self::assertSame(['Aktiv'], $this->namen($seite->items));
     }
 
+    public function testFindeAlleAktivFarbenLiefertAlleNichtGeloeschtenSortiertNachName(): void
+    {
+        FarbeFactory::createOne(['name' => 'Rot']);
+        FarbeFactory::createOne(['name' => 'Blau']);
+        FarbeFactory::new()->geloescht()->create(['name' => 'Gruen']);
+        $repository = $this->repository(FarbeRepository::class);
+        self::assertInstanceOf(FarbeRepository::class, $repository);
+
+        self::assertSame(['Blau', 'Rot'], $this->namen($repository->findeAlleAktiv()));
+    }
+
+    public function testFindeAuswahlNurAktiveKetteSortiertOhneLazyLoading(): void
+    {
+        $apple = HerstellerFactory::createOne(['name' => 'Apple']);
+        $acer = HerstellerFactory::createOne(['name' => 'Acer']);
+        $phone = ModellFactory::createOne(['name' => 'Phone', 'hersteller' => $apple]);
+        $aspire = ModellFactory::createOne(['name' => 'Aspire', 'hersteller' => $acer]);
+        VersionFactory::createOne(['name' => 'Pro', 'modell' => $phone]);
+        VersionFactory::createOne(['name' => 'Air', 'modell' => $phone]);
+        VersionFactory::createOne(['name' => 'Eins', 'modell' => $aspire]);
+        VersionFactory::new()->geloescht()->create(['name' => 'Weg', 'modell' => $phone]);
+        $geloeschtesModell = ModellFactory::createOne();
+        VersionFactory::createOne(['name' => 'GeloeschtesModell', 'modell' => $geloeschtesModell]);
+        $geloeschterHersteller = HerstellerFactory::createOne();
+        VersionFactory::createOne([
+            'name' => 'GeloeschterHersteller',
+            'modell' => ModellFactory::createOne(['hersteller' => $geloeschterHersteller]),
+        ]);
+        $geloeschtesModell->loeschen(new \DateTimeImmutable('2026-01-01'));
+        $geloeschterHersteller->loeschen(new \DateTimeImmutable('2026-01-01'));
+        save($geloeschtesModell);
+        save($geloeschterHersteller);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $em);
+        $em->clear();
+
+        $auswahl = $this->versionRepository()->findeAuswahl();
+
+        self::assertSame(['Eins', 'Air', 'Pro'], $this->namen($auswahl));
+        foreach ($auswahl as $version) {
+            $modell = $version->getModell();
+            self::assertFalse($em->isUninitializedObject($modell));
+            self::assertFalse($em->isUninitializedObject($modell->getHersteller()));
+            self::assertFalse($em->isUninitializedObject($modell->getWarentyp()));
+        }
+    }
+
     private function modellRepository(): ModellRepository
     {
         $repository = self::getContainer()->get(ModellRepository::class);
