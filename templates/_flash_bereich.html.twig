@@ -1,0 +1,7 @@
+<div id="flash-meldungen" class="container">
+    {% for typ, meldungen in flash_meldungen() %}
+        {% for meldung in meldungen %}
+            {{ include('_flash_meldung.html.twig', {typ: typ, meldung: meldung}, with_context = false) }}
+        {% endfor %}
+    {% endfor %}
+</div>

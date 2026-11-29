@@ -10,3 +10,4 @@ framework:
             - authenticate
             - logout
             - ware_loeschen
+            - warenkorb

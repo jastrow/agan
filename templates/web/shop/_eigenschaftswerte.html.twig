@@ -1,0 +1,3 @@
+{% for wert in ware.eigenschaftswerteNachName %}
+    <div>{{ wert.eigenschaft.name }}: {{ wert.wert }}{% if wert.eigenschaft.einheit is not null %} {{ wert.eigenschaft.einheit }}{% endif %}</div>
+{% endfor %}

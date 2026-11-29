@@ -19,7 +19,7 @@ use Symfony\Component\Uid\Uuid;
  */
 final readonly class SessionWarenkorb
 {
-    private const string SESSION_KEY = 'warenkorb';
+    public const string SESSION_KEY = 'warenkorb';
 
     public function __construct(
         private RequestStack $requestStack,

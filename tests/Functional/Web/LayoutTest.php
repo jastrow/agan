@@ -33,8 +33,17 @@ final class LayoutTest extends WebTestCase
         $client = static::createClient();
         $crawler = $client->request('GET', '/');
 
-        foreach (['/warenkorb', '/kasse', '/login', '/kunde'] as $teil) {
+        foreach (['/kasse', '/login', '/kunde'] as $teil) {
             self::assertCount(0, $crawler->filter(sprintf('nav a[href^="%s"]', $teil)), $teil);
         }
+    }
+
+    public function testNavbarEnthaeltWarenkorbLinkMitBadge(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/');
+
+        self::assertSelectorExists('nav.navbar a[href="/warenkorb"]');
+        self::assertSelectorTextSame('nav.navbar a[href="/warenkorb"] #warenkorb-badge', '0');
     }
 }

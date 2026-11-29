@@ -1,0 +1,44 @@
+<div id="warenkorb-inhalt">
+    {% if ansicht.positionen is empty %}
+        <p>Der Warenkorb ist leer.</p>
+        <a href="{{ path('web_shop') }}" class="btn btn-primary">Weiter einkaufen</a>
+    {% else %}
+        <ul class="list-group mb-3">
+            {% for position in ansicht.positionen %}
+                {% set id = position.wareId.toRfc4122 %}
+                <li class="list-group-item" id="position-{{ id }}">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            {% if position.ware is not null %}
+                                <strong>{{ position.ware.hersteller.name }} {{ position.ware.modell.name }} {{ position.ware.version.name }}</strong>
+                                <div>{{ position.ware.farbe.name }}, {{ position.ware.zustand.label }}</div>
+                            {% else %}
+                                <strong>Unbekannte Ware</strong>
+                            {% endif %}
+                            {% if position.gesperrt %}<span class="badge text-bg-warning">reserviert</span>{% endif %}
+                            {% if not position.verfuegbar %}<span class="badge text-bg-danger">nicht mehr verfügbar</span>{% endif %}
+                            {% if position.preisAbweichung %}
+                                <div class="text-warning-emphasis">Aktueller Preis: {{ position.aktuellerPreis is null ? '–' : position.aktuellerPreis|preis }}</div>
+                            {% endif %}
+                            {% if position.verfuegbar %}
+                                <turbo-frame id="tauschen-{{ id }}"><a href="{{ path('web_warenkorb_alternativen', {id: id}) }}">Variante tauschen</a></turbo-frame>
+                            {% endif %}
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold">{{ position.preisSnapshot|preis }}</div>
+                            <form method="post" class="entfernen" action="{{ path('web_warenkorb_entfernen', {id: id}) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Entfernen</button>
+                            </form>
+                        </div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+        <div id="warenkorb-summe" class="fs-5 mb-3">Summe: <strong>{{ ansicht.summe|preis }}</strong></div>
+        <form method="post" class="leeren" action="{{ path('web_warenkorb_leeren') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
+            <button type="submit" class="btn btn-outline-secondary">Warenkorb leeren</button>
+        </form>
+    {% endif %}
+</div>

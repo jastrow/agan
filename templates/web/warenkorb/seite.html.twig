@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Warenkorb{% endblock %}
+
+{% block body %}
+    <h1>Warenkorb</h1>
+    {{ include('web/warenkorb/_inhalt.html.twig', {ansicht: ansicht}, with_context = false) }}
+{% endblock %}

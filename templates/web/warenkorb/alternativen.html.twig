@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Variante tauschen{% endblock %}
+
+{% block body %}
+    <turbo-frame id="tauschen-{{ id }}">
+        <h2 class="fs-5">Varianten derselben Version</h2>
+        {% if waren is empty %}
+            <p>Keine weiteren Varianten verfügbar.</p>
+        {% else %}
+            <ul class="list-group mb-3">
+                {% for ware in waren %}
+                    {% set neu = ware.id.toRfc4122 %}
+                    <li class="list-group-item" id="alternative-{{ neu }}">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <div>{{ ware.farbe.name }}, {{ ware.zustand.label }}</div>
+                                {{ include('web/shop/_eigenschaftswerte.html.twig', {ware: ware}, with_context = false) }}
+                                {% if ware_reserviert(ware) %}<span class="badge text-bg-warning">reserviert</span>{% endif %}
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold">{{ ware.preis|preis }}</div>
+                                <form method="post" data-turbo-frame="_top" action="{{ path('web_warenkorb_tauschen', {alt: id, neu: neu}) }}">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
+                                    <button type="submit" class="btn btn-primary btn-sm">Tauschen</button>
+                                </form>
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {{ include('web/_pagination.html.twig', {
+            route: 'web_warenkorb_alternativen',
+            parameter: {id: id},
+            seite: seite,
+            seiten: seiten,
+        }, with_context = false) }}
+    </turbo-frame>
+{% endblock %}

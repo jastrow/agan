@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Shop{% endblock %}
+
+{% block body %}
+    <h1>Shop</h1>
+
+    <nav id="shop-sortierung" class="nav nav-pills mb-3" aria-label="Sortierung">
+        {% set labels = {eingestelltAm_desc: 'Neueste', preis_asc: 'Preis aufsteigend', preis_desc: 'Preis absteigend'} %}
+        {% for option in sortierungen %}
+            <a class="nav-link{{ option == sortierung ? ' active' }}" href="{{ path('web_shop', {sort: option.value}) }}">{{ labels[option.value] }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if waren is empty %}
+        <p>Keine Waren vorhanden.</p>
+    {% else %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-3">
+            {% for ware in waren %}
+                {% set id = ware.id.toRfc4122 %}
+                <div class="col" id="ware-{{ id }}">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h2 class="card-title fs-5">{{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }}</h2>
+                            <p class="card-text mb-1">{{ ware.farbe.name }}, {{ ware.zustand.label }}</p>
+                            <p class="card-text fw-bold">{{ ware.preis|preis }}</p>
+                            {% if ware_reserviert(ware) %}<span class="badge text-bg-warning mb-2">reserviert</span>{% endif %}
+                            <div class="d-flex gap-2 align-items-center">
+                                <a href="{{ path('web_shop_detail', {id: id}) }}" class="btn btn-outline-secondary btn-sm">Details</a>
+                                {{ include('web/shop/_in_warenkorb.html.twig', {ware: ware}, with_context = false) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {{ include('web/_pagination.html.twig', {
+        route: 'web_shop',
+        parameter: {sort: sortierung.value},
+        seite: seite,
+        seiten: seiten,
+    }, with_context = false) }}
+{% endblock %}

@@ -1,0 +1,15 @@
+<turbo-stream action="replace" target="warenkorb-badge">
+    <template>{{ include('web/_warenkorb_badge.html.twig', {anzahl: warenkorb_anzahl()}, with_context = false) }}</template>
+</turbo-stream>
+<turbo-stream action="replace" target="flash-meldungen">
+    <template>
+        <div id="flash-meldungen" class="container">
+            {{ include('_flash_meldung.html.twig', {typ: meldung.typ, meldung: meldung.text}, with_context = false) }}
+        </div>
+    </template>
+</turbo-stream>
+{% if inhalt is not null %}
+<turbo-stream action="replace" target="warenkorb-inhalt">
+    <template>{{ include('web/warenkorb/_inhalt.html.twig', {ansicht: inhalt}, with_context = false) }}</template>
+</turbo-stream>
+{% endif %}
