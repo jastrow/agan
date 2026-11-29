@@ -27,7 +27,7 @@ Ausschließlich diese Komponenten; für Neues den User fragen.
 - Rate Limiter (Login-Throttling), Uid (UUIDs als IDs), Clock (testbare Zeit), Mailer (Bestätigung, Passwort-Reset), Monolog, Maker Bundle (nur dev)
 
 **Zusatzpakete:** `gesdinet/jwt-refresh-token-bundle`, `nelmio/api-doc-bundle`, `nelmio/cors-bundle`, `zenstruck/foundry`, `dama/doctrine-test-bundle`, `phpstan/phpstan-symfony`, `phpstan/phpstan-doctrine`, `symfonycasts/verify-email-bundle`, `symfonycasts/reset-password-bundle`.
-**Dev-Dienste:** Mailpit (Compose, nur Dev).
+**Dev-Dienste:** Mailpit, Adminer (DB-Web-UI für PostgreSQL) (Compose, nur Dev).
 **API-Stil:** REST, keine API Platform (eigene Controller + DTOs).
 
-**Frontend (serverseitig im selben Projekt):** Twig, Form (CSRF), AssetMapper (ohne Node/Build), Asset (`symfony/asset`, u. a. für Swagger-UI), Stimulus, Turbo, Bootstrap 5 (per Importmap); kein jQuery. Web-Login: Session + Formular-Login; JWT nur für `/api`. CSS-Framework offen (`BACKLOG/E2-F1-frontend-setup.md`).
+**Frontend (serverseitig im selben Projekt):** Twig, Form (CSRF), AssetMapper (ohne Node/Build), Asset (`symfony/asset`, u. a. für Swagger-UI), Stimulus, Turbo, Bootstrap 5 (per Importmap); kein jQuery. Web-Login: Session + Formular-Login; JWT nur für `/api`. CSS-Framework: Bootstrap 5 (`BACKLOG/E2-F1-frontend-setup.md`).
