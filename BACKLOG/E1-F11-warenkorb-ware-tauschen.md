@@ -2,7 +2,7 @@
 id: E1-F11
 titel: Warenkorb – Variante tauschen (Katalog-Filter Version)
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F6
   - E1-F8
