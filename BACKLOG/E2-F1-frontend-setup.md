@@ -2,7 +2,7 @@
 id: E2-F1
 titel: Aufbau Frontend-Stack (Variante A)
 epic: E2
-status: promptready
+status: mergerequest
 voraussetzungen:
   - E1-F1
   - E1-F2
@@ -20,8 +20,15 @@ Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguri
 - [ ] Kompatibilität mit Symfony 8.1 / PHP 8.5 prüfen: `symfony/twig-bundle`, `symfony/form`, `symfony/asset-mapper`, `symfony/stimulus-bundle`, `symfony/ux-turbo`
 - [ ] Abhängigkeiten prüfen (`composer require --dry-run` bzw. `composer why`): neue transitive Symfony-Komponenten auflisten und melden
 - [ ] Inkompatibilität → stoppen, Rückfrage
+- Gemeldete transitive Pakete (Schritt 0):
+  - `symfony/http-client` (+ `symfony/http-client-contracts`)
+  - `composer/semver` (AssetMapper)
+  - `symfony/polyfill-intl-icu` (Form)
+  - `twig/twig`
+  - `symfony/twig-bridge`
 
 ### 1. Installation
+- [ ] `symfony/asset` (8.1.*) installieren (Voraussetzung Swagger-UI)
 - [ ] `symfony/twig-bundle` installieren
 - [ ] `symfony/form` installieren
 - [ ] `symfony/asset-mapper` installieren
@@ -74,7 +81,7 @@ Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguri
 
 ## Akzeptanzkriterien
 - Schritt 0 dokumentiert: Kompatibilität bestätigt, neue transitive Symfony-Komponenten gemeldet.
-- `composer show` listet `symfony/twig-bundle`, `symfony/form`, `symfony/asset-mapper`, `symfony/stimulus-bundle`, `symfony/ux-turbo`.
+- `composer show` listet `symfony/twig-bundle`, `symfony/form`, `symfony/asset-mapper`, `symfony/stimulus-bundle`, `symfony/ux-turbo`, zusätzlich `symfony/asset`.
 - `composer.json` `require` enthält kein `symfony/translation`, kein jQuery-Paket.
 - `GET /` ohne Login: HTTP `200`, HTML rendert `base.html.twig` (minimal, ohne Navbar/Flash).
 - HTML von `/` enthält `<script type="importmap">` mit Einträgen Bootstrap, `@hotwired/stimulus`, `@hotwired/turbo`.
@@ -106,6 +113,7 @@ Als Entwickler will ich alle Frontend-Komponenten installiert und grundkonfiguri
 - Trennung Installation / Seitenbau? → E2-F1 nur Installation + Grundkonfiguration; Webseiten (Layout, Admin, Shop, Warenkorb) komplett in E2-F2 (User)
 - Navbar, Flash-Bereich, Firewall `admin` in E2-F1? → nein, gehören zu E2-F2
 - Voraussetzungen? → E1-F1; E1-F2 (Provider `customer_by_email`); E1-F8 (Firewall-Name `main`)
+- symfony/asset? → ja, Voraussetzung Swagger-UI: NelmioApiDocBundle entfernt Service `nelmio_api_doc.controller.swagger_ui` ohne `symfony/asset` (`/api/doc` → 500) (User 2026-11-29)
 - Neue Komponenten? → keine außerhalb Tech-Stack ohne Rückfrage; Ausnahme Bootstrap (entschieden); transitive Abhängigkeiten nur nach Meldung in Schritt 0
 
 ## Später (eigene Stories)

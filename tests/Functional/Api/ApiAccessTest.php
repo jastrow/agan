@@ -138,13 +138,30 @@ final class ApiAccessTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/doc');
+        $client->request('GET', '/api/doc.json');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $spec = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($spec);
         self::assertArrayHasKey('openapi', $spec);
         self::assertArrayHasKey('/api/v1/health', $spec['paths']);
+        self::assertArrayNotHasKey('/api/doc.json', $spec['paths']);
+        self::assertArrayNotHasKey('/api/doc', $spec['paths']);
+    }
+
+    public function testSwaggerUiIsPublicAndReturnsHtml(): void
+    {
+        $client = self::createClient();
+
+        $client->request('GET', '/api/doc');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertStringContainsString('text/html', (string) $client->getResponse()->headers->get('Content-Type'));
+        $html = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('swagger-ui', $html);
+        // Assets lokal über AssetMapper, kein Nachladen von fremden Hosts
+        self::assertStringContainsString('/assets/bundles/nelmioapidoc/', $html);
+        self::assertStringNotContainsString('cdn.jsdelivr.net', $html);
     }
 
     public function testOpenApiDocumentsAllCustomerRoutesAndProblemSchemas(): void
@@ -572,7 +589,7 @@ final class ApiAccessTest extends WebTestCase
     private function fetchOpenApiSpec(): array
     {
         $client = self::createClient();
-        $client->request('GET', '/api/doc');
+        $client->request('GET', '/api/doc.json');
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
         $spec = json_decode((string) $client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);

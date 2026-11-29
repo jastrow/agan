@@ -30,4 +30,4 @@ Ausschließlich diese Komponenten; für Neues den User fragen.
 **Dev-Dienste:** Mailpit (Compose, nur Dev).
 **API-Stil:** REST, keine API Platform (eigene Controller + DTOs).
 
-**Frontend (serverseitig im selben Projekt):** Twig, Form (CSRF), AssetMapper (ohne Node/Build), Stimulus, Turbo. Web-Login: Session + Formular-Login; JWT nur für `/api`. CSS-Framework offen (`BACKLOG/E2-F1-frontend-setup.md`).
+**Frontend (serverseitig im selben Projekt):** Twig, Form (CSRF), AssetMapper (ohne Node/Build), Asset (`symfony/asset`, u. a. für Swagger-UI), Stimulus, Turbo, Bootstrap 5 (per Importmap); kein jQuery. Web-Login: Session + Formular-Login; JWT nur für `/api`. CSS-Framework offen (`BACKLOG/E2-F1-frontend-setup.md`).
