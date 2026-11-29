@@ -45,3 +45,10 @@ Alle Admin-Sitzungen sofort beenden:
   DELETE FROM refresh_tokens WHERE username = 'admin';
   ```
   (`username` = bisheriger Wert von `ADMIN_USERNAME`, so wie er beim Login ermittelt wurde.)
+
+## Fokus
+
+Der Fokus lag auf der Entwicklung vom Backend Symfony mit Best Practice und neuesten Features & Versionen. 
+Zudem ein Balancing von Agenten, um mit Claude Pro Account einen Warenkorb bauen zu lassen.
+Zum Beispiel gab es am Anfang zu viele Loops zwischen einem Testschreiber und PHP-Symfony-Developer,
+und ein paar anderen Agenten, dass die Session-Tokens sehr schnell weg waren.
