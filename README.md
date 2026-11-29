@@ -12,6 +12,9 @@ docker compose exec -T php php bin/console doctrine:migrations:migrate -n
 
 App: http://localhost:8080, API-Doku: http://localhost:8080/api/doc
 
+Die Migrationen legen Demo-Daten an: 12 Smartphones (Apple, Samsung, Google, Xiaomi, Fairphone) mit Stammdaten
+(`migrations/Version20261129160000.php`). Vorhandene Stammdaten werden mitgenutzt; in der Testumgebung entfällt der Schritt.
+
 Qualität (im Container, Präfix `docker compose exec -T php`): `composer test`, `composer stan`, `composer cs`, `composer cs-fix`.
 
 ## Admin-Zugang
