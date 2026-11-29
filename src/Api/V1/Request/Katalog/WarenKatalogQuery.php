@@ -18,6 +18,8 @@ final readonly class WarenKatalogQuery
         public ?string $hersteller = null,
         #[Assert\Uuid(message: 'Das Modell muss eine gültige UUID sein.')]
         public ?string $modell = null,
+        #[Assert\Uuid(message: 'Die Version muss eine gültige UUID sein.')]
+        public ?string $version = null,
         #[Assert\Choice(callback: [WarenSortierung::class, 'werte'], message: 'Ungültige Sortierung.')]
         #[OA\Property(enum: ['eingestelltAm_desc', 'preis_asc', 'preis_desc'], default: 'eingestelltAm_desc')]
         public string $sort = 'eingestelltAm_desc',
@@ -37,6 +39,11 @@ final readonly class WarenKatalogQuery
     public function modellId(): ?Uuid
     {
         return self::uuid($this->modell);
+    }
+
+    public function versionId(): ?Uuid
+    {
+        return self::uuid($this->version);
     }
 
     public function sortierung(): WarenSortierung

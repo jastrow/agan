@@ -303,6 +303,7 @@ final class WarenKatalogApiTest extends WebTestCase
             'warentyp' => $treffer->getWarentyp()->getId(),
             'hersteller' => $treffer->getHersteller()->getId(),
             'modell' => $treffer->getModell()->getId(),
+            'version' => $treffer->getVersion()->getId(),
             ] as $feld => $id
         ) {
             $client->request('GET', '/api/v1/waren?' . $feld . '=' . $id->toRfc4122());
@@ -335,6 +336,87 @@ final class WarenKatalogApiTest extends WebTestCase
         self::assertSame([$this->id($treffer)], $this->ids($this->decodeJsonResponse($client)));
     }
 
+    public function testVersionFilterLiefertAlleVariantenDerVersion(): void
+    {
+        $client = self::createClient();
+        $modell = ModellFactory::createOne();
+        $version = VersionFactory::createOne(['modell' => $modell]);
+        $andereVersion = VersionFactory::createOne(['modell' => $modell]);
+        $januar = new \DateTimeImmutable('2026-01-01');
+        $februar = new \DateTimeImmutable('2026-02-01');
+        $a = WareFactory::createOne(['version' => $version, 'eingestelltAm' => $januar]);
+        $b = WareFactory::createOne(['version' => $version, 'eingestelltAm' => $februar]);
+        WareFactory::createOne(['version' => $andereVersion]);
+
+        $client->request('GET', '/api/v1/waren?version=' . $version->getId()->toRfc4122());
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertSame([$this->id($b), $this->id($a)], $this->ids($this->decodeJsonResponse($client)));
+    }
+
+    public function testVersionFilterOhneVerkaufteUndGeloeschteMitGesperrterLockedTrue(): void
+    {
+        $client = self::createClient();
+        $version = VersionFactory::createOne();
+        $januar = new \DateTimeImmutable('2026-01-01');
+        $februar = new \DateTimeImmutable('2026-02-01');
+        $aktiv = WareFactory::createOne(['version' => $version, 'eingestelltAm' => $januar]);
+        $gesperrt = WareFactory::new()->gesperrt()->create(['version' => $version, 'eingestelltAm' => $februar]);
+        WareFactory::new()->verkauft()->create(['version' => $version]);
+        WareFactory::new()->geloescht()->create(['version' => $version]);
+
+        $client->request('GET', '/api/v1/waren?version=' . $version->getId()->toRfc4122());
+
+        $body = $this->decodeJsonResponse($client);
+        self::assertSame([$this->id($gesperrt), $this->id($aktiv)], $this->ids($body));
+        self::assertIsArray($body['items']);
+        self::assertIsArray($body['items'][0]);
+        self::assertIsArray($body['items'][1]);
+        self::assertTrue($body['items'][0]['locked']);
+        self::assertFalse($body['items'][1]['locked']);
+    }
+
+    public function testVersionUndModellWirkenAlsSchnittmenge(): void
+    {
+        $client = self::createClient();
+        $treffer = WareFactory::createOne();
+        $fremd = WareFactory::createOne();
+        $versionId = $treffer->getVersion()->getId()->toRfc4122();
+
+        $client->request('GET', \sprintf(
+            '/api/v1/waren?version=%s&modell=%s',
+            $versionId,
+            $treffer->getModell()->getId()->toRfc4122(),
+        ));
+        self::assertSame([$this->id($treffer)], $this->ids($this->decodeJsonResponse($client)));
+
+        $client->request('GET', \sprintf(
+            '/api/v1/waren?version=%s&modell=%s',
+            $versionId,
+            $fremd->getModell()->getId()->toRfc4122(),
+        ));
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertSame([], $this->ids($this->decodeJsonResponse($client)));
+    }
+
+    public function testVersionFilterMitSortierungUndPagination(): void
+    {
+        $client = self::createClient();
+        $version = VersionFactory::createOne();
+        $teuer = WareFactory::createOne(['version' => $version, 'preis' => 300]);
+        WareFactory::createOne(['version' => $version, 'preis' => 100]);
+        WareFactory::createOne(['version' => $version, 'preis' => 200]);
+        WareFactory::createOne(['preis' => 50]);
+
+        $versionId = $version->getId()->toRfc4122();
+
+        $client->request('GET', '/api/v1/waren?sort=preis_asc&limit=2&page=2&version=' . $versionId);
+
+        $body = $this->decodeJsonResponse($client);
+        self::assertSame([$this->id($teuer)], $this->ids($body));
+        self::assertSame([3, 2, 2], [$body['total'], $body['page'], $body['limit']]);
+    }
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -343,6 +425,7 @@ final class WarenKatalogApiTest extends WebTestCase
         yield 'warentyp' => ['warentyp'];
         yield 'hersteller' => ['hersteller'];
         yield 'modell' => ['modell'];
+        yield 'version' => ['version'];
     }
 
     #[DataProvider('filterFelder')]
@@ -417,6 +500,7 @@ final class WarenKatalogApiTest extends WebTestCase
         yield 'warentyp' => ['warentyp=abc', 'warentyp'];
         yield 'hersteller' => ['hersteller=1', 'hersteller'];
         yield 'modell' => ['modell=x', 'modell'];
+        yield 'version' => ['version=abc', 'version'];
         yield 'sort' => ['sort=name_asc', 'sort'];
     }
 

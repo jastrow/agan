@@ -53,12 +53,13 @@ final class WareRepository extends ServiceEntityRepository
         ?Uuid $warentyp = null,
         ?Uuid $hersteller = null,
         ?Uuid $modell = null,
+        ?Uuid $version = null,
     ): Seite {
         $abfrage = $this->detailAbfrage()
             ->andWhere('w.geloeschtAm IS NULL')
             ->andWhere('w.verkauft = false');
 
-        foreach (['t.id' => $warentyp, 'h.id' => $hersteller, 'm.id' => $modell] as $feld => $id) {
+        foreach (['t.id' => $warentyp, 'h.id' => $hersteller, 'm.id' => $modell, 'v.id' => $version] as $feld => $id) {
             if ($id !== null) {
                 $parameter = 'f_' . str_replace('.', '_', $feld);
                 $abfrage->andWhere($feld . ' = :' . $parameter)->setParameter($parameter, $id, UuidType::NAME);

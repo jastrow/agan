@@ -209,6 +209,21 @@ final class WareRepositoryTest extends KernelTestCase
         self::assertSame([$treffer->getId()->toRfc4122()], $this->ids($seite->items));
     }
 
+    public function testKatalogSeiteFiltertNachVersion(): void
+    {
+        $treffer = WareFactory::createOne();
+        WareFactory::createOne();
+
+        $seite = $this->repository()->findeKatalogSeite(
+            1,
+            10,
+            WarenSortierung::EingestelltAmDesc,
+            version: $treffer->getVersion()->getId(),
+        );
+
+        self::assertSame([$treffer->getId()->toRfc4122()], $this->ids($seite->items));
+    }
+
     public function testKatalogSeiteKombiniertFilterAlsUnd(): void
     {
         $hersteller = HerstellerFactory::createOne();

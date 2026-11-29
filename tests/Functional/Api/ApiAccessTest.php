@@ -118,7 +118,7 @@ final class ApiAccessTest extends WebTestCase
     private const string WAREN_NICHT_BESTELLBAR_SCHEMA_REF = '#/components/schemas/WarenNichtBestellbarProblemDetails';
 
     private const array KATALOG_FILTERS = [
-        '/api/v1/waren' => ['warentyp', 'hersteller', 'modell', 'sort'],
+        '/api/v1/waren' => ['warentyp', 'hersteller', 'modell', 'version', 'sort'],
         '/api/v1/modelle' => ['hersteller', 'warentyp'],
         '/api/v1/versionen' => ['modell'],
     ];

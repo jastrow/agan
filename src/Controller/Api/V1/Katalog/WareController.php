@@ -53,6 +53,12 @@ final readonly class WareController
         in: 'query',
         schema: new OA\Schema(type: 'string', format: 'uuid'),
     )]
+    #[OA\Parameter(
+        name: 'version',
+        description: 'Filter auf Version-Id',
+        in: 'query',
+        schema: new OA\Schema(type: 'string', format: 'uuid'),
+    )]
     #[SeitenAntwort(
         KatalogWareResponse::class,
         'Waren-Seite (nicht verkauft, nicht gelöscht)',
@@ -73,6 +79,7 @@ final readonly class WareController
                 $query->warentypId(),
                 $query->herstellerId(),
                 $query->modellId(),
+                $query->versionId(),
             ),
             $pagination,
             static fn (Ware $ware): KatalogWareResponse => KatalogWareResponse::fromEntity($ware, $jetzt),
