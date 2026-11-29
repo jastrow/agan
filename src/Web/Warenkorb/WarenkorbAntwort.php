@@ -41,13 +41,28 @@ final readonly class WarenkorbAntwort
             return $antwort;
         }
 
+        $fallback = $this->urlGenerator->generate($fallbackRoute, [], UrlGeneratorInterface::ABSOLUTE_URL);
+
+        return $this->redirect($request, $meldung, Ruecksprung::ziel($request, $fallback));
+    }
+
+    /** Flash + Redirect 303 auf die Route (ohne Referer-Auswertung). */
+    public function alsRedirect(Request $request, WarenkorbMeldung $meldung, string $route): RedirectResponse
+    {
+        return $this->redirect(
+            $request,
+            $meldung,
+            $this->urlGenerator->generate($route, [], UrlGeneratorInterface::ABSOLUTE_URL),
+        );
+    }
+
+    private function redirect(Request $request, WarenkorbMeldung $meldung, string $ziel): RedirectResponse
+    {
         $session = $request->getSession();
         if ($session instanceof FlashBagAwareSessionInterface) {
             $session->getFlashBag()->add($meldung->typ(), $meldung->text());
         }
 
-        $fallback = $this->urlGenerator->generate($fallbackRoute, [], UrlGeneratorInterface::ABSOLUTE_URL);
-
-        return new RedirectResponse(Ruecksprung::ziel($request, $fallback), Response::HTTP_SEE_OTHER);
+        return new RedirectResponse($ziel, Response::HTTP_SEE_OTHER);
     }
 }

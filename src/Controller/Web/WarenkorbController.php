@@ -7,15 +7,12 @@ namespace App\Controller\Web;
 use App\Web\Seitenwahl;
 use App\Web\Warenkorb\WarenkorbAktionen;
 use App\Web\Warenkorb\WarenkorbAntwort;
-use App\Web\Warenkorb\WarenkorbMeldung;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
 
@@ -66,7 +63,7 @@ final class WarenkorbController extends AbstractController
     {
         $this->pruefeCsrf($request);
 
-        return $this->antwortMitRedirect($this->aktionen->leeren());
+        return $this->antwort->alsRedirect($request, $this->aktionen->leeren(), 'web_warenkorb');
     }
 
     #[Route(
@@ -79,12 +76,14 @@ final class WarenkorbController extends AbstractController
     {
         $seitenwahl = Seitenwahl::ausRequest($request);
         $seite = $this->aktionen->alternativen($id, $seitenwahl);
-        if ($seite === null) {
+        $ware = $this->aktionen->ware($id);
+        if ($seite === null || $ware === null) {
             throw new NotFoundHttpException('Ware liegt nicht im Warenkorb.');
         }
 
         return $this->render('web/warenkorb/alternativen.html.twig', [
             'id' => $id->toRfc4122(),
+            'ware' => $ware,
             'waren' => $seite->items,
             'seite' => $seitenwahl->seite,
             'seiten' => $seitenwahl->seitenAnzahl($seite->total),
@@ -101,17 +100,7 @@ final class WarenkorbController extends AbstractController
     {
         $this->pruefeCsrf($request);
 
-        return $this->antwortMitRedirect($this->aktionen->tauschen($alt, $neu));
-    }
-
-    private function antwortMitRedirect(WarenkorbMeldung $meldung): Response
-    {
-        $this->addFlash($meldung->typ(), $meldung->text());
-
-        return new RedirectResponse(
-            $this->generateUrl('web_warenkorb', [], UrlGeneratorInterface::ABSOLUTE_URL),
-            Response::HTTP_SEE_OTHER,
-        );
+        return $this->antwort->alsRedirect($request, $this->aktionen->tauschen($alt, $neu), 'web_warenkorb');
     }
 
     private function pruefeCsrf(Request $request): void

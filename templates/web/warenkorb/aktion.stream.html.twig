@@ -3,9 +3,7 @@
 </turbo-stream>
 <turbo-stream action="replace" target="flash-meldungen">
     <template>
-        <div id="flash-meldungen" class="container">
-            {{ include('_flash_meldung.html.twig', {typ: meldung.typ, meldung: meldung.text}, with_context = false) }}
-        </div>
+        {{ include('_flash_bereich.html.twig', {einzelmeldung: meldung}, with_context = false) }}
     </template>
 </turbo-stream>
 {% if inhalt is not null %}

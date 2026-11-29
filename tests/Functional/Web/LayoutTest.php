@@ -44,6 +44,23 @@ final class LayoutTest extends WebTestCase
         $client->request('GET', '/');
 
         self::assertSelectorExists('nav.navbar a[href="/warenkorb"]');
-        self::assertSelectorTextSame('nav.navbar a[href="/warenkorb"] #warenkorb-badge', '0');
+        self::assertSelectorTextSame('nav.navbar a[href="/warenkorb"] #warenkorb-badge .badge', '0');
+    }
+
+    public function testNavHatAriaLabelUndBadgeVisuellVersteckterText(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/');
+
+        self::assertSelectorExists('nav.navbar[aria-label="Hauptnavigation"]');
+        self::assertSelectorTextSame('#warenkorb-badge .visually-hidden', 'Artikel im Warenkorb');
+    }
+
+    public function testFlashWrapperKommtGenauEinmalVor(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/');
+
+        self::assertCount(1, $crawler->filter('#flash-meldungen.container'));
     }
 }

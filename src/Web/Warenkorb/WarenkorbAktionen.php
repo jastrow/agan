@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Web\Warenkorb;
 
+use App\Entity\Ware;
 use App\Repository\Seite;
 use App\Repository\WareRepository;
 use App\Ware\WarenSortierung;
@@ -11,8 +12,9 @@ use App\Ware\WareVerkauft;
 use App\Warenkorb\Exception\WareNichtGefunden;
 use App\Warenkorb\Exception\WarenkorbVoll;
 use App\Warenkorb\Hinzufuegeergebnis;
-use App\Warenkorb\SessionWarenkorb;
 use App\Warenkorb\Ansicht\WarenkorbAnsicht;
+use App\Warenkorb\SessionWarenkorb;
+use App\Warenkorb\UebernahmePosition;
 use App\Web\BestehendeSitzung;
 use App\Web\Seitenwahl;
 use Symfony\Component\Uid\Uuid;
@@ -84,7 +86,7 @@ final readonly class WarenkorbAktionen
     /**
      * Alternativen derselben Version ohne die Ware selbst und ohne bereits im Warenkorb liegende.
      *
-     * @return ?Seite<\App\Entity\Ware> null, wenn die Ware nicht im Warenkorb liegt oder unbekannt ist
+     * @return ?Seite<Ware> null, wenn die Ware nicht im Warenkorb liegt oder unbekannt ist
      */
     public function alternativen(Uuid $wareId, Seitenwahl $seitenwahl): ?Seite
     {
@@ -92,15 +94,16 @@ final readonly class WarenkorbAktionen
             return null;
         }
 
-        $imKorb = array_map(static fn ($p): string => $p->wareId->toRfc4122(), $this->warenkorb->positionen());
-        if (!\in_array($wareId->toRfc4122(), $imKorb, true)) {
+        if (!$this->liegtImWarenkorb($wareId)) {
             return null;
         }
         $ware = $this->wareRepository->findNachIds([$wareId])[$wareId->toRfc4122()] ?? null;
         if ($ware === null) {
             return null;
         }
+        $imKorb = $this->idsImWarenkorb();
 
+        // total bleibt laut Backlog bewusst ungefiltert (Seitenzahl der Version, nicht der gefilterten Items).
         $seite = $this->wareRepository->findeKatalogSeite(
             $seitenwahl->seite,
             $seitenwahl->limit,
@@ -108,7 +111,7 @@ final readonly class WarenkorbAktionen
             version: $ware->getVersion()->getId(),
         );
 
-        /** @var Seite<\App\Entity\Ware> */
+        /** @var Seite<Ware> */
         return new Seite(
             array_values(array_filter(
                 $seite->items,
@@ -124,15 +127,14 @@ final readonly class WarenkorbAktionen
         if (!$this->sitzung->vorhanden()) {
             return WarenkorbMeldung::NichtImWarenkorb;
         }
-        $imKorb = array_map(static fn ($p): string => $p->wareId->toRfc4122(), $this->warenkorb->positionen());
-        if (!\in_array($alt->toRfc4122(), $imKorb, true)) {
+        if (!$this->liegtImWarenkorb($alt)) {
             return WarenkorbMeldung::NichtImWarenkorb;
         }
 
         $waren = $this->wareRepository->findNachIds([$alt, $neu]);
         $altWare = $waren[$alt->toRfc4122()] ?? null;
         $neuWare = $waren[$neu->toRfc4122()] ?? null;
-        if ($altWare === null || $neuWare === null || $neuWare->isGeloescht() || $neuWare->isVerkauft()) {
+        if ($altWare === null || $neuWare === null) {
             return WarenkorbMeldung::NichtVerfuegbar;
         }
         if (!$altWare->getVersion()->getId()->equals($neuWare->getVersion()->getId())) {
@@ -152,5 +154,29 @@ final readonly class WarenkorbAktionen
         $this->warenkorb->entfernen($alt);
 
         return WarenkorbMeldung::Getauscht;
+    }
+
+    /** Die Ware, falls sie im Warenkorb liegt und noch existiert (Bezug für Anzeige). */
+    public function ware(Uuid $wareId): ?Ware
+    {
+        if (!$this->sitzung->vorhanden() || !$this->liegtImWarenkorb($wareId)) {
+            return null;
+        }
+
+        return $this->wareRepository->findNachIds([$wareId])[$wareId->toRfc4122()] ?? null;
+    }
+
+    /** @return list<string> */
+    private function idsImWarenkorb(): array
+    {
+        return array_map(
+            static fn (UebernahmePosition $p): string => $p->wareId->toRfc4122(),
+            $this->warenkorb->positionen(),
+        );
+    }
+
+    private function liegtImWarenkorb(Uuid $wareId): bool
+    {
+        return \in_array($wareId->toRfc4122(), $this->idsImWarenkorb(), true);
     }
 }

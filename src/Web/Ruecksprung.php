@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * Rücksprungziel nach einer Aktion: der Referer, aber nur bei gleicher Origin (kein offener Redirect).
  */
-final readonly class Ruecksprung
+final class Ruecksprung
 {
     public static function ziel(Request $request, string $fallback): string
     {

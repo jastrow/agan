@@ -145,9 +145,10 @@ final class ShopListeTest extends WebTestCase
     public function testPaginationBehaeltSortierungBei(): void
     {
         $client = static::createClient();
-        foreach (range(1, 21) as $i) {
+        foreach (range(1, 20) as $i) {
             WareFactory::createOne(['preis' => $i * 1000]);
         }
+        $teuerste = WareFactory::createOne(['preis' => 99000]);
 
         $crawler = $client->request('GET', '/?sort=preis_asc');
         self::assertCount(20, $this->wareIds($crawler));
@@ -157,7 +158,34 @@ final class ShopListeTest extends WebTestCase
         self::assertStringContainsString('sort=preis_asc', (string) $link->attr('href'));
 
         $crawler = $client->click($link->link());
-        self::assertCount(1, $this->wareIds($crawler));
+        self::assertSame(['ware-' . $teuerste->getId()->toRfc4122()], $this->wareIds($crawler));
+    }
+
+    public function testAktiveSortierungUndPaginationSindFuerScreenreaderMarkiert(): void
+    {
+        $client = static::createClient();
+        WareFactory::createMany(21);
+
+        $client->request('GET', '/?sort=preis_asc');
+
+        self::assertSelectorCount(1, '#shop-sortierung a[aria-current="page"]');
+        self::assertSelectorExists('#shop-sortierung a.active[aria-current="page"][href*="preis_asc"]');
+        self::assertSelectorExists('.pagination .active a[aria-current="page"]');
+        self::assertSelectorExists('.pagination .disabled a[aria-disabled="true"][tabindex="-1"]');
+    }
+
+    public function testInDenWarenkorbButtonNenntDieWare(): void
+    {
+        $client = static::createClient();
+        $ware = WareFactory::createOne();
+        $name = $ware->getHersteller()->getName() . ' ' . $ware->getModell()->getName() . ' '
+            . $ware->getVersion()->getName() . ' ' . $ware->getFarbe()->getName();
+
+        $client->request('GET', '/');
+
+        self::assertSelectorExists(
+            sprintf('#ware-%s form button[aria-label="In den Warenkorb: %s"]', $ware->getId()->toRfc4122(), $name),
+        );
     }
 
     /**

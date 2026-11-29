@@ -1,7 +1,11 @@
 <div id="flash-meldungen" class="container">
-    {% for typ, meldungen in flash_meldungen() %}
-        {% for meldung in meldungen %}
-            {{ include('_flash_meldung.html.twig', {typ: typ, meldung: meldung}, with_context = false) }}
+    {% if einzelmeldung is defined and einzelmeldung is not null %}
+        {{ include('_flash_meldung.html.twig', {typ: einzelmeldung.typ, meldung: einzelmeldung.text}, with_context = false) }}
+    {% else %}
+        {% for typ, meldungen in flash_meldungen() %}
+            {% for meldung in meldungen %}
+                {{ include('_flash_meldung.html.twig', {typ: typ, meldung: meldung}, with_context = false) }}
+            {% endfor %}
         {% endfor %}
-    {% endfor %}
+    {% endif %}
 </div>

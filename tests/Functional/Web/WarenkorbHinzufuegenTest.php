@@ -29,7 +29,7 @@ final class WarenkorbHinzufuegenTest extends WebTestCase
         self::assertResponseRedirects('http://localhost/', 303);
         $client->followRedirect();
         self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Die Ware liegt jetzt im Warenkorb.');
-        self::assertSelectorTextSame('#warenkorb-badge', '1');
+        self::assertSelectorTextSame('#warenkorb-badge .badge', '1');
         self::assertSame([$ware->getId()->toRfc4122()], $this->gastWarenkorbWareIds($client));
     }
 
@@ -55,7 +55,7 @@ final class WarenkorbHinzufuegenTest extends WebTestCase
         // Meldung wurde nicht zusätzlich als Flash gemerkt
         $client->request('GET', '/');
         self::assertSelectorNotExists('#flash-meldungen .alert');
-        self::assertSelectorTextSame('#warenkorb-badge', '1');
+        self::assertSelectorTextSame('#warenkorb-badge .badge', '1');
     }
 
     public function testDoppeltesHinzufuegenMeldetBereitsVorhanden(): void
@@ -68,7 +68,7 @@ final class WarenkorbHinzufuegenTest extends WebTestCase
 
         $client->followRedirect();
         self::assertSelectorTextContains('#flash-meldungen .alert-info', 'Die Ware liegt bereits im Warenkorb.');
-        self::assertSelectorTextSame('#warenkorb-badge', '1');
+        self::assertSelectorTextSame('#warenkorb-badge .badge', '1');
         self::assertCount(1, $this->gastWarenkorbWareIds($client));
     }
 
@@ -85,7 +85,7 @@ final class WarenkorbHinzufuegenTest extends WebTestCase
         self::assertResponseRedirects('http://localhost/', 303);
         $client->followRedirect();
         self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'Die Ware ist nicht mehr verfügbar.');
-        self::assertSelectorTextSame('#warenkorb-badge', '0');
+        self::assertSelectorTextSame('#warenkorb-badge .badge', '0');
     }
 
     public function testUnbekannteWareMeldetNichtVerfuegbar(): void
@@ -116,7 +116,7 @@ final class WarenkorbHinzufuegenTest extends WebTestCase
             '#flash-meldungen .alert-warning',
             'Der Warenkorb ist voll (maximal 50 Positionen).',
         );
-        self::assertSelectorTextSame('#warenkorb-badge', '50');
+        self::assertSelectorTextSame('#warenkorb-badge .badge', '50');
         self::assertCount(50, $this->gastWarenkorbWareIds($client));
     }
 
@@ -124,30 +124,36 @@ final class WarenkorbHinzufuegenTest extends WebTestCase
     {
         $client = static::createClient();
         $ware = WareFactory::createOne();
+        $vorhanden = WareFactory::createOne();
+        $this->gastWarenkorbFuellen($client, [$vorhanden]);
         $client->request('GET', '/');
 
         $client->request('POST', $this->url($ware));
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame([], $this->gastWarenkorbWareIds($client));
+        self::assertSame([$vorhanden->getId()->toRfc4122()], $this->gastWarenkorbWareIds($client));
     }
 
     public function testUngueltigesTokenIst403(): void
     {
         $client = static::createClient();
         $ware = WareFactory::createOne();
+        $vorhanden = WareFactory::createOne();
+        $this->gastWarenkorbFuellen($client, [$vorhanden]);
         $client->request('GET', '/');
 
         $client->request('POST', $this->url($ware), ['_csrf_token' => 'falsch']);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame([], $this->gastWarenkorbWareIds($client));
+        self::assertSame([$vorhanden->getId()->toRfc4122()], $this->gastWarenkorbWareIds($client));
     }
 
     public function testFremdeOriginIst403(): void
     {
         $client = static::createClient();
         $ware = WareFactory::createOne();
+        $vorhanden = WareFactory::createOne();
+        $this->gastWarenkorbFuellen($client, [$vorhanden]);
         $token = $this->tokenAusListe($client);
 
         $client->request('POST', $this->url($ware), ['_csrf_token' => $token], server: [
@@ -157,7 +163,7 @@ final class WarenkorbHinzufuegenTest extends WebTestCase
         ]);
 
         self::assertResponseStatusCodeSame(403);
-        self::assertSame([], $this->gastWarenkorbWareIds($client));
+        self::assertSame([$vorhanden->getId()->toRfc4122()], $this->gastWarenkorbWareIds($client));
     }
 
     public function testFremderRefererFuehrtZurueckZumShop(): void

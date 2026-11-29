@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Web\Warenkorb;
 
 use App\Bestellung\GastBestellungSitzung;
+use App\Repository\Seite;
 use App\Repository\WareRepository;
+use App\Tests\Factory\VersionFactory;
 use App\Tests\Factory\WareFactory;
 use App\Warenkorb\Ansicht\AnsichtBauer;
 use App\Warenkorb\HinzufuegenRegel;
 use App\Warenkorb\SessionWarenkorb;
 use App\Web\BestehendeSitzung;
-use App\Web\Warenkorb\WarenkorbAktionen;
-use App\Repository\Seite;
-use App\Tests\Factory\VersionFactory;
 use App\Web\Seitenwahl;
+use App\Web\Warenkorb\WarenkorbAktionen;
 use App\Web\Warenkorb\WarenkorbMeldung;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\ClockInterface;
@@ -171,6 +171,22 @@ final class WarenkorbAktionenTest extends KernelTestCase
         self::assertSame(WarenkorbMeldung::Getauscht, $aktionen->tauschen($alt->getId(), $neu->getId()));
 
         self::assertSame([$andere->getId()->toRfc4122(), $neu->getId()->toRfc4122()], $this->korbIds($aktionen));
+    }
+
+    public function testTauschenSchreibtPreisSnapshotDerNeuenWare(): void
+    {
+        $version = VersionFactory::createOne();
+        $alt = WareFactory::createOne(['version' => $version, 'preis' => 1000]);
+        $neu = WareFactory::createOne(['version' => $version, 'preis' => 4321]);
+        $aktionen = $this->aktionen();
+        $aktionen->hinzufuegen($alt->getId());
+
+        $aktionen->tauschen($alt->getId(), $neu->getId());
+
+        $positionen = $aktionen->anzeigen()->positionen;
+        self::assertCount(1, $positionen);
+        self::assertTrue($positionen[0]->wareId->equals($neu->getId()));
+        self::assertSame(4321, $positionen[0]->preisSnapshot);
     }
 
     public function testTauschenFremdeVersionBleibtUnveraendert(): void

@@ -88,4 +88,53 @@ final class WarenkorbAlternativenTest extends WebTestCase
         self::assertSelectorExists('#position-' . $id . ' turbo-frame#tauschen-' . $id
             . ' a[href="/warenkorb/alternativen/' . $id . '"]');
     }
+
+    public function testRahmenHatAbbrechenLinkUeberschriftUndTauschenKontext(): void
+    {
+        $client = static::createClient();
+        $version = VersionFactory::createOne();
+        $aktuell = WareFactory::createOne(['version' => $version]);
+        $frei = WareFactory::createOne(['version' => $version]);
+        $id = $aktuell->getId()->toRfc4122();
+        $this->gastWarenkorbFuellen($client, [$aktuell]);
+
+        $client->request('GET', '/warenkorb/alternativen/' . $id);
+
+        self::assertSelectorExists('turbo-frame a[href="/warenkorb"][data-turbo-frame="_top"]');
+        self::assertSelectorTextContains('turbo-frame h2', $aktuell->getVersion()->getName());
+        self::assertSelectorExists(sprintf(
+            '#alternative-%s form button[aria-label="Tauschen: %s %s %s %s"]',
+            $frei->getId()->toRfc4122(),
+            $frei->getHersteller()->getName(),
+            $frei->getModell()->getName(),
+            $frei->getVersion()->getName(),
+            $frei->getFarbe()->getName(),
+        ));
+    }
+
+    public function testMehrAlsEineSeiteHatPaginationImFrame(): void
+    {
+        $client = static::createClient();
+        $version = VersionFactory::createOne();
+        $aktuell = WareFactory::createOne(['version' => $version, 'preis' => 999000]);
+        foreach (range(1, 21) as $i) {
+            WareFactory::createOne(['version' => $version, 'preis' => $i * 1000]);
+        }
+        $id = $aktuell->getId()->toRfc4122();
+        $this->gastWarenkorbFuellen($client, [$aktuell]);
+
+        $crawler = $client->request('GET', '/warenkorb/alternativen/' . $id);
+
+        self::assertSelectorCount(20, '[id^="alternative-"]');
+        $link = $crawler->filter('turbo-frame .pagination a.page-link')->reduce(
+            static fn ($n): bool => $n->text() === '2',
+        )->first();
+        self::assertSame('/warenkorb/alternativen/' . $id . '?page=2', $link->attr('href'));
+
+        $client->click($link->link());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('turbo-frame#tauschen-' . $id);
+        self::assertSelectorCount(1, '[id^="alternative-"]');
+    }
 }

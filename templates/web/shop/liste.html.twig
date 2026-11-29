@@ -6,9 +6,8 @@
     <h1>Shop</h1>
 
     <nav id="shop-sortierung" class="nav nav-pills mb-3" aria-label="Sortierung">
-        {% set labels = {eingestelltAm_desc: 'Neueste', preis_asc: 'Preis aufsteigend', preis_desc: 'Preis absteigend'} %}
         {% for option in sortierungen %}
-            <a class="nav-link{{ option == sortierung ? ' active' }}" href="{{ path('web_shop', {sort: option.value}) }}">{{ labels[option.value] }}</a>
+            <a class="nav-link{{ option == sortierung ? ' active' }}"{% if option == sortierung %} aria-current="page"{% endif %} href="{{ path('web_shop', {sort: option.value}) }}">{{ option.label }}</a>
         {% endfor %}
     </nav>
 

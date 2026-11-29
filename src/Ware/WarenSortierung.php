@@ -10,6 +10,15 @@ enum WarenSortierung: string
     case PreisAsc = 'preis_asc';
     case PreisDesc = 'preis_desc';
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::EingestelltAmDesc => 'Neueste',
+            self::PreisAsc => 'Preis aufsteigend',
+            self::PreisDesc => 'Preis absteigend',
+        };
+    }
+
     /**
      * @return list<string>
      */

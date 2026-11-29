@@ -30,7 +30,7 @@ final class WarenkorbEntfernenTest extends WebTestCase
             '#flash-meldungen .alert-success',
             'Die Ware wurde aus dem Warenkorb entfernt.',
         );
-        self::assertSelectorTextSame('#warenkorb-badge', '1');
+        self::assertSelectorTextSame('#warenkorb-badge .badge', '1');
         self::assertSame([$b->getId()->toRfc4122()], $this->gastWarenkorbWareIds($client));
     }
 

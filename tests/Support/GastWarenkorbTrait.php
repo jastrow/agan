@@ -9,6 +9,7 @@ use App\Warenkorb\SessionWarenkorb;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Füllt den Session-Warenkorb eines Gasts direkt in der Session des Test-Browsers und liest ihn zurück.
@@ -34,6 +35,25 @@ trait GastWarenkorbTrait
         $session->set(SessionWarenkorb::SESSION_KEY, $eintraege);
         $session->save();
         $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+    }
+
+    /** Hängt eine Position für eine (evtl. unbekannte) Ware an den bestehenden Session-Warenkorb an. */
+    private function gastWarenkorbUnbekanntHinzufuegen(KernelBrowser $client, Uuid $id): void
+    {
+        $session = $this->sessionFactory()->createSession();
+        $cookie = $client->getCookieJar()->get($session->getName());
+        self::assertNotNull($cookie);
+        $session->setId($cookie->getValue());
+        $session->start();
+        $korb = $session->get(SessionWarenkorb::SESSION_KEY, []);
+        self::assertIsArray($korb);
+        $korb[] = [
+            'wareId' => $id->toRfc4122(),
+            'preisSnapshot' => 100,
+            'hinzugefuegtAm' => (new \DateTimeImmutable('2026-06-15 10:00:00'))->format(\DATE_ATOM),
+        ];
+        $session->set(SessionWarenkorb::SESSION_KEY, $korb);
+        $session->save();
     }
 
     /**

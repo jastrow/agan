@@ -4,7 +4,8 @@
 
 {% block body %}
     <turbo-frame id="tauschen-{{ id }}">
-        <h2 class="fs-5">Varianten derselben Version</h2>
+        <h2 class="fs-5">Varianten zu {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} ({{ ware.farbe.name }})</h2>
+        <a href="{{ path('web_warenkorb') }}" data-turbo-frame="_top" class="d-inline-block mb-2">Abbrechen</a>
         {% if waren is empty %}
             <p>Keine weiteren Varianten verfügbar.</p>
         {% else %}
@@ -22,7 +23,7 @@
                                 <div class="fw-bold">{{ ware.preis|preis }}</div>
                                 <form method="post" data-turbo-frame="_top" action="{{ path('web_warenkorb_tauschen', {alt: id, neu: neu}) }}">
                                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
-                                    <button type="submit" class="btn btn-primary btn-sm">Tauschen</button>
+                                    <button type="submit" class="btn btn-primary btn-sm" aria-label="Tauschen: {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} {{ ware.farbe.name }}">Tauschen</button>
                                 </form>
                             </div>
                         </div>

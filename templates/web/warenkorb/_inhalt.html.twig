@@ -6,6 +6,7 @@
         <ul class="list-group mb-3">
             {% for position in ansicht.positionen %}
                 {% set id = position.wareId.toRfc4122 %}
+                {% set bezeichnung = position.ware is null ? 'Unbekannte Ware' : position.ware.hersteller.name ~ ' ' ~ position.ware.modell.name ~ ' ' ~ position.ware.version.name ~ ' ' ~ position.ware.farbe.name %}
                 <li class="list-group-item" id="position-{{ id }}">
                     <div class="d-flex justify-content-between align-items-start gap-3">
                         <div>
@@ -21,14 +22,14 @@
                                 <div class="text-warning-emphasis">Aktueller Preis: {{ position.aktuellerPreis is null ? '–' : position.aktuellerPreis|preis }}</div>
                             {% endif %}
                             {% if position.verfuegbar %}
-                                <turbo-frame id="tauschen-{{ id }}"><a href="{{ path('web_warenkorb_alternativen', {id: id}) }}">Variante tauschen</a></turbo-frame>
+                                <turbo-frame id="tauschen-{{ id }}"><a href="{{ path('web_warenkorb_alternativen', {id: id}) }}" aria-label="Variante tauschen: {{ bezeichnung }}">Variante tauschen</a></turbo-frame>
                             {% endif %}
                         </div>
                         <div class="text-end">
                             <div class="fw-bold">{{ position.preisSnapshot|preis }}</div>
                             <form method="post" class="entfernen" action="{{ path('web_warenkorb_entfernen', {id: id}) }}">
                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
-                                <button type="submit" class="btn btn-outline-danger btn-sm">Entfernen</button>
+                                <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Entfernen: {{ bezeichnung }}">Entfernen</button>
                             </form>
                         </div>
                     </div>
@@ -36,7 +37,7 @@
             {% endfor %}
         </ul>
         <div id="warenkorb-summe" class="fs-5 mb-3">Summe: <strong>{{ ansicht.summe|preis }}</strong></div>
-        <form method="post" class="leeren" action="{{ path('web_warenkorb_leeren') }}">
+        <form method="post" class="leeren" data-turbo-confirm="Warenkorb wirklich leeren?" action="{{ path('web_warenkorb_leeren') }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
             <button type="submit" class="btn btn-outline-secondary">Warenkorb leeren</button>
         </form>

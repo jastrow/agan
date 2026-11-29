@@ -22,7 +22,6 @@ final class WarenkorbSeiteTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('#warenkorb-inhalt', 'Der Warenkorb ist leer.');
         self::assertSelectorExists('#warenkorb-inhalt a[href="/"]');
-        self::assertNull($client->getCookieJar()->get('MOCKSESSID'));
         self::assertCount(0, $client->getResponse()->headers->getCookies());
     }
 
@@ -40,7 +39,7 @@ final class WarenkorbSeiteTest extends WebTestCase
         self::assertSelectorTextContains('#position-' . $a->getId()->toRfc4122(), $a->getVersion()->getName());
         self::assertSelectorTextContains('#position-' . $b->getId()->toRfc4122(), $b->getModell()->getName());
         self::assertSelectorTextContains('#warenkorb-summe', '350,50');
-        self::assertSelectorTextSame('#warenkorb-badge', '2');
+        self::assertSelectorTextSame('#warenkorb-badge .badge', '2');
     }
 
     public function testPreisabweichungZeigtAktuellenPreis(): void
@@ -51,7 +50,10 @@ final class WarenkorbSeiteTest extends WebTestCase
 
         $client->request('GET', '/warenkorb');
 
-        self::assertSelectorTextContains('#position-' . $ware->getId()->toRfc4122(), 'Aktueller Preis: 200,00');
+        $position = '#position-' . $ware->getId()->toRfc4122();
+        self::assertSelectorTextContains($position, 'Aktueller Preis: 200,00');
+        self::assertSelectorTextContains($position . ' .fw-bold', '150,00');
+        self::assertSelectorTextContains('#warenkorb-summe', '150,00');
     }
 
     public function testGesperrteWareIstReserviert(): void
@@ -95,6 +97,22 @@ final class WarenkorbSeiteTest extends WebTestCase
         self::assertSelectorTextContains('#position-' . $unbekannt->toRfc4122(), 'Unbekannte Ware');
     }
 
+    public function testButtonsHabenKontextUndLeerenFragtNach(): void
+    {
+        $client = static::createClient();
+        $ware = WareFactory::createOne();
+        $this->gastWarenkorbFuellen($client, [$ware]);
+        $name = $ware->getHersteller()->getName() . ' ' . $ware->getModell()->getName() . ' '
+            . $ware->getVersion()->getName() . ' ' . $ware->getFarbe()->getName();
+
+        $client->request('GET', '/warenkorb');
+
+        $position = '#position-' . $ware->getId()->toRfc4122();
+        self::assertSelectorExists(sprintf('%s form.entfernen button[aria-label="Entfernen: %s"]', $position, $name));
+        self::assertSelectorExists(sprintf('%s turbo-frame a[aria-label="Variante tauschen: %s"]', $position, $name));
+        self::assertSelectorExists('form.leeren[data-turbo-confirm="Warenkorb wirklich leeren?"]');
+    }
+
     public function testKeinZurKasse(): void
     {
         $client = static::createClient();
@@ -103,25 +121,5 @@ final class WarenkorbSeiteTest extends WebTestCase
         $client->request('GET', '/warenkorb');
 
         self::assertStringNotContainsStringIgnoringCase('Zur Kasse', (string) $client->getResponse()->getContent());
-    }
-
-    private function gastWarenkorbUnbekanntHinzufuegen(
-        \Symfony\Bundle\FrameworkBundle\KernelBrowser $client,
-        Uuid $id,
-    ): void {
-        $session = $this->sessionFactory()->createSession();
-        $cookie = $client->getCookieJar()->get($session->getName());
-        self::assertNotNull($cookie);
-        $session->setId($cookie->getValue());
-        $session->start();
-        $korb = $session->get(\App\Warenkorb\SessionWarenkorb::SESSION_KEY, []);
-        self::assertIsArray($korb);
-        $korb[] = [
-            'wareId' => $id->toRfc4122(),
-            'preisSnapshot' => 100,
-            'hinzugefuegtAm' => (new \DateTimeImmutable('2026-06-15 10:00:00'))->format(\DATE_ATOM),
-        ];
-        $session->set(\App\Warenkorb\SessionWarenkorb::SESSION_KEY, $korb);
-        $session->save();
     }
 }

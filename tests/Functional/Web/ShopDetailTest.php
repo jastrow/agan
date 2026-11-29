@@ -59,6 +59,7 @@ final class ShopDetailTest extends WebTestCase
         $client->request('GET', '/waren/' . $ware->getId()->toRfc4122());
 
         self::assertSelectorTextContains('#ware-detail', 'Hinweis: Mit Originalverpackung');
+        self::assertSelectorExists('#ware-detail ul.list-unstyled li');
     }
 
     public function testVerkaufteWare404(): void

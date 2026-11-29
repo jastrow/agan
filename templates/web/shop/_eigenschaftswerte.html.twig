@@ -1,3 +1,8 @@
-{% for wert in ware.eigenschaftswerteNachName %}
-    <div>{{ wert.eigenschaft.name }}: {{ wert.wert }}{% if wert.eigenschaft.einheit is not null %} {{ wert.eigenschaft.einheit }}{% endif %}</div>
-{% endfor %}
+{% set werte = ware.eigenschaftswerteNachName %}
+{% if werte is not empty %}
+    <ul class="list-unstyled mb-0">
+        {% for wert in werte %}
+            <li>{{ wert.eigenschaft.name }}: {{ wert.wert }}{% if wert.eigenschaft.einheit is not null %} {{ wert.eigenschaft.einheit }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
