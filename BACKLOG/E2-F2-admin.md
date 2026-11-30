@@ -2,7 +2,7 @@
 id: E2-F2
 titel: Admin-Weboberfläche (Layout, Login, Waren-CRUD)
 epic: E2
-status: mergerequest
+status: finished
 voraussetzungen:
   - E2-F1
   - E1-F4

@@ -2,7 +2,7 @@
 id: E1-F12
 titel: Postman-Collection für die REST-API (mit Demo-Zugängen)
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F2
   - E1-F4

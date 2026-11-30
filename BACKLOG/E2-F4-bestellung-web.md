@@ -2,7 +2,7 @@
 id: E2-F4
 titel: Bestellung im Web (Gast, Demo): Waren aus Warenkorb sperren und bestellen
 epic: E2
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F9
   - E2-F3

@@ -2,7 +2,7 @@
 id: E2-F1
 titel: Aufbau Frontend-Stack (Variante A)
 epic: E2
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F1
   - E1-F2
