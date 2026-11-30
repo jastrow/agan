@@ -23,6 +23,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Formular zum Anlegen und Ändern einer Ware; die Version ist nur Anzeige, die Eigenschaften hängen vom Warentyp ab.
+ *
+ * @extends AbstractType<WareFormular>
  */
 final class WareType extends AbstractType
 {
@@ -97,7 +99,9 @@ final class WareType extends AbstractType
     }
 
     /**
+     * @param FormBuilderInterface<WareFormular|null> $builder
      * @param list<Eigenschaft> $eigenschaften
+     * @return FormBuilderInterface<mixed>
      */
     private function eigenschaftswerte(FormBuilderInterface $builder, array $eigenschaften): FormBuilderInterface
     {

@@ -90,7 +90,6 @@ final class WareController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $formular = $form->getData();
-            \assert($formular instanceof WareFormular);
             $eingabe = $formular->zuEingabe($versionId);
             try {
                 $this->warePflege->anlegen($eingabe);
@@ -144,7 +143,6 @@ final class WareController extends AbstractController
         $konflikt = false;
         if ($form->isSubmitted() && $form->isValid()) {
             $formular = $form->getData();
-            \assert($formular instanceof WareFormular);
             $eingabe = $formular->zuEingabe($versionId);
             try {
                 $this->warePflege->aendern(ware: $ware, eingabe: $eingabe, revision: (int) $formular->revision);

@@ -16,6 +16,9 @@ final readonly class WareFormFehler
 {
     private const array FELDER = ['farbeId', 'zustand', 'preis', 'beschreibung'];
 
+    /**
+     * @param FormInterface<WareFormular> $form
+     */
     public function zuordnen(
         FormInterface $form,
         ConstraintViolationListInterface $violations,
@@ -27,6 +30,10 @@ final readonly class WareFormFehler
         }
     }
 
+    /**
+     * @param FormInterface<mixed> $form
+     * @return FormInterface<mixed>
+     */
     private function ziel(FormInterface $form, string $pfad, WareEingabe $eingabe): FormInterface
     {
         if ($pfad === 'versionId') {
