@@ -25,6 +25,7 @@
 - Warenkorb: Variante tauschen = Katalog-Filter `version` an `GET /api/v1/waren`; Tauschen im Frontend per Hinzufügen + Entfernen (E1-F8) → `E1-F11-warenkorb-ware-tauschen.md`
 - Postman: importierbare Collection + Environment für alle `/api/v1`-Endpunkte, JWT-Weitergabe per Script, öffentliche Demo-Zugänge (nur dev) → `E1-F12-postman.md`
 - Tests mit Codeception: TechStack-Erweiterung (CLAUDE.md, Rules), Installation, Acceptance-Suite (WebDriver), Integration in `composer test` und `gates.sh` → `E1-F13-codeception.md`
+- Codeception-Nacharbeit: Minor-Befunde aus Review E1-F13 (Kopplungskommentare, Absicherung `AcceptanceDatenbank`, `test:codecept` mit `@test-setup`, Deprecation-Verursacher) → `E1-F14-codeception-nacharbeit.md`
 
 **Status:** In Planung
 
