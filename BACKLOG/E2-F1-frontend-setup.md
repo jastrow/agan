@@ -124,6 +124,7 @@ Bereits getroffene Entscheidungen gelten weiter.
 - Shop, Warenkorb → `E2-F3-shop.md`
 
 **Customer-Web-Login (eigene Story)**
+- Umsetzung und offene Punkte (u. a. `remember_me`-Dauer, Name im Header) → `E2-F5a-customer-web-auth.md`, `E2-F5b-customer-web-konto.md`, `E2-F5c-customer-web-warenkorb-bestellung.md`
 - Firewall `main`: `form_login` für Customer, `logout`, `remember_me` („Angemeldet bleiben“, Entscheidung: ja; Dauer offen: 7 Tage Symfony-Standard / 30 Tage / anderer Wert)
 - Keine Rollen: kein `ROLE_*`, keine `role_hierarchy`; Zugriff = als Customer angemeldet; objektbezogene Rechte per Voter
 - Login-Throttling Web wie API: 5 Versuche / 15 min je E-Mail + IP

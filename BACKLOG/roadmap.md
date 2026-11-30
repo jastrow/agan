@@ -62,7 +62,7 @@
 
 ## Epic 2: Web-Frontend (Warenkorb sichtbar machen, mit Login)
 
-**Ziel:** Ein serverseitig gerendertes Web-Frontend im selben Symfony-Projekt (Bootstrap 5, Twig). Admin-Weboberfläche mit Login für Waren-CRUD; öffentlicher Shop mit Gast-Warenkorb (anlegen, entfernen, Variante tauschen). Customer-Web-Login und Bestellseiten folgen später.
+**Ziel:** Ein serverseitig gerendertes Web-Frontend im selben Symfony-Projekt (Bootstrap 5, Twig). Admin-Weboberfläche mit Login für Waren-CRUD; öffentlicher Shop mit Gast-Warenkorb (anlegen, entfernen, Variante tauschen). Customer-Web-Login, Kundenbereich und Customer-Bestellung: E2-F5a–c.
 
 **Variante A:** Twig + Symfony UX (Stimulus/Turbo) + AssetMapper. Kein Node, kein Build-Schritt.
 
@@ -71,7 +71,7 @@
   - API-Firewalls (`/api`): stateless, JWT
   - `admin` (`/admin`): Session, Formular-Login, CSRF, Provider `admin` (E2-F2)
   - Shop und Gast-Warenkorb: E2-F3
-  - `main` (`/`): Session, Gast-Warenkorb, Provider `customer_by_email`; Customer-Formular-Login später
+  - `main` (`/`): Session, Gast-Warenkorb, Provider `customer_by_email`; Customer-Formular-Login in E2-F5a
 - Web-Controller rufen dieselben Application-Services wie die API-Controller auf. Sie nehmen nicht den HTTP-Umweg über die eigene API.
 - Login-Throttling (Rate Limiter) gilt für beide Logins.
 
@@ -80,7 +80,10 @@
 - E2-F2 Admin-Weboberfläche: Basis-Layout, Entkopplung `WarePflege`, Firewall `admin` + Login, Admin-Waren-CRUD → `E2-F2-admin.md`
 - E2-F3 Shop und Gast-Warenkorb: öffentliche Warenliste/Detail, Warenkorb-Seite (hinzufügen, entfernen, leeren, Tauschen, Badge im Header; keine Mengen) → `E2-F3-shop.md`
 - E2-F4 Bestellung im Web (Demo): Gast bestellt aus Session-Warenkorb (Start mit Sperre, Übersicht, Abschließen, Abbrechen, Bestätigung), nutzt Services aus E1-F9; keine Mail, keine Zahlung → `E2-F4-bestellung-web.md`
-- Später: Customer-Web-Login / Registrierung, Customer-Bestellseiten (Details in `E2-F1-frontend-setup.md`, „Später“)
+- E2-F5a Customer-Web-Auth: Entkopplung `App\Customer` von `App\Api`, Registrierung, E-Mail-Bestätigung, Login/Logout (`remember_me` 30 Tage), Passwort vergessen, Header, Fehlerseiten → `E2-F5a-customer-web-auth.md` (`E2-F5-customer-web-login.md` aufgeteilt, nur Hinweis)
+- E2-F5b Mein Konto: Profil, E-Mail-Änderung, Passwort, Konto löschen → `E2-F5b-customer-web-konto.md`
+- E2-F5c Customer-Warenkorb und -Bestellung im Web inkl. Übernahme beim Login → `E2-F5c-customer-web-warenkorb-bestellung.md`
+- Später: Bestellhistorie „Meine Bestellungen“ (API-Liste + Web-Seite), Folgestory noch nicht angelegt
 - Warenkorb-Seiten und Header nutzen Gast-Warenkorb (Session, Firewall `main`) und Merge beim Web-Login; Services `SessionWarenkorb`, `Übernahme` und Login-Listener liegen in `E1-F8-warenkorb.md` (nicht Epic 2)
 - Bestellungs-Seiten und Web-Controller für Gast (Session, `SessionBestellung`) und Customer, nutzen Services aus `E1-F9-bestellung.md`; Gast-Rate-Limiting (je IP) im Web-Controller
 
