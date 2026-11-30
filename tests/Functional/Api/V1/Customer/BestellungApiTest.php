@@ -28,7 +28,7 @@ final class BestellungApiTest extends WebTestCase
     use ProblemDetailsAssertionsTrait;
 
     private const string URI = '/api/v1/me/bestellungen';
-    private const string WARENKORB_URI = '/api/v1/me/warenkorb';
+    private const string WARENKORB_URI = '/api/v1/me/warenkoerbe';
     private const string JETZT = '2026-06-15 10:00:00';
     private const string UNBEKANNTE_ID = '0190a5c2-1111-7000-8000-000000000001';
 

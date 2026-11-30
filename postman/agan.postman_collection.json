@@ -3220,7 +3220,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkorb",
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3228,7 +3228,7 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkorb"
+                                "warenkoerbe"
                             ]
                         }
                     }
@@ -3269,7 +3269,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkorb/positionen",
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/positionen",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3277,7 +3277,7 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkorb",
+                                "warenkoerbe",
                                 "positionen"
                             ]
                         },
@@ -3317,7 +3317,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkorb/positionen/{{positionId}}",
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/positionen/{{positionId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3325,7 +3325,7 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkorb",
+                                "warenkoerbe",
                                 "positionen",
                                 "{{positionId}}"
                             ]
@@ -3356,7 +3356,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkorb",
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3364,7 +3364,7 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkorb"
+                                "warenkoerbe"
                             ]
                         }
                     }

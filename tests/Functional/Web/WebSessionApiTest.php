@@ -18,7 +18,7 @@ final class WebSessionApiTest extends WebTestCase
         $this->gastWarenkorbFuellen($client, [WareFactory::createOne()]);
         $client->request('GET', '/');
 
-        $client->request('GET', '/api/v1/me/warenkorb');
+        $client->request('GET', '/api/v1/me/warenkoerbe');
 
         self::assertResponseStatusCodeSame(401);
         self::assertCount(0, $client->getResponse()->headers->getCookies());

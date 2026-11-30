@@ -21,7 +21,7 @@ Als Käufer (angemeldeter Customer oder Gast) will ich Waren in meinen Warenkorb
 - [ ] Customer-Warenkorb: DB, REST-API unter `/api/v1`, JWT (Firewall `api`), keine Rollen
 - [ ] Customer-Warenkorb überlebt Logout und Gerätewechsel
 - [ ] Gast-Warenkorb: Symfony-Session (serverseitig, Firewall `main`, Web); kein Gast-Warenkorb in der DB
-- [ ] API komplett stateless: keine Session lesen, anlegen oder schreiben; `/me/warenkorb` und API-Login nutzen keine Session
+- [ ] API komplett stateless: keine Session lesen, anlegen oder schreiben; `/me/warenkoerbe` und API-Login nutzen keine Session
 - [ ] Keine Gast-API-Routen: JSON-API befüllt den Session-Gast-Warenkorb nie
 - [ ] Gast-Warenkorb bei reinen API-Clients hält der Client; keine Übernahme beim API-Login (kein `wareIds`, keine Session-Quelle)
 - [ ] Übernahme Session → DB-Warenkorb nur beim Web-Login (Login-Listener, Abschnitt 8)
@@ -77,10 +77,10 @@ Als Käufer (angemeldeter Customer oder Gast) will ich Waren in meinen Warenkorb
 
 ### 7. API / Doku (Customer-Warenkorb)
 - [ ] Routen (nur eigener Warenkorb über JWT-Customer, kein Voter, keine fremde ID in URL):
-  - `GET /api/v1/me/warenkorb` – anzeigen
-  - `POST /api/v1/me/warenkorb/positionen` – hinzufügen (Body: `wareId`); neu → 201, bereits vorhanden → 200
-  - `DELETE /api/v1/me/warenkorb/positionen/{id}` – entfernen; fremde/unbekannte ID → 404
-  - `DELETE /api/v1/me/warenkorb` – leeren
+  - `GET /api/v1/me/warenkoerbe` – anzeigen
+  - `POST /api/v1/me/warenkoerbe/positionen` – hinzufügen (Body: `wareId`); neu → 201, bereits vorhanden → 200
+  - `DELETE /api/v1/me/warenkoerbe/positionen/{id}` – entfernen; fremde/unbekannte ID → 404
+  - `DELETE /api/v1/me/warenkoerbe` – leeren
 - [ ] API-Login (E1-F2) bleibt unverändert: Body, Antwort `{token, refreshToken}`, keine Session
 - [ ] DTOs + Serializer-Gruppen, Fehler als Problem Details (E1-F2)
 - [ ] Ungültige `wareId` → 422; unbekannt → 404; 51. Position → 409 Problem Details
@@ -145,7 +145,7 @@ Als Käufer (angemeldeter Customer oder Gast) will ich Waren in meinen Warenkorb
 - Preis-Snapshot → bleibt; Abweichung im Warenkorb anzeigen
 - Summe → serverseitig nur in Cent; Frontend zeigt EUR
 - Summe aus Preis-Snapshot oder aktuellem Preis? → Snapshot, Abweichung nur als Hinweis (User 2026-11-27)
-- Warenkorb leeren → ja (`DELETE /api/v1/me/warenkorb`)
+- Warenkorb leeren → ja (`DELETE /api/v1/me/warenkoerbe`)
 - Ablauf → kein Ablauf, max. 50 Positionen
 - Limit 50: 51. Hinzufügen → 409 Problem Details (User 2026-11-27)
 - Statuscode idempotent → neu 201, vorhanden 200 (User 2026-11-27)
@@ -160,7 +160,7 @@ Als Käufer (angemeldeter Customer oder Gast) will ich Waren in meinen Warenkorb
 - Gäste im Web-Frontend → Warenkorb in der Symfony-Session (serverseitig, Firewall `main`); Session übersteht Login (Session-Migration); kein Gast-Warenkorb in der DB (User 2026-11-27)
 - Customer → Warenkorb in der DB, überlebt Logout/Gerätewechsel (User 2026-11-27)
 - Web-Login → Session-Warenkorb wird in den DB-Warenkorb gemischt (Regeln wie Hinzufügen: idempotent, Limit 50, verkauft/gelöscht/unbekannt überspringen), danach Session-Warenkorb leeren (User 2026-11-27)
-- API (stateless, JWT) → keine Session für `/me/warenkorb`; Gast-Warenkorb bei reinen API-Clients hält der Client (User 2026-11-27)
+- API (stateless, JWT) → keine Session für `/me/warenkoerbe`; Gast-Warenkorb bei reinen API-Clients hält der Client (User 2026-11-27)
 - Umfang E1-F8 → kompletter Warenkorb: Session-Warenkorb (Gast) und DB-Warenkorb (Customer) inkl. Übernahme Session → DB beim Web-Login; Web-Seiten/Templates bleiben Epic 2 → User 2026-11-28
 - Login-Umfang → nur Web-Login-Merge in E1-F8, Service `Übernahme` (wiederverwendbar) → User 2026-11-28 (API-Login-Übernahme entfällt, siehe unten)
 - Wording → „Checkout“/„Bezahlung“ heißen überall „Bestellung“ → User 2026-11-28
@@ -194,7 +194,7 @@ keine
 
 ## Developer-Prompt
 ```text
-Ziel: E1-F8 umsetzen: DB-Warenkorb (API /api/v1/me/warenkorb), SessionWarenkorb, Service Übernahme, Web-Login-Listener (nur Service-/Integrationsebene).
+Ziel: E1-F8 umsetzen: DB-Warenkorb (API /api/v1/me/warenkoerbe), SessionWarenkorb, Service Übernahme, Web-Login-Listener (nur Service-/Integrationsebene).
 Vorgaben:
 - Application-Services ohne HTTP-/Session-Bezug (außer SessionWarenkorb); Controller und Listener nur dünn.
 - API bleibt stateless: keine Änderung am API-Login, keine Session-Nutzung unter /api.

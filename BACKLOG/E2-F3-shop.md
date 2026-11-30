@@ -64,7 +64,7 @@ Reihenfolge: C Shop → D Warenkorb. Basis-Layout, Flash-Bereich, Filter `preis`
 - [ ] C: Liste und Detail öffentlich, verkaufte/gelöschte fehlen, Detail verkauft/gelöscht/unbekannt 404, gesperrte „reserviert“, Detail zeigt alle Angaben, Sortierung Preis aufsteigend, Pagination
 - [ ] C: `/` setzt kein Session-Cookie
 - [ ] C: Hinzufügen ohne Turbo (Redirect mit Flash, Badge 1), mit Turbo-Stream (Content-Type `text/vnd.turbo-stream.html`, Ziel `warenkorb-badge`), ohne CSRF 403 (nicht im Warenkorb), doppelt, verkauft, unbekannt, Warenkorb voll
-- [ ] C: `GET /api/v1/me/warenkorb` mit Web-Session ohne JWT → `401`, kein Session-Cookie
+- [ ] C: `GET /api/v1/me/warenkoerbe` mit Web-Session ohne JWT → `401`, kein Session-Cookie
 - [ ] D: Seite (leer mit Shop-Link, Positionen und Summe, Preisabweichung, gesperrte mit Hinweis, verkaufte nicht verfügbar und nicht in Summe, kein „Zur Kasse“)
 - [ ] D: Entfernen (Redirect, Turbo-Stream ersetzt Inhalt + Badge, ohne CSRF 403), Leeren (mit/ohne CSRF)
 - [ ] D: Alternativen nur gleiche Version ohne aktuelle und ohne im Warenkorb liegende; gesperrte enthalten; Ware nicht im Warenkorb 404

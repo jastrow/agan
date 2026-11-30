@@ -26,8 +26,8 @@ final class WarenkorbApiTest extends WebTestCase
     use AuthenticatedClientTrait;
     use ProblemDetailsAssertionsTrait;
 
-    private const string URI = '/api/v1/me/warenkorb';
-    private const string POSITIONEN_URI = '/api/v1/me/warenkorb/positionen';
+    private const string URI = '/api/v1/me/warenkoerbe';
+    private const string POSITIONEN_URI = '/api/v1/me/warenkoerbe/positionen';
 
     public function testAddingWareCreatesPositionWithSnapshotAndReturns201WithCart(): void
     {

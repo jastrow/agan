@@ -100,10 +100,10 @@ final class ApiAccessTest extends WebTestCase
      * @var list<array{string, string, list<string>}>
      */
     private const array WARENKORB_OPERATIONS = [
-        ['get', '/api/v1/me/warenkorb', ['200', '401']],
-        ['post', '/api/v1/me/warenkorb/positionen', ['200', '201', '401', '404', '409', '422']],
-        ['delete', '/api/v1/me/warenkorb/positionen/{id}', ['204', '401', '404']],
-        ['delete', '/api/v1/me/warenkorb', ['204', '401']],
+        ['get', '/api/v1/me/warenkoerbe', ['200', '401']],
+        ['post', '/api/v1/me/warenkoerbe/positionen', ['200', '201', '401', '404', '409', '422']],
+        ['delete', '/api/v1/me/warenkoerbe/positionen/{id}', ['204', '401', '404']],
+        ['delete', '/api/v1/me/warenkoerbe', ['204', '401']],
     ];
 
     /**

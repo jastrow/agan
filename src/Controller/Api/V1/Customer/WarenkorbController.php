@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Warenkorb')]
-#[Route(path: '/api/v1/me/warenkorb', name: 'api_v1_me_warenkorb_')]
+#[Route(path: '/api/v1/me/warenkoerbe', name: 'api_v1_me_warenkoerbe_')]
 final readonly class WarenkorbController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (application/problem+json, type '
