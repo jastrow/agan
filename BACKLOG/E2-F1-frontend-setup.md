@@ -129,7 +129,7 @@ Bereits getroffene Entscheidungen gelten weiter.
 - Login-Throttling Web wie API: 5 Versuche / 15 min je E-Mail + IP
 - Seiten Login, Logout, Registrierung; Registrierung nutzt denselben Application-Service wie die API
 - Bestätigungsseiten aus E1-F2 (`/registrierung/bestaetigen`, `/passwort-zuruecksetzen`), ersetzen `frontend_links.yaml`
-- Bestellseiten für Gast und Customer inkl. Gast-Rate-Limit je IP (E1-F9)
+- Bestellseiten für Gast inkl. Gast-Rate-Limit je IP (E1-F9) → `E2-F4-bestellung-web.md`; Customer-Bestellseiten erst mit dieser Story
 - Flash `warenkorb_uebernahme_abgelehnt` (E1-F8) anzeigen
 - Fehlerseiten 403, 404, 500
 - Name im Header: welches Feld (Optionen: E-Mail / Vorname + Nachname / Anzeigename)

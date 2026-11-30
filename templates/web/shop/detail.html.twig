@@ -3,6 +3,7 @@
 {% block title %}{{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }}{% endblock %}
 
 {% block body %}
+    {% set gesperrt = bestellung_laeuft() %}
     <div id="ware-detail">
         <h1>{{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }}</h1>
         {% if ware_reserviert(ware) %}<span class="badge text-bg-warning mb-2">reserviert</span>{% endif %}
@@ -17,7 +18,8 @@
             <dt class="col-sm-3">Beschreibung</dt><dd class="col-sm-9">{{ ware.beschreibung }}</dd>
             <dt class="col-sm-3">Preis</dt><dd class="col-sm-9">{{ ware.preis|preis }}</dd>
         </dl>
-        {{ include('web/shop/_in_warenkorb.html.twig', {ware: ware}, with_context = false) }}
+        {{ include('web/shop/_in_warenkorb.html.twig', {ware: ware, gesperrt: gesperrt}, with_context = false) }}
+        {% if gesperrt %}<p class="text-warning-emphasis mt-2">Der Warenkorb ist gesperrt, solange eine Bestellung läuft.</p>{% endif %}
         <p class="mt-3"><a href="{{ path('web_shop') }}">Zurück zum Shop</a></p>
     </div>
 {% endblock %}

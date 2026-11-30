@@ -122,4 +122,33 @@ final class WarenkorbSeiteTest extends WebTestCase
 
         self::assertStringNotContainsStringIgnoringCase('Zur Kasse', (string) $client->getResponse()->getContent());
     }
+
+    public function testBestellenNurMitPositionenUndMitDemoHinweis(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/warenkorb');
+        self::assertSelectorNotExists('form.bestellen');
+
+        $this->gastWarenkorbFuellen($client, [WareFactory::createOne()]);
+        $client->request('GET', '/warenkorb');
+
+        self::assertSelectorExists('form.bestellen[action="/bestellung/starten"] button');
+        self::assertSelectorTextContains('#warenkorb-inhalt', 'Nur Demo');
+        self::assertSelectorTextContains('#warenkorb-inhalt', '60 Minuten');
+    }
+
+    public function testLaufendeBestellungZeigtLinkStattButton(): void
+    {
+        $client = static::createClient();
+        $this->gastWarenkorbFuellen($client, [WareFactory::createOne()]);
+        $crawler = $client->request('GET', '/warenkorb');
+        $client->submit($crawler->filter('form.bestellen')->form());
+
+        $client->request('GET', '/warenkorb');
+
+        self::assertSelectorNotExists('form.bestellen');
+        self::assertSelectorExists('#warenkorb-inhalt a[href="/bestellung"]');
+        self::assertSelectorTextContains('#warenkorb-inhalt', 'Zur laufenden Bestellung');
+    }
 }

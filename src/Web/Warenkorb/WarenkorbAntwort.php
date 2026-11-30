@@ -19,6 +19,8 @@ use Twig\Environment;
  */
 final readonly class WarenkorbAntwort
 {
+    private const string GESPERRT_ROUTE = 'web_bestellung';
+
     public function __construct(
         private Environment $twig,
         private UrlGeneratorInterface $urlGenerator,
@@ -31,6 +33,10 @@ final readonly class WarenkorbAntwort
         string $fallbackRoute,
         ?WarenkorbAnsicht $inhalt = null,
     ): Response {
+        if ($meldung === WarenkorbMeldung::Gesperrt) {
+            return $this->alsRedirect(request: $request, meldung: $meldung, route: self::GESPERRT_ROUTE);
+        }
+
         if ($request->getPreferredFormat() === TurboBundle::STREAM_FORMAT) {
             $antwort = new Response($this->twig->render(name: 'web/warenkorb/aktion.stream.html.twig', context: [
                 'meldung' => $meldung,
@@ -54,9 +60,13 @@ final readonly class WarenkorbAntwort
         );
     }
 
-    /** Flash + Redirect 303 auf die Route (ohne Referer-Auswertung). */
+    /** Flash + Redirect 303 auf die Route (ohne Referer-Auswertung); bei Sperre immer auf die Bestellübersicht. */
     public function alsRedirect(Request $request, WarenkorbMeldung $meldung, string $route): RedirectResponse
     {
+        if ($meldung === WarenkorbMeldung::Gesperrt) {
+            $route = self::GESPERRT_ROUTE;
+        }
+
         return $this->redirect(
             request: $request,
             meldung: $meldung,

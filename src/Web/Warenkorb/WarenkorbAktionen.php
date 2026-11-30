@@ -16,6 +16,7 @@ use App\Warenkorb\Ansicht\WarenkorbAnsicht;
 use App\Warenkorb\SessionWarenkorb;
 use App\Warenkorb\UebernahmePosition;
 use App\Web\BestehendeSitzung;
+use App\Web\Bestellung\LaufendeGastBestellung;
 use App\Web\Seitenwahl;
 use Symfony\Component\Uid\Uuid;
 
@@ -28,6 +29,7 @@ final readonly class WarenkorbAktionen
         private SessionWarenkorb $warenkorb,
         private BestehendeSitzung $sitzung,
         private WareRepository $wareRepository,
+        private LaufendeGastBestellung $laufendeBestellung,
     ) {
     }
 
@@ -43,6 +45,10 @@ final readonly class WarenkorbAktionen
 
     public function hinzufuegen(Uuid $wareId): WarenkorbMeldung
     {
+        if ($this->laufendeBestellung->laeuft()) {
+            return WarenkorbMeldung::Gesperrt;
+        }
+
         try {
             return match ($this->warenkorb->hinzufuegen($wareId)) {
                 Hinzufuegeergebnis::Neu => WarenkorbMeldung::Hinzugefuegt,
@@ -67,6 +73,10 @@ final readonly class WarenkorbAktionen
 
     public function entfernen(Uuid $wareId): WarenkorbMeldung
     {
+        if ($this->laufendeBestellung->laeuft()) {
+            return WarenkorbMeldung::Gesperrt;
+        }
+
         if (!$this->sitzung->vorhanden()) {
             return WarenkorbMeldung::NichtImWarenkorb;
         }
@@ -76,6 +86,10 @@ final readonly class WarenkorbAktionen
 
     public function leeren(): WarenkorbMeldung
     {
+        if ($this->laufendeBestellung->laeuft()) {
+            return WarenkorbMeldung::Gesperrt;
+        }
+
         if ($this->sitzung->vorhanden()) {
             $this->warenkorb->leeren();
         }
@@ -128,6 +142,10 @@ final readonly class WarenkorbAktionen
     /** Legt erst die neue Ware hinzu und entfernt dann die alte; schlägt Ersteres fehl, bleibt die alte Position. */
     public function tauschen(Uuid $alt, Uuid $neu): WarenkorbMeldung
     {
+        if ($this->laufendeBestellung->laeuft()) {
+            return WarenkorbMeldung::Gesperrt;
+        }
+
         if (!$this->sitzung->vorhanden()) {
             return WarenkorbMeldung::NichtImWarenkorb;
         }

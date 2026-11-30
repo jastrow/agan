@@ -11,7 +11,9 @@ use App\Twig\WarenkorbFunktionen;
 use App\Warenkorb\Ansicht\AnsichtBauer;
 use App\Warenkorb\HinzufuegenRegel;
 use App\Warenkorb\SessionWarenkorb;
+use App\Repository\BestellungRepository;
 use App\Web\BestehendeSitzung;
+use App\Web\Bestellung\LaufendeGastBestellung;
 use App\Web\Warenkorb\WarenkorbAktionen;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\ClockInterface;
@@ -68,12 +70,23 @@ final class WarenkorbFunktionenTest extends KernelTestCase
 
     private function funktionen(RequestStack $stack): WarenkorbFunktionen
     {
+        $c = self::getContainer();
+
+        $laufende = new LaufendeGastBestellung(
+            new BestehendeSitzung($stack),
+            new GastBestellungSitzung($stack),
+            $c->get(BestellungRepository::class),
+            $c->get(ClockInterface::class),
+        );
+
         return new WarenkorbFunktionen(
             new WarenkorbAktionen(
                 $this->korb($stack),
                 new BestehendeSitzung($stack),
-                self::getContainer()->get(WareRepository::class),
+                $c->get(WareRepository::class),
+                $laufende,
             ),
+            $laufende,
         );
     }
 }

@@ -40,8 +40,14 @@ final readonly class LayoutFunktionen
             return [];
         }
 
-        /** @var array<string, list<string>> $meldungen */
-        $meldungen = $session->getFlashBag()->all();
+        // Nur Text-Meldungen: strukturierte Flash-Daten (z. B. Bestätigung) sind nie ein Alert.
+        $meldungen = [];
+        foreach ($session->getFlashBag()->all() as $typ => $eintraege) {
+            $texte = array_values(array_filter(array: $eintraege, callback: is_string(...)));
+            if ($texte !== []) {
+                $meldungen[$typ] = $texte;
+            }
+        }
 
         return $meldungen;
     }

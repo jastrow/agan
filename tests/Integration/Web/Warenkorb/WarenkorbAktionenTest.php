@@ -7,17 +7,21 @@ namespace App\Tests\Integration\Web\Warenkorb;
 use App\Bestellung\GastBestellungSitzung;
 use App\Repository\Seite;
 use App\Repository\WareRepository;
+use App\Tests\Factory\BestellungFactory;
 use App\Tests\Factory\VersionFactory;
 use App\Tests\Factory\WareFactory;
 use App\Warenkorb\Ansicht\AnsichtBauer;
 use App\Warenkorb\HinzufuegenRegel;
 use App\Warenkorb\SessionWarenkorb;
 use App\Web\BestehendeSitzung;
+use App\Repository\BestellungRepository;
+use App\Web\Bestellung\LaufendeGastBestellung;
 use App\Web\Seitenwahl;
 use App\Web\Warenkorb\WarenkorbAktionen;
 use App\Web\Warenkorb\WarenkorbMeldung;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -26,6 +30,8 @@ use Symfony\Component\Uid\Uuid;
 
 final class WarenkorbAktionenTest extends KernelTestCase
 {
+    use ClockSensitiveTrait;
+
     private Session $session;
 
     private RequestStack $stack;
@@ -262,6 +268,55 @@ final class WarenkorbAktionenTest extends KernelTestCase
         self::assertSame(2, $aktionen->anzahl());
     }
 
+    public function testLaufendeBestellungSperrtAlleVierAenderungenUndLaesstPositionenUnveraendert(): void
+    {
+        self::mockTime('2026-06-15 10:00:00');
+        $version = VersionFactory::createOne();
+        $alt = WareFactory::createOne(['version' => $version]);
+        $neu = WareFactory::createOne(['version' => $version]);
+        $weitere = WareFactory::createOne();
+        $aktionen = $this->aktionen();
+        $aktionen->hinzufuegen($alt->getId());
+        $this->bestellungLaeuft();
+
+        self::assertSame(WarenkorbMeldung::Gesperrt, $aktionen->hinzufuegen($weitere->getId()));
+        self::assertSame(WarenkorbMeldung::Gesperrt, $aktionen->entfernen($alt->getId()));
+        self::assertSame(WarenkorbMeldung::Gesperrt, $aktionen->tauschen($alt->getId(), $neu->getId()));
+        self::assertSame(WarenkorbMeldung::Gesperrt, $aktionen->leeren());
+
+        self::assertSame([$alt->getId()->toRfc4122()], $this->korbIds($aktionen));
+    }
+
+    public function testNachAblaufDerBestellungIstWarenkorbWiederAenderbar(): void
+    {
+        self::mockTime('2026-06-15 10:00:00');
+        $ware = WareFactory::createOne();
+        $aktionen = $this->aktionen();
+        $this->bestellungLaeuft();
+        self::assertSame(WarenkorbMeldung::Gesperrt, $aktionen->hinzufuegen($ware->getId()));
+
+        self::mockTime('2026-06-15 11:00:00');
+
+        self::assertSame(WarenkorbMeldung::Hinzugefuegt, $aktionen->hinzufuegen($ware->getId()));
+        self::assertSame(WarenkorbMeldung::Geleert, $aktionen->leeren());
+    }
+
+    public function testGesperrtHatWarnungstypUndText(): void
+    {
+        self::assertSame('warning', WarenkorbMeldung::Gesperrt->typ());
+        self::assertSame(
+            'Der Warenkorb ist gesperrt, solange eine Bestellung läuft.',
+            WarenkorbMeldung::Gesperrt->text(),
+        );
+    }
+
+    private function bestellungLaeuft(): void
+    {
+        $this->aktionen();
+        $bestellung = BestellungFactory::createOne();
+        (new GastBestellungSitzung($this->stack))->merken($bestellung->getId());
+    }
+
     /**
      * @return list<string>
      */
@@ -296,6 +351,18 @@ final class WarenkorbAktionenTest extends KernelTestCase
             new GastBestellungSitzung($this->stack),
         );
 
-        return new WarenkorbAktionen($korb, new BestehendeSitzung($this->stack), $repository);
+        $laufende = new LaufendeGastBestellung(
+            new BestehendeSitzung($this->stack),
+            new GastBestellungSitzung($this->stack),
+            $c->get(BestellungRepository::class),
+            $c->get(ClockInterface::class),
+        );
+
+        return new WarenkorbAktionen(
+            $korb,
+            new BestehendeSitzung($this->stack),
+            $repository,
+            $laufende,
+        );
     }
 }

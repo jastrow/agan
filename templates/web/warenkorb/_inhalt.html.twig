@@ -1,4 +1,5 @@
 <div id="warenkorb-inhalt">
+    {% set gesperrt = bestellung_laeuft() %}
     {% if ansicht.positionen is empty %}
         <p>Der Warenkorb ist leer.</p>
         <a href="{{ path('web_shop') }}" class="btn btn-primary">Weiter einkaufen</a>
@@ -21,25 +22,39 @@
                             {% if position.preisAbweichung %}
                                 <div class="text-warning-emphasis">Aktueller Preis: {{ position.aktuellerPreis is null ? '–' : position.aktuellerPreis|preis }}</div>
                             {% endif %}
-                            {% if position.verfuegbar %}
+                            {% if position.verfuegbar and not gesperrt %}
                                 <turbo-frame id="tauschen-{{ id }}"><a href="{{ path('web_warenkorb_alternativen', {id: id}) }}" aria-label="Variante tauschen: {{ bezeichnung }}">Variante tauschen</a></turbo-frame>
                             {% endif %}
                         </div>
                         <div class="text-end">
                             <div class="fw-bold">{{ position.preisSnapshot|preis }}</div>
-                            <form method="post" class="entfernen" action="{{ path('web_warenkorb_entfernen', {id: id}) }}">
-                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
-                                <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Entfernen: {{ bezeichnung }}">Entfernen</button>
-                            </form>
+                            {% if not gesperrt %}
+                                <form method="post" class="entfernen" action="{{ path('web_warenkorb_entfernen', {id: id}) }}">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Entfernen: {{ bezeichnung }}">Entfernen</button>
+                                </form>
+                            {% endif %}
                         </div>
                     </div>
                 </li>
             {% endfor %}
         </ul>
         <div id="warenkorb-summe" class="fs-5 mb-3">Summe: <strong>{{ ansicht.summe|preis }}</strong></div>
-        <form method="post" class="leeren" data-turbo-confirm="Warenkorb wirklich leeren?" action="{{ path('web_warenkorb_leeren') }}">
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
-            <button type="submit" class="btn btn-outline-secondary">Warenkorb leeren</button>
-        </form>
+        <p class="text-body-secondary">Nur Demo: keine Zahlung, keine Bestätigungsmail. Mit „Bestellen“ werden die Waren 60 Minuten für Sie gesperrt.</p>
+        {% if gesperrt %}
+            <p class="text-warning-emphasis">Der Warenkorb ist gesperrt, solange eine Bestellung läuft.</p>
+            <a href="{{ path('web_bestellung') }}" class="btn btn-primary mb-3">Zur laufenden Bestellung</a>
+        {% else %}
+            <form method="post" class="bestellen mb-3" action="{{ path('web_bestellung_starten') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('bestellung') }}" data-controller="csrf-protection">
+                <button type="submit" class="btn btn-primary">Bestellen</button>
+            </form>
+        {% endif %}
+        {% if not gesperrt %}
+            <form method="post" class="leeren" data-turbo-confirm="Warenkorb wirklich leeren?" action="{{ path('web_warenkorb_leeren') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
+                <button type="submit" class="btn btn-outline-secondary">Warenkorb leeren</button>
+            </form>
+        {% endif %}
     {% endif %}
 </div>

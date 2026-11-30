@@ -76,7 +76,8 @@
 - E2-F1 Installation + Grundkonfiguration: Twig, Form, AssetMapper, Stimulus, Turbo, Bootstrap, Firewall `main`-Gerüst, Swagger-UI → `E2-F1-frontend-setup.md`
 - E2-F2 Admin-Weboberfläche: Basis-Layout, Entkopplung `WarePflege`, Firewall `admin` + Login, Admin-Waren-CRUD → `E2-F2-admin.md`
 - E2-F3 Shop und Gast-Warenkorb: öffentliche Warenliste/Detail, Warenkorb-Seite (hinzufügen, entfernen, leeren, Tauschen, Badge im Header; keine Mengen) → `E2-F3-shop.md`
-- Später: Customer-Web-Login / Registrierung, Bestellseiten (Details in `E2-F1-frontend-setup.md`, „Später“)
+- E2-F4 Bestellung im Web (Demo): Gast bestellt aus Session-Warenkorb (Start mit Sperre, Übersicht, Abschließen, Abbrechen, Bestätigung), nutzt Services aus E1-F9; keine Mail, keine Zahlung → `E2-F4-bestellung-web.md`
+- Später: Customer-Web-Login / Registrierung, Customer-Bestellseiten (Details in `E2-F1-frontend-setup.md`, „Später“)
 - Warenkorb-Seiten und Header nutzen Gast-Warenkorb (Session, Firewall `main`) und Merge beim Web-Login; Services `SessionWarenkorb`, `Übernahme` und Login-Listener liegen in `E1-F8-warenkorb.md` (nicht Epic 2)
 - Bestellungs-Seiten und Web-Controller für Gast (Session, `SessionBestellung`) und Customer, nutzen Services aus `E1-F9-bestellung.md`; Gast-Rate-Limiting (je IP) im Web-Controller
 

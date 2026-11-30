@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bestellung{% endblock %}
+
+{% block head_meta %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
+
+{% block body %}
+    <h1>Bestellung</h1>
+    <p class="text-body-secondary">Nur Demo: keine Zahlung, keine Bestätigungsmail. Der Warenkorb ist gesperrt, bis die Bestellung abgeschlossen oder abgebrochen wird.</p>
+    <p id="bestellung-gesperrt-bis">Gesperrt bis: <strong>{{ bestellung.laeuftAbAm|date('d.m.Y H:i') }}</strong> Uhr</p>
+    <ul class="list-group mb-3">
+        {% for position in bestellung.positionen %}
+            {% set ware = position.ware %}
+            <li class="list-group-item" id="position-{{ ware.id.toRfc4122 }}">
+                <strong>{{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }}</strong>
+                <div>{{ ware.farbe.name }}, {{ ware.zustand.label }}</div>
+                <div>Warenkorb-Preis: {{ position.warenkorbPreis|preis }}</div>
+                <div class="fw-bold">Bestellpreis: {{ position.preis|preis }}</div>
+                {% if position.preis != position.warenkorbPreis %}
+                    <div class="text-warning-emphasis">Preis geändert: Es gilt der Bestellpreis.</div>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    <div id="bestellung-summe" class="fs-5 mb-3">Summe: <strong>{{ bestellung.summe|preis }}</strong></div>
+    <form method="post" action="{{ path('web_bestellung_abschliessen') }}" class="d-inline">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('bestellung') }}" data-controller="csrf-protection">
+        <button type="submit" class="btn btn-primary">Verbindlich bestellen</button>
+    </form>
+    <form method="post" action="{{ path('web_bestellung_abbrechen') }}" class="d-inline" data-turbo-confirm="Bestellung wirklich abbrechen?">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('bestellung') }}" data-controller="csrf-protection">
+        <button type="submit" class="btn btn-outline-danger">Abbrechen</button>
+    </form>
+{% endblock %}

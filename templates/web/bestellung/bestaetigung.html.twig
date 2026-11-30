@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bestellung abgeschlossen{% endblock %}
+
+{% block head_meta %}<meta name="turbo-cache-control" content="no-cache">{% endblock %}
+
+{% block body %}
+    <h1>Bestellung abgeschlossen</h1>
+    <p class="text-body-secondary">Nur Demo: keine Zahlung, keine Bestätigungsmail.</p>
+    <ul class="list-group mb-3">
+        {% for position in bestaetigung.positionen %}
+            <li class="list-group-item">
+                <strong>{{ position.bezeichnung }}</strong>
+                <div>{{ position.details }}</div>
+                <div class="fw-bold">{{ position.preis|preis }}</div>
+            </li>
+        {% endfor %}
+    </ul>
+    <div id="bestellung-summe" class="fs-5 mb-3">Summe: <strong>{{ bestaetigung.summe|preis }}</strong></div>
+    <a href="{{ path('web_shop') }}" class="btn btn-outline-primary">Weiter zum Shop</a>
+{% endblock %}

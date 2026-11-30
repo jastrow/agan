@@ -16,6 +16,7 @@ enum WarenkorbMeldung
     case Getauscht;
     case FremdeVersion;
     case TauschenVoll;
+    case Gesperrt;
 
     /** Bootstrap-Alert-Typ, zugleich Flash-Typ. */
     public function typ(): string
@@ -23,7 +24,7 @@ enum WarenkorbMeldung
         return match ($this) {
             self::Hinzugefuegt, self::Entfernt, self::Geleert, self::Getauscht => 'success',
             self::BereitsVorhanden => 'info',
-            self::NichtVerfuegbar, self::Voll, self::NichtImWarenkorb, self::TauschenVoll => 'warning',
+            self::NichtVerfuegbar, self::Voll, self::NichtImWarenkorb, self::TauschenVoll, self::Gesperrt => 'warning',
             self::FremdeVersion => 'danger',
         };
     }
@@ -41,6 +42,7 @@ enum WarenkorbMeldung
             self::Getauscht => 'Die Ware wurde getauscht.',
             self::FremdeVersion => 'Getauscht werden kann nur gegen eine Variante derselben Version.',
             self::TauschenVoll => 'Der Warenkorb ist voll. Zum Tauschen zuerst eine Position entfernen.',
+            self::Gesperrt => 'Der Warenkorb ist gesperrt, solange eine Bestellung läuft.',
         };
     }
 }

@@ -11,3 +11,4 @@ framework:
             - logout
             - ware_loeschen
             - warenkorb
+            - bestellung

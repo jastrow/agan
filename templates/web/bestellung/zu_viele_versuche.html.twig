@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Zu viele Versuche{% endblock %}
+
+{% block body %}
+    <h1>Zu viele Versuche</h1>
+    <p>Es wurden zu viele Bestellungen gestartet. Bitte in etwa {{ minuten }} {{ minuten == 1 ? 'Minute' : 'Minuten' }} erneut versuchen.</p>
+    <a href="{{ path('web_warenkorb') }}" class="btn btn-primary">Zum Warenkorb</a>
+{% endblock %}

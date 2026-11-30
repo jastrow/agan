@@ -22,6 +22,9 @@ final class BestellRoutenTest extends KernelTestCase
 
         $bestellPfade = [];
         foreach ($router->getRouteCollection() as $name => $route) {
+            if (!str_starts_with($route->getPath(), '/api')) {
+                continue;
+            }
             $controller = $route->getDefault('_controller');
             $istBestellRoute = str_contains($route->getPath(), 'bestell')
                 || (\is_string($controller) && str_contains($controller, 'Bestellung'));

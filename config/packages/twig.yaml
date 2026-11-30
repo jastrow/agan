@@ -1,6 +1,9 @@
 twig:
     file_name_pattern: '*.twig'
     form_themes: ['bootstrap_5_layout.html.twig']
+    # Anzeige in deutscher Ortszeit; gespeichert wird weiter in UTC.
+    date:
+        timezone: Europe/Berlin
 
 when@test:
     twig:

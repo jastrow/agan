@@ -3,6 +3,7 @@
 {% block title %}Variante tauschen{% endblock %}
 
 {% block body %}
+    {% set gesperrt = bestellung_laeuft() %}
     <turbo-frame id="tauschen-{{ id }}">
         <h2 class="fs-5">Varianten zu {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} ({{ ware.farbe.name }})</h2>
         <a href="{{ path('web_warenkorb') }}" data-turbo-frame="_top" class="d-inline-block mb-2">Abbrechen</a>
@@ -21,10 +22,14 @@
                             </div>
                             <div class="text-end">
                                 <div class="fw-bold">{{ ware.preis|preis }}</div>
-                                <form method="post" data-turbo-frame="_top" action="{{ path('web_warenkorb_tauschen', {alt: id, neu: neu}) }}">
-                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
-                                    <button type="submit" class="btn btn-primary btn-sm" aria-label="Tauschen: {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} {{ ware.farbe.name }}">Tauschen</button>
-                                </form>
+                                {% if gesperrt %}
+                                    <span class="text-body-secondary small">Gesperrt (Bestellung läuft)</span>
+                                {% else %}
+                                    <form method="post" data-turbo-frame="_top" action="{{ path('web_warenkorb_tauschen', {alt: id, neu: neu}) }}">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
+                                        <button type="submit" class="btn btn-primary btn-sm" aria-label="Tauschen: {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} {{ ware.farbe.name }}">Tauschen</button>
+                                    </form>
+                                {% endif %}
                             </div>
                         </div>
                     </li>

@@ -1,4 +1,8 @@
-<form method="post" action="{{ path('web_warenkorb_hinzufuegen', {id: ware.id.toRfc4122}) }}">
-    <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
-    <button type="submit" class="btn btn-primary btn-sm" aria-label="In den Warenkorb: {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} {{ ware.farbe.name }}">In den Warenkorb</button>
-</form>
+{% if gesperrt %}
+    <button type="button" class="btn btn-primary btn-sm" disabled title="Der Warenkorb ist gesperrt, solange eine Bestellung läuft." aria-label="In den Warenkorb (gesperrt): {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} {{ ware.farbe.name }}">In den Warenkorb</button>
+{% else %}
+    <form method="post" action="{{ path('web_warenkorb_hinzufuegen', {id: ware.id.toRfc4122}) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
+        <button type="submit" class="btn btn-primary btn-sm" aria-label="In den Warenkorb: {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} {{ ware.farbe.name }}">In den Warenkorb</button>
+    </form>
+{% endif %}

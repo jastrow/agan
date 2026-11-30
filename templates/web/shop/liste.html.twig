@@ -3,7 +3,11 @@
 {% block title %}Shop{% endblock %}
 
 {% block body %}
+    {% set gesperrt = bestellung_laeuft() %}
     <h1>Shop</h1>
+    {% if gesperrt %}
+        <p class="text-warning-emphasis">Der Warenkorb ist gesperrt, solange eine Bestellung läuft.</p>
+    {% endif %}
 
     <nav id="shop-sortierung" class="nav nav-pills mb-3" aria-label="Sortierung">
         {% for option in sortierungen %}
@@ -26,7 +30,7 @@
                             {% if ware_reserviert(ware) %}<span class="badge text-bg-warning mb-2">reserviert</span>{% endif %}
                             <div class="d-flex gap-2 align-items-center">
                                 <a href="{{ path('web_shop_detail', {id: id}) }}" class="btn btn-outline-secondary btn-sm">Details</a>
-                                {{ include('web/shop/_in_warenkorb.html.twig', {ware: ware}, with_context = false) }}
+                                {{ include('web/shop/_in_warenkorb.html.twig', {ware: ware, gesperrt: gesperrt}, with_context = false) }}
                             </div>
                         </div>
                     </div>

@@ -44,6 +44,19 @@ final class LayoutFunktionenTest extends KernelTestCase
         self::assertSame([], $funktionen->flashMeldungen());
     }
 
+    public function testFlashMeldungenIgnoriertNichtStringWerte(): void
+    {
+        $session = new Session(new MockArraySessionStorage());
+        $session->getFlashBag()->add('info', 'Text');
+        $session->getFlashBag()->add('bestellung_bestaetigung', ['summe' => 1]);
+        $request = new Request();
+        $request->setSession($session);
+        $stack = new RequestStack();
+        $stack->push($request);
+
+        self::assertSame(['info' => ['Text']], (new LayoutFunktionen($stack, new MockClock()))->flashMeldungen());
+    }
+
     public function testWareReserviertIstWahrBisZumAblaufzeitpunkt(): void
     {
         $clock = new MockClock('2026-06-15 10:00:00');
