@@ -6,6 +6,7 @@ namespace App\Security;
 
 use App\Entity\Customer;
 use App\Security\Exception\AccountNotActive;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -15,13 +16,22 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 final readonly class CustomerChecker implements UserCheckerInterface
 {
+    public function __construct(
+        #[Autowire('%kernel.environment%')]
+        private string $environment,
+    ) {
+    }
+
     public function checkPreAuth(UserInterface $user): void
     {
         if (!$user instanceof Customer) {
             return;
         }
 
-        if ($user->isVerified() && !$user->isDeleted()) {
+        $demoAusserhalbDev = 'dev' !== $this->environment
+            && \in_array($user->getUserIdentifier(), DemoZugang::CUSTOMER_IDS, true);
+
+        if (!$demoAusserhalbDev && $user->isVerified() && !$user->isDeleted()) {
             return;
         }
 
