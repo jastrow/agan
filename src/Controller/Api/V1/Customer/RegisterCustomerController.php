@@ -10,20 +10,17 @@ use App\Api\V1\Response\ProfileResponse;
 use App\Customer\CustomerRegistration;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Serializer\SerializerInterface;
 
 #[OA\Tag(name: 'Customer')]
 final readonly class RegisterCustomerController
 {
-    public function __construct(
-        private CustomerRegistration $customerRegistration,
-        private SerializerInterface $serializer,
-    ) {
+    public function __construct(private CustomerRegistration $customerRegistration)
+    {
     }
 
     #[Route(path: '/api/v1/customers', name: 'api_v1_customers_register', methods: ['POST'])]
@@ -41,14 +38,12 @@ final readonly class RegisterCustomerController
         status: Response::HTTP_TOO_MANY_REQUESTS,
         description: 'Mehr als 3 Registrierungen pro Stunde (application/problem+json, Header Retry-After)',
     )]
+    #[Serialize(code: Response::HTTP_CREATED)]
     public function __invoke(
         #[MapRequestPayload(acceptFormat: 'json')] RegisterCustomerRequest $request,
-    ): JsonResponse {
+    ): ProfileResponse {
         $customer = $this->customerRegistration->register($request);
 
-        return JsonResponse::fromJsonString(
-            data: $this->serializer->serialize(data: ProfileResponse::fromCustomer($customer), format: 'json'),
-            status: Response::HTTP_CREATED,
-        );
+        return ProfileResponse::fromCustomer($customer);
     }
 }

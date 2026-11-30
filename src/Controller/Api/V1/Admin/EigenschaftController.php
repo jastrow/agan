@@ -8,10 +8,11 @@ use App\Api\MapAdminPayload;
 use App\Api\OpenApi\ProblemResponse;
 use App\Api\OpenApi\SeitenAntwort;
 use App\Api\V1\ApiResponder;
-use App\Api\V1\Request\Admin\ListFilterQuery;
 use App\Api\V1\Request\Admin\EigenschaftRequest;
+use App\Api\V1\Request\Admin\ListFilterQuery;
 use App\Api\V1\Request\PaginationQuery;
 use App\Api\V1\Response\Admin\EigenschaftResponse;
+use App\Api\V1\Response\SeitenResponse;
 use App\Entity\Eigenschaft;
 use App\Repository\EigenschaftRepository;
 use App\Ware\Pflege\EigenschaftPflege;
@@ -21,6 +22,7 @@ use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -29,6 +31,7 @@ use Symfony\Component\Uid\Uuid;
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
 #[Route(path: '/api/v1/admin/eigenschaften', name: 'api_v1_admin_eigenschaften_')]
+#[Serialize]
 final readonly class EigenschaftController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -53,8 +56,8 @@ final readonly class EigenschaftController
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ListFilterQuery $filter = new ListFilterQuery(),
-    ): Response {
-        return $this->responder->seite(
+    ): SeitenResponse {
+        return SeitenResponse::aus(
             seite: $this->repository->findeSeite(
                 page: $pagination->page,
                 limit: $pagination->limit,
@@ -73,9 +76,9 @@ final readonly class EigenschaftController
     )]
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Eigenschaft unbekannt')]
-    public function show(Uuid $id): Response
+    public function show(Uuid $id): EigenschaftResponse
     {
-        return $this->responder->json(EigenschaftResponse::fromEntity($this->finden($id)));
+        return EigenschaftResponse::fromEntity($this->finden($id));
     }
 
     #[Route(path: '', name: 'create', methods: ['POST'])]
@@ -121,12 +124,12 @@ final readonly class EigenschaftController
         . '(type /problems/eigenschaft-datentyp-gesperrt)',
     )]
     #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
-    public function update(Uuid $id, #[MapAdminPayload] EigenschaftRequest $request): Response
+    public function update(Uuid $id, #[MapAdminPayload] EigenschaftRequest $request): EigenschaftResponse
     {
         $eigenschaft = $this->findenAktiv($id);
         $this->pflege->aendern(eigenschaft: $eigenschaft, request: $request);
 
-        return $this->responder->json(EigenschaftResponse::fromEntity($eigenschaft));
+        return EigenschaftResponse::fromEntity($eigenschaft);
     }
 
     #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]

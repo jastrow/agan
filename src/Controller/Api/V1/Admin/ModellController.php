@@ -12,6 +12,7 @@ use App\Api\V1\Request\Admin\ListFilterQuery;
 use App\Api\V1\Request\Admin\ModellRequest;
 use App\Api\V1\Request\PaginationQuery;
 use App\Api\V1\Response\Admin\ModellResponse;
+use App\Api\V1\Response\SeitenResponse;
 use App\Entity\Modell;
 use App\Repository\ModellRepository;
 use App\Ware\Pflege\ModellPflege;
@@ -21,6 +22,7 @@ use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -29,6 +31,7 @@ use Symfony\Component\Uid\Uuid;
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
 #[Route(path: '/api/v1/admin/modelle', name: 'api_v1_admin_modelle_')]
+#[Serialize]
 final readonly class ModellController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -53,8 +56,8 @@ final readonly class ModellController
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ListFilterQuery $filter = new ListFilterQuery(),
-    ): Response {
-        return $this->responder->seite(
+    ): SeitenResponse {
+        return SeitenResponse::aus(
             seite: $this->repository->findeSeite(
                 page: $pagination->page,
                 limit: $pagination->limit,
@@ -73,9 +76,9 @@ final readonly class ModellController
     )]
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Modell unbekannt')]
-    public function show(Uuid $id): Response
+    public function show(Uuid $id): ModellResponse
     {
-        return $this->responder->json(ModellResponse::fromEntity($this->finden($id)));
+        return ModellResponse::fromEntity($this->finden($id));
     }
 
     #[Route(path: '', name: 'create', methods: ['POST'])]
@@ -116,12 +119,12 @@ final readonly class ModellController
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Modell unbekannt oder gelöscht')]
     #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
-    public function update(Uuid $id, #[MapAdminPayload] ModellRequest $request): Response
+    public function update(Uuid $id, #[MapAdminPayload] ModellRequest $request): ModellResponse
     {
         $modell = $this->findenAktiv($id);
         $this->pflege->aendern(modell: $modell, request: $request);
 
-        return $this->responder->json(ModellResponse::fromEntity($modell));
+        return ModellResponse::fromEntity($modell);
     }
 
     #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]

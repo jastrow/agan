@@ -12,15 +12,17 @@ use App\Api\V1\Request\Admin\ListFilterQuery;
 use App\Api\V1\Request\Admin\VersionRequest;
 use App\Api\V1\Request\PaginationQuery;
 use App\Api\V1\Response\Admin\VersionResponse;
+use App\Api\V1\Response\SeitenResponse;
 use App\Entity\Version;
 use App\Repository\VersionRepository;
-use App\Ware\Pflege\VersionPflege;
 use App\Ware\Pflege\StammdatenPflege;
+use App\Ware\Pflege\VersionPflege;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -29,6 +31,7 @@ use Symfony\Component\Uid\Uuid;
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
 #[Route(path: '/api/v1/admin/versionen', name: 'api_v1_admin_versionen_')]
+#[Serialize]
 final readonly class VersionController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -53,8 +56,8 @@ final readonly class VersionController
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ListFilterQuery $filter = new ListFilterQuery(),
-    ): Response {
-        return $this->responder->seite(
+    ): SeitenResponse {
+        return SeitenResponse::aus(
             seite: $this->repository->findeSeite(
                 page: $pagination->page,
                 limit: $pagination->limit,
@@ -73,9 +76,9 @@ final readonly class VersionController
     )]
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Version unbekannt')]
-    public function show(Uuid $id): Response
+    public function show(Uuid $id): VersionResponse
     {
-        return $this->responder->json(VersionResponse::fromEntity($this->finden($id)));
+        return VersionResponse::fromEntity($this->finden($id));
     }
 
     #[Route(path: '', name: 'create', methods: ['POST'])]
@@ -116,12 +119,12 @@ final readonly class VersionController
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Version unbekannt oder gelöscht')]
     #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
-    public function update(Uuid $id, #[MapAdminPayload] VersionRequest $request): Response
+    public function update(Uuid $id, #[MapAdminPayload] VersionRequest $request): VersionResponse
     {
         $version = $this->findenAktiv($id);
         $this->pflege->aendern(version: $version, request: $request);
 
-        return $this->responder->json(VersionResponse::fromEntity($version));
+        return VersionResponse::fromEntity($version);
     }
 
     #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]

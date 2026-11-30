@@ -19,13 +19,27 @@ Neue Komponenten nur nach Rückfrage (siehe `CLAUDE.md`).
 - Vor eigener Infrastruktur (Cache, Locks, Queues, HTTP-Client, Mailer, Scheduler) prüfen, ob eine Symfony-Komponente das abdeckt. Ist sie nicht im Tech-Stack → Rückfrage.
 
 ## Konventionen
-- PHP-Attribute für Framework-Metadaten: `#[Route]`, `#[MapRequestPayload]`, `#[MapQueryString]`, `#[IsGranted]`, `#[Assert\...]`, `#[AsCommand]`, `#[AsEventListener]`, `#[AsAlias]`, `#[AsTaggedItem]`, `#[Autoconfigure]`.
+- PHP-Attribute für Framework-Metadaten: `#[Route]`, `#[MapRequestPayload]`, `#[MapQueryString]`, `#[Serialize]`, `#[IsGranted]`, `#[Assert\...]`, `#[AsCommand]`, `#[AsEventListener]`, `#[AsAlias]`, `#[AsTaggedItem]`, `#[Autoconfigure]`.
 - Routing per `#[Route]`. YAML-Routing nur für Vendor-Routen (z. B. `config/routes/nelmio_api_doc.yaml`).
 - Autowiring und Autoconfiguration nutzen. Konstruktor-Typ-Hints. Sonst `#[Autowire]` (Parameter, Env) oder `#[Target]` (mehrere Implementierungen). YAML-Service-Definition nur als letzter Ausweg.
 - Controller schlank, Logik in Services. Bevorzugt `final readonly` Klassen mit `__invoke` und Konstruktor-Injection. `AbstractController` nur, wenn dessen Helfer gebraucht werden.
-- Ausnahme CRUD-Ressourcen: Actions einer Ressource mit gemeinsamen Abhängigkeiten (Liste, Detail, Anlegen, Ändern, Löschen) dürfen in einem Controller je Ressource zusammengefasst werden (`final readonly`, je Action eine Methode mit eigenem `#[Route]`, Pfad-/Namenspräfix auf Klassenebene). Actions bleiben dünn (laden → Service → Responder). Kein generischer Basis-Controller.
+- Ausnahme CRUD-Ressourcen: Actions einer Ressource mit gemeinsamen Abhängigkeiten (Liste, Detail, Anlegen, Ändern, Löschen) dürfen in einem Controller je Ressource zusammengefasst werden (`final readonly`, je Action eine Methode mit eigenem `#[Route]`, Pfad-/Namenspräfix auf Klassenebene). Actions bleiben dünn (laden → Service → DTO per `#[Serialize]` bzw. `ApiResponder`). Kein generischer Basis-Controller.
 - API-Pfade unter `/api/v1/...`. Eigene Controller + DTOs, keine API Platform.
 - Request-Daten per `#[MapRequestPayload]` / `#[MapQueryString]` an DTOs binden (Serializer + Validator). Kein manuelles `json_decode()`.
+- Antworten mit Body bei festem Status und festen Headern: `#[Serialize]` (`Symfony\Component\HttpKernel\Attribute\Serialize`, ab Symfony 8.1) auf die Action. Die Action gibt das Response-DTO zurück (Rückgabetyp = DTO, nicht `Response`).
+  - Status per `code:` (Default 200), Serializer-Gruppen per `context: [AbstractNormalizer::GROUPS => [SerializerGruppen::KATALOG]]`.
+  - Gleicher Kontext für alle DTO-Actions eines Controllers → `#[Serialize]` einmal an der Klasse, sonst an der Methode.
+    - Ein Attribut an der Methode hat Vorrang vor dem an der Klasse.
+    - Actions, die selbst eine `Response` liefern (`created()`, `noContent()`), sind davon nicht betroffen.
+  - Seitenlisten geben ein `SeitenResponse` zurück.
+  - Im Controller kein `SerializerInterface::serialize()` + `JsonResponse::fromJsonString()` von Hand.
+  - Format kommt aus `_format` der Route (Default `json`). API-Routen haben kein `{_format}`.
+  - Nicht geeignet, dann über `ApiResponder`:
+    - Header, die von Laufzeitwerten abhängen (201 mit `Location` → `created()`)
+    - Status, der vom Ergebnis abhängt (z. B. Health 200/503)
+    - 204 ohne Body (`noContent()`)
+  - Fehler laufen weiter als Exception → Problem Details.
+  - Die OpenAPI-Doku (`#[OA\Response]` mit `Model` und Gruppen) bleibt an der Action.
 - Validierung per Validator (`#[Assert\...]`), Fehler → HTTP 422.
 - Zugriffsschutz per Security (Firewall, `access_control`, Voter). Web: Session + Form-Login. API: JWT, stateless.
 - Interfaces für austauschbare Abhängigkeiten (z. B. `App\Health\DatabaseHealthCheckInterface`), damit Tests sie ersetzen können.

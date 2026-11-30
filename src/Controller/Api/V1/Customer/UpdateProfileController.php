@@ -12,20 +12,17 @@ use App\Entity\Customer;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
-use Symfony\Component\Serializer\SerializerInterface;
 
 #[OA\Tag(name: 'Customer')]
 final readonly class UpdateProfileController
 {
-    public function __construct(
-        private ProfileUpdater $profileUpdater,
-        private SerializerInterface $serializer,
-    ) {
+    public function __construct(private ProfileUpdater $profileUpdater)
+    {
     }
 
     #[Route(path: '/api/v1/me', name: 'api_v1_me_update', methods: ['PATCH'])]
@@ -54,14 +51,13 @@ final readonly class UpdateProfileController
         status: Response::HTTP_TOO_MANY_REQUESTS,
         description: 'Mehr als 3 E-Mail-Änderungen pro Stunde (application/problem+json, Header Retry-After)',
     )]
+    #[Serialize]
     public function __invoke(
         #[CurrentUser] Customer $customer,
         #[MapRequestPayload(acceptFormat: 'json')] UpdateProfileRequest $request,
-    ): JsonResponse {
+    ): ProfileResponse {
         $this->profileUpdater->update(customer: $customer, request: $request);
 
-        return JsonResponse::fromJsonString(
-            $this->serializer->serialize(data: ProfileResponse::fromCustomer($customer), format: 'json'),
-        );
+        return ProfileResponse::fromCustomer($customer);
     }
 }

@@ -12,6 +12,7 @@ use App\Api\V1\Request\Admin\ListFilterQuery;
 use App\Api\V1\Request\Admin\NameRequest;
 use App\Api\V1\Request\PaginationQuery;
 use App\Api\V1\Response\Admin\StammdatumResponse;
+use App\Api\V1\Response\SeitenResponse;
 use App\Entity\Hersteller;
 use App\Repository\HerstellerRepository;
 use App\Ware\Pflege\StammdatenPflege;
@@ -20,6 +21,7 @@ use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -28,6 +30,7 @@ use Symfony\Component\Uid\Uuid;
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
 #[Route(path: '/api/v1/admin/hersteller', name: 'api_v1_admin_hersteller_')]
+#[Serialize]
 final readonly class HerstellerController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -50,8 +53,8 @@ final readonly class HerstellerController
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ListFilterQuery $filter = new ListFilterQuery(),
-    ): Response {
-        return $this->responder->seite(
+    ): SeitenResponse {
+        return SeitenResponse::aus(
             seite: $this->repository->findeSeite(
                 page: $pagination->page,
                 limit: $pagination->limit,
@@ -70,9 +73,9 @@ final readonly class HerstellerController
     )]
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Hersteller unbekannt')]
-    public function show(Uuid $id): Response
+    public function show(Uuid $id): StammdatumResponse
     {
-        return $this->responder->json(StammdatumResponse::fromEntity($this->finden($id)));
+        return StammdatumResponse::fromEntity($this->finden($id));
     }
 
     #[Route(path: '', name: 'create', methods: ['POST'])]
@@ -114,12 +117,12 @@ final readonly class HerstellerController
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Hersteller unbekannt oder gelöscht')]
     #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
-    public function update(Uuid $id, #[MapAdminPayload] NameRequest $request): Response
+    public function update(Uuid $id, #[MapAdminPayload] NameRequest $request): StammdatumResponse
     {
         $hersteller = $this->findenAktiv($id);
         $this->pflege->umbenennen(stammdatum: $hersteller, name: $request->name);
 
-        return $this->responder->json(StammdatumResponse::fromEntity($hersteller));
+        return StammdatumResponse::fromEntity($hersteller);
     }
 
     #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]

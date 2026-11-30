@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Api\V1;
 
-use App\Api\V1\Request\PaginationQuery;
-use App\Api\V1\Response\SeitenResponse;
-use App\Repository\Seite;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -15,7 +12,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Baut die JSON-Antworten der API (Serializer, Seiten, 201 mit Location, 204).
+ * Baut API-Antworten, die `#[Serialize]` nicht abdeckt: Status je nach Ergebnis, 201 mit Location, 204.
  */
 final readonly class ApiResponder
 {
@@ -36,27 +33,6 @@ final readonly class ApiResponder
             data: $this->serializer->serialize(data: $body, format: 'json', context: $context),
             status: $status,
         );
-    }
-
-    /**
-     * @template T of object
-     *
-     * @param Seite<T>          $seite
-     * @param callable(T): object $mapper
-     * @param list<string>        $gruppen
-     */
-    public function seite(
-        Seite $seite,
-        PaginationQuery $pagination,
-        callable $mapper,
-        array $gruppen = [],
-    ): JsonResponse {
-        return $this->json(body: new SeitenResponse(
-            items: array_map(callback: $mapper, array: $seite->items),
-            page: $pagination->page,
-            limit: $pagination->limit,
-            total: $seite->total,
-        ), status: Response::HTTP_OK, gruppen: $gruppen);
     }
 
     public function created(object $body, string $showRoute, Uuid $id): JsonResponse

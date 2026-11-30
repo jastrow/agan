@@ -15,9 +15,11 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Bestellung')]
@@ -58,15 +60,15 @@ final readonly class BestellungController
         schemaRef: self::WAREN_SCHEMA_REF,
     )]
     #[ProblemResponse(status: Response::HTTP_TOO_MANY_REQUESTS, description: self::TOO_MANY)]
-    public function starten(#[CurrentUser] Customer $customer): Response
+    #[Serialize(
+        code: Response::HTTP_CREATED,
+        context: [AbstractNormalizer::GROUPS => [SerializerGruppen::BESTELLUNG]],
+    )]
+    public function starten(#[CurrentUser] Customer $customer): BestellungResponse
     {
         $this->drosselung->start(BestellDrosselung::schluesselFuerCustomer($customer));
 
-        return $this->responder->json(
-            body: BestellungResponse::fromEntity($this->bestellung->starten($customer)),
-            status: Response::HTTP_CREATED,
-            gruppen: [SerializerGruppen::BESTELLUNG],
-        );
+        return BestellungResponse::fromEntity($this->bestellung->starten($customer));
     }
 
     #[Route(
@@ -95,15 +97,12 @@ final readonly class BestellungController
         schemaRef: self::WAREN_SCHEMA_REF,
     )]
     #[ProblemResponse(status: Response::HTTP_TOO_MANY_REQUESTS, description: self::TOO_MANY)]
-    public function abschliessen(#[CurrentUser] Customer $customer, Uuid $id): Response
+    #[Serialize(context: [AbstractNormalizer::GROUPS => [SerializerGruppen::BESTELLUNG]])]
+    public function abschliessen(#[CurrentUser] Customer $customer, Uuid $id): BestellungResponse
     {
         $this->drosselung->abschluss(BestellDrosselung::schluesselFuerCustomer($customer));
 
-        return $this->responder->json(
-            body: BestellungResponse::fromEntity($this->bestellung->abschliessen(customer: $customer, id: $id)),
-            status: Response::HTTP_OK,
-            gruppen: [SerializerGruppen::BESTELLUNG],
-        );
+        return BestellungResponse::fromEntity($this->bestellung->abschliessen(customer: $customer, id: $id));
     }
 
     #[Route(path: '/{id}', name: 'abbrechen', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]

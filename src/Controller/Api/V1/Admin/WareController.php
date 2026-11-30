@@ -12,6 +12,7 @@ use App\Api\V1\Request\Admin\WareRequest;
 use App\Api\V1\Request\Admin\WarenListFilterQuery;
 use App\Api\V1\Request\PaginationQuery;
 use App\Api\V1\Response\Admin\WareResponse;
+use App\Api\V1\Response\SeitenResponse;
 use App\Entity\Ware;
 use App\Repository\WareRepository;
 use App\Ware\Pflege\WarePflege;
@@ -21,6 +22,7 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -29,6 +31,7 @@ use Symfony\Component\Uid\Uuid;
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
 #[Route(path: '/api/v1/admin/waren', name: 'api_v1_admin_waren_')]
+#[Serialize]
 final readonly class WareController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -57,10 +60,10 @@ final readonly class WareController
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] WarenListFilterQuery $filter = new WarenListFilterQuery(),
-    ): Response {
+    ): SeitenResponse {
         $jetzt = $this->jetzt();
 
-        return $this->responder->seite(
+        return SeitenResponse::aus(
             seite: $this->repository->findeSeite(
                 page: $pagination->page,
                 limit: $pagination->limit,
@@ -80,11 +83,11 @@ final readonly class WareController
     )]
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Ware unbekannt')]
-    public function show(Uuid $id): Response
+    public function show(Uuid $id): WareResponse
     {
         $ware = $this->repository->findMitDetails($id) ?? throw new NotFoundHttpException();
 
-        return $this->responder->json(WareResponse::fromEntity(ware: $ware, jetzt: $this->jetzt()));
+        return WareResponse::fromEntity(ware: $ware, jetzt: $this->jetzt());
     }
 
     #[Route(path: '', name: 'create', methods: ['POST'])]
@@ -133,7 +136,7 @@ final readonly class WareController
     public function update(
         Uuid $id,
         #[MapAdminPayload(validationGroups: ['Default', WareRequest::GRUPPE_AENDERN])] WareRequest $request,
-    ): Response {
+    ): WareResponse {
         $ware = $this->findenAktiv($id);
         $this->pflege->aendern(
             ware: $ware,
@@ -143,7 +146,7 @@ final readonly class WareController
             ),
         );
 
-        return $this->responder->json(WareResponse::fromEntity(ware: $ware, jetzt: $this->jetzt()));
+        return WareResponse::fromEntity(ware: $ware, jetzt: $this->jetzt());
     }
 
     #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]

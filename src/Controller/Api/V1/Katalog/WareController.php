@@ -6,10 +6,10 @@ namespace App\Controller\Api\V1\Katalog;
 
 use App\Api\OpenApi\ProblemResponse;
 use App\Api\OpenApi\SeitenAntwort;
-use App\Api\V1\ApiResponder;
 use App\Api\V1\Request\Katalog\WarenKatalogQuery;
 use App\Api\V1\Request\PaginationQuery;
 use App\Api\V1\Response\Katalog\KatalogWareResponse;
+use App\Api\V1\Response\SeitenResponse;
 use App\Api\V1\SerializerGruppen;
 use App\Entity\Ware;
 use App\Repository\WareRepository;
@@ -18,18 +18,20 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Katalog')]
 #[Route(path: '/api/v1/waren', name: 'api_v1_katalog_waren_')]
+#[Serialize(context: [AbstractNormalizer::GROUPS => [SerializerGruppen::KATALOG]])]
 final readonly class WareController
 {
     public function __construct(
         private WareRepository $repository,
-        private ApiResponder $responder,
         private ClockInterface $clock,
     ) {
     }
@@ -71,10 +73,10 @@ final readonly class WareController
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] WarenKatalogQuery $query = new WarenKatalogQuery(),
-    ): Response {
+    ): SeitenResponse {
         $jetzt = $this->jetzt();
 
-        return $this->responder->seite(
+        return SeitenResponse::aus(
             seite: $this->repository->findeKatalogSeite(
                 page: $pagination->page,
                 limit: $pagination->limit,
@@ -89,7 +91,6 @@ final readonly class WareController
                 ware: $ware,
                 jetzt: $jetzt,
             ),
-            gruppen: [SerializerGruppen::KATALOG],
         );
     }
 
@@ -102,14 +103,11 @@ final readonly class WareController
         ),
     )]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Ware unbekannt oder gelöscht')]
-    public function show(Uuid $id): Response
+    public function show(Uuid $id): KatalogWareResponse
     {
         $ware = $this->repository->findAktivMitDetails($id) ?? throw new NotFoundHttpException();
 
-        return $this->responder->json(
-            body: KatalogWareResponse::fromEntity(ware: $ware, jetzt: $this->jetzt()),
-            gruppen: [SerializerGruppen::KATALOG],
-        );
+        return KatalogWareResponse::fromEntity(ware: $ware, jetzt: $this->jetzt());
     }
 
     private function jetzt(): \DateTimeImmutable
