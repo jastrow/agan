@@ -35,9 +35,12 @@ final readonly class ApiResponder
         );
     }
 
-    public function created(object $body, string $showRoute, Uuid $id): JsonResponse
+    /**
+     * @param list<string> $gruppen Serializer-Gruppen; leer = alle Properties
+     */
+    public function created(object $body, string $showRoute, Uuid $id, array $gruppen = []): JsonResponse
     {
-        $response = $this->json(body: $body, status: Response::HTTP_CREATED);
+        $response = $this->json(body: $body, status: Response::HTTP_CREATED, gruppen: $gruppen);
         $response->headers->set(
             key: 'Location',
             values: $this->urlGenerator->generate(

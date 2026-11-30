@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Warenkorb;
 
 use App\Entity\Customer;
+use App\Entity\Warenkorb;
 use App\Repository\BestellungRepository;
 use App\Repository\WareRepository;
 use App\Repository\WarenkorbRepository;
 use App\Warenkorb\Ansicht\AnsichtBauer;
+use App\Warenkorb\Ansicht\EigenerWarenkorb;
 use App\Warenkorb\Ansicht\WarenkorbAnsicht;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
@@ -90,7 +92,52 @@ final readonly class CustomerWarenkorb
 
     public function anzeigen(Customer $customer): WarenkorbAnsicht
     {
+        return $this->baueAnsicht(
+            customer: $customer,
+            warenkorb: $this->warenkorbRepository->findFuerCustomer($customer),
+        );
+    }
+
+    /** Lesend: legt keinen Warenkorb an; null, wenn keiner existiert. */
+    public function eigener(Customer $customer): ?EigenerWarenkorb
+    {
         $warenkorb = $this->warenkorbRepository->findFuerCustomer($customer);
+
+        return $warenkorb === null ? null : $this->eigenerAus(customer: $customer, warenkorb: $warenkorb);
+    }
+
+    /** null bei fremder oder unbekannter ID. */
+    public function eigenerMitId(Customer $customer, Uuid $warenkorbId): ?EigenerWarenkorb
+    {
+        $warenkorb = $this->warenkorbRepository->findFuerCustomer($customer);
+        if ($warenkorb === null || !$warenkorb->getId()->equals($warenkorbId)) {
+            return null;
+        }
+
+        return $this->eigenerAus(customer: $customer, warenkorb: $warenkorb);
+    }
+
+    /** @return bool true, wenn der Warenkorb neu angelegt wurde */
+    public function anlegen(Customer $customer): bool
+    {
+        return $this->warenkorbRepository->legeAnFallsFehlt($customer);
+    }
+
+    public function gehoertCustomer(Customer $customer, Uuid $warenkorbId): bool
+    {
+        return $this->warenkorbRepository->gehoertCustomer(warenkorbId: $warenkorbId, customer: $customer);
+    }
+
+    private function eigenerAus(Customer $customer, Warenkorb $warenkorb): EigenerWarenkorb
+    {
+        return new EigenerWarenkorb(
+            id: $warenkorb->getId(),
+            ansicht: $this->baueAnsicht(customer: $customer, warenkorb: $warenkorb),
+        );
+    }
+
+    private function baueAnsicht(Customer $customer, ?Warenkorb $warenkorb): WarenkorbAnsicht
+    {
         $eintraege = [];
         foreach ($warenkorb?->getPositionen() ?? [] as $position) {
             $eintraege[] = [

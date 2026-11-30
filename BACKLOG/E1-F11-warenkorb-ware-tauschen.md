@@ -35,7 +35,7 @@ Als Käufer (angemeldeter Customer oder Gast) will ich im Warenkorb eine Ware ge
 ### 3. Hinweise für das Frontend (Epic 2, Twig/Turbo; keine Backend-Aufgabe)
 - [ ] Version der Position: `version` (Referenz mit ID) in `WarenkorbWareResponse`
 - [ ] Varianten: `GET /api/v1/waren?version=<id>` (Pagination beachten)
-- [ ] Tauschen Customer: zuerst `POST /api/v1/me/warenkoerbe/positionen` (neue Ware), dann `DELETE /api/v1/me/warenkoerbe/positionen/{id}` (alte Position)
+- [ ] Tauschen Customer: zuerst `POST /api/v1/me/warenkoerbe/{id}/positionen` (neue Ware), dann `DELETE /api/v1/me/warenkoerbe/{id}/positionen/{positionId}` (alte Position)
 - [ ] Tauschen Gast: `SessionWarenkorb::hinzufuegen`, dann `SessionWarenkorb::entfernen`
 - [ ] Erst hinzufügen, dann löschen: scheitert Hinzufügen (verkauft, bereits im Warenkorb), bleibt alte Position erhalten
 - [ ] Voller Warenkorb (50): Hinzufügen scheitert am Limit; Frontend erklärt das (Randfall, bewusst hingenommen)

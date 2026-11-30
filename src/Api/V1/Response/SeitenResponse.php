@@ -15,13 +15,13 @@ final readonly class SeitenResponse
      * @param list<object> $items
      */
     public function __construct(
-        #[Groups([SerializerGruppen::KATALOG])]
+        #[Groups([SerializerGruppen::KATALOG, SerializerGruppen::WARENKORB])]
         public array $items,
-        #[Groups([SerializerGruppen::KATALOG])]
+        #[Groups([SerializerGruppen::KATALOG, SerializerGruppen::WARENKORB])]
         public int $page,
-        #[Groups([SerializerGruppen::KATALOG])]
+        #[Groups([SerializerGruppen::KATALOG, SerializerGruppen::WARENKORB])]
         public int $limit,
-        #[Groups([SerializerGruppen::KATALOG])]
+        #[Groups([SerializerGruppen::KATALOG, SerializerGruppen::WARENKORB])]
         public int $total,
     ) {
     }

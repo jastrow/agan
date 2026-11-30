@@ -307,6 +307,56 @@ final class CustomerWarenkorbTest extends KernelTestCase
         }
     }
 
+    public function testEigenerOhneWarenkorbIstNullUndLegtNichtsAn(): void
+    {
+        self::assertNull($this->service()->eigener(CustomerFactory::createOne()));
+        self::assertSame(0, $this->anzahlWarenkoerbe());
+    }
+
+    public function testEigenerLiefertIdUndAnsicht(): void
+    {
+        $customer = CustomerFactory::createOne();
+        $korb = WarenkorbFactory::new()->fuer($customer)->mitWaren(WareFactory::createOne(['preis' => 1000]))->create();
+        $this->em()->clear();
+
+        $eigener = $this->service()->eigener($customer);
+
+        self::assertNotNull($eigener);
+        self::assertTrue($korb->getId()->equals($eigener->id));
+        self::assertCount(1, $eigener->ansicht->positionen);
+        self::assertSame(1000, $eigener->ansicht->summe);
+    }
+
+    public function testEigenerMitIdFremdeOderUnbekannteIdIstNull(): void
+    {
+        $meiner = CustomerFactory::createOne();
+        $fremder = CustomerFactory::createOne();
+        $meinKorb = WarenkorbFactory::new()->fuer($meiner)->create();
+        $fremderKorb = WarenkorbFactory::new()->fuer($fremder)->create();
+
+        self::assertNull($this->service()->eigenerMitId($meiner, $fremderKorb->getId()));
+        self::assertNull($this->service()->eigenerMitId($meiner, Uuid::v7()));
+        $eigener = $this->service()->eigenerMitId($meiner, $meinKorb->getId());
+        self::assertNotNull($eigener);
+        self::assertTrue($meinKorb->getId()->equals($eigener->id));
+    }
+
+    public function testAnlegenNeuTrueDannFalseGleicheId(): void
+    {
+        $customer = CustomerFactory::createOne();
+
+        self::assertTrue($this->service()->anlegen($customer));
+        $erste = $this->service()->eigener($customer);
+        self::assertFalse($this->service()->anlegen($customer));
+        $zweite = $this->service()->eigener($customer);
+
+        self::assertNotNull($erste);
+        self::assertNotNull($zweite);
+        self::assertTrue($erste->id->equals($zweite->id));
+        self::assertTrue($this->service()->gehoertCustomer($customer, $erste->id));
+        self::assertSame(1, $this->anzahlWarenkoerbe());
+    }
+
     private function service(): CustomerWarenkorb
     {
         return self::getContainer()->get(CustomerWarenkorb::class);

@@ -160,9 +160,12 @@ final class BestellungApiTest extends WebTestCase
         $spaeter = WareFactory::createOne();
         WarenkorbFactory::new()->fuer($customer)->mitWaren($bestellt)->create();
         $id = $this->startenUndId($client, $customer);
+        $client->request('POST', self::WARENKORB_URI, server: $this->bearerHeaderFor($customer));
+        $warenkorbId = $this->decodeJsonResponse($client)['id'];
+        self::assertIsString($warenkorbId);
         $client->jsonRequest(
             'POST',
-            self::WARENKORB_URI . '/positionen',
+            self::WARENKORB_URI . '/' . $warenkorbId . '/positionen',
             ['wareId' => $spaeter->getId()->toRfc4122()],
             $this->bearerHeaderFor($customer),
         );
@@ -176,7 +179,7 @@ final class BestellungApiTest extends WebTestCase
         self::assertSame('bestellt', $body['status']);
         self::assertIsString($body['abgeschlossenAm']);
         self::assertEmailCount(0);
-        $client->request('GET', self::WARENKORB_URI, server: $this->bearerHeaderFor($customer));
+        $client->request('GET', self::WARENKORB_URI . '/' . $warenkorbId, server: $this->bearerHeaderFor($customer));
         $korb = $this->decodeJsonResponse($client);
         self::assertSame(1, $korb['anzahl']);
         self::assertIsArray($korb['positionen']);

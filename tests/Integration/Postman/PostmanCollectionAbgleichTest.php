@@ -122,7 +122,7 @@ final class PostmanCollectionAbgleichTest extends KernelTestCase
         $leer = [
             'customerToken', 'customerRefreshToken', 'adminToken', 'adminRefreshToken',
             'warentypId', 'eigenschaftId', 'herstellerId', 'modellId', 'versionId', 'farbeId',
-            'wareId', 'wareRevision', 'customerId', 'positionId', 'bestellungId',
+            'wareId', 'wareRevision', 'customerId', 'warenkorbId', 'positionId', 'bestellungId',
             'verifyId', 'verifyPurpose', 'verifyNonce', 'verifyExpires', 'verifyToken', 'verifySignature',
             'resetToken',
         ];

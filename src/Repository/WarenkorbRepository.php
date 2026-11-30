@@ -42,12 +42,13 @@ final class WarenkorbRepository extends ServiceEntityRepository
     }
 
     /**
-     * Legt den Warenkorb bei Bedarf race-frei an und sperrt ihn (SELECT ... FOR UPDATE).
-     * Muss innerhalb einer Transaktion aufgerufen werden.
+     * Legt den Warenkorb race-frei an, falls er fehlt (INSERT ... ON CONFLICT DO NOTHING).
+     *
+     * @return bool true, wenn der Warenkorb neu angelegt wurde
      */
-    public function findOderLegeAnGesperrt(Customer $customer): Warenkorb
+    public function legeAnFallsFehlt(Customer $customer): bool
     {
-        $this->getEntityManager()->getConnection()->executeStatement(
+        $angelegt = $this->getEntityManager()->getConnection()->executeStatement(
             sql: 'INSERT INTO warenkorb (id, customer_id, angelegt_am) VALUES (:id, :customer, :am) '
             . 'ON CONFLICT (customer_id) DO NOTHING',
             params: [
@@ -56,6 +57,30 @@ final class WarenkorbRepository extends ServiceEntityRepository
                 'am' => $this->clock->now()->format('Y-m-d H:i:s'),
             ],
         );
+
+        return $angelegt === 1;
+    }
+
+    public function gehoertCustomer(Uuid $warenkorbId, Customer $customer): bool
+    {
+        $anzahl = $this->getEntityManager()
+            ->createQuery(
+                'SELECT COUNT(k.id) FROM ' . Warenkorb::class . ' k WHERE k.id = :id AND k.customer = :customer',
+            )
+            ->setParameter(key: 'id', value: $warenkorbId, type: UuidType::NAME)
+            ->setParameter(key: 'customer', value: $customer->getId(), type: UuidType::NAME)
+            ->getSingleScalarResult();
+
+        return (int) $anzahl > 0;
+    }
+
+    /**
+     * Legt den Warenkorb bei Bedarf race-frei an und sperrt ihn (SELECT ... FOR UPDATE).
+     * Muss innerhalb einer Transaktion aufgerufen werden.
+     */
+    public function findOderLegeAnGesperrt(Customer $customer): Warenkorb
+    {
+        $this->legeAnFallsFehlt($customer);
 
         $warenkorb = $this->getEntityManager()
             ->createQuery('SELECT k FROM ' . Warenkorb::class . ' k WHERE k.customer = :customer')

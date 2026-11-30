@@ -76,11 +76,13 @@ Als Käufer (angemeldeter Customer oder Gast) will ich Waren in meinen Warenkorb
 - [ ] Sperren freigeben: E1-F9
 
 ### 7. API / Doku (Customer-Warenkorb)
-- [ ] Routen (nur eigener Warenkorb über JWT-Customer, kein Voter, keine fremde ID in URL):
-  - `GET /api/v1/me/warenkoerbe` – anzeigen
-  - `POST /api/v1/me/warenkoerbe/positionen` – hinzufügen (Body: `wareId`); neu → 201, bereits vorhanden → 200
-  - `DELETE /api/v1/me/warenkoerbe/positionen/{id}` – entfernen; fremde/unbekannte ID → 404
-  - `DELETE /api/v1/me/warenkoerbe` – leeren
+- [ ] Routen (ersetzt durch E1-F15; nur eigener Warenkorb über JWT-Customer, kein Voter):
+  - `GET /api/v1/me/warenkoerbe` – Liste (E1-F15); `GET /api/v1/me/warenkoerbe/{id}` – anzeigen
+  - `POST /api/v1/me/warenkoerbe` – Warenkorb anlegen (idempotent, E1-F15)
+  - `POST /api/v1/me/warenkoerbe/{id}/positionen` – hinzufügen (Body: `wareId`); neu → 201, bereits vorhanden → 200
+  - `DELETE /api/v1/me/warenkoerbe/{id}/positionen/{positionId}` – entfernen; fremde/unbekannte ID → 404
+  - `DELETE /api/v1/me/warenkoerbe/{id}` – leeren (löscht Warenkorb nicht)
+  - Alte Pfade (`/me/warenkoerbe/positionen`, `DELETE /me/warenkoerbe`) entfernt
 - [ ] API-Login (E1-F2) bleibt unverändert: Body, Antwort `{token, refreshToken}`, keine Session
 - [ ] DTOs + Serializer-Gruppen, Fehler als Problem Details (E1-F2)
 - [ ] Ungültige `wareId` → 422; unbekannt → 404; 51. Position → 409 Problem Details
@@ -145,11 +147,11 @@ Als Käufer (angemeldeter Customer oder Gast) will ich Waren in meinen Warenkorb
 - Preis-Snapshot → bleibt; Abweichung im Warenkorb anzeigen
 - Summe → serverseitig nur in Cent; Frontend zeigt EUR
 - Summe aus Preis-Snapshot oder aktuellem Preis? → Snapshot, Abweichung nur als Hinweis (User 2026-11-27)
-- Warenkorb leeren → ja (`DELETE /api/v1/me/warenkoerbe`)
+- Warenkorb leeren → ja (ursprünglich `DELETE /api/v1/me/warenkoerbe`, ersetzt durch E1-F15: `DELETE /api/v1/me/warenkoerbe/{id}`)
 - Ablauf → kein Ablauf, max. 50 Positionen
 - Limit 50: 51. Hinzufügen → 409 Problem Details (User 2026-11-27)
 - Statuscode idempotent → neu 201, vorhanden 200 (User 2026-11-27)
-- Routen → wie Vorschlag; fremde Position-ID → 404 ohne Voter
+- Routen → wie Vorschlag (Pfade ersetzt durch E1-F15); fremde Position-ID → 404 ohne Voter
 - Optimistic Locking/Lock-Konflikte → nur bei der Bestellung, nicht im Warenkorb
 - Customer-Soft-Delete → Warenkorb leeren (Sperren freigeben mit E1-F9)
 - Admin-Sicht auf Warenkörbe → notiert, nicht umsetzen (nice to have); Admin greift zunächst nicht in Warenkörbe ein

@@ -101,9 +101,11 @@ final class ApiAccessTest extends WebTestCase
      */
     private const array WARENKORB_OPERATIONS = [
         ['get', '/api/v1/me/warenkoerbe', ['200', '401']],
-        ['post', '/api/v1/me/warenkoerbe/positionen', ['200', '201', '401', '404', '409', '422']],
-        ['delete', '/api/v1/me/warenkoerbe/positionen/{id}', ['204', '401', '404']],
-        ['delete', '/api/v1/me/warenkoerbe', ['204', '401']],
+        ['post', '/api/v1/me/warenkoerbe', ['200', '201', '401']],
+        ['get', '/api/v1/me/warenkoerbe/{id}', ['200', '401', '404']],
+        ['delete', '/api/v1/me/warenkoerbe/{id}', ['204', '401', '404']],
+        ['post', '/api/v1/me/warenkoerbe/{id}/positionen', ['200', '201', '401', '404', '409', '422']],
+        ['delete', '/api/v1/me/warenkoerbe/{id}/positionen/{positionId}', ['204', '401', '404']],
     ];
 
     /**

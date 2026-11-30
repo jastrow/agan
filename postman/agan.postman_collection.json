@@ -3197,6 +3197,94 @@
             },
             "item": [
                 {
+                    "name": "Warenkörbe auflisten",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                                    "    const j = pm.response.json();",
+                                    "    if (j.items && j.items.length > 0) {",
+                                    "        pm.environment.set(\"warenkorbId\", j.items[0].id);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "me",
+                                "warenkoerbe"
+                            ]
+                        },
+                        "description": "Listet die eigenen Warenkörbe. Speichert die ID des ersten Warenkorbs in warenkorbId, falls vorhanden."
+                    }
+                },
+                {
+                    "name": "Warenkorb anlegen",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Status 200 oder 201\", function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                                    "});",
+                                    "",
+                                    "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                                    "    const j = pm.response.json();",
+                                    "    pm.environment.set(\"warenkorbId\", j.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "me",
+                                "warenkoerbe"
+                            ]
+                        },
+                        "description": "Legt einen Warenkorb an (201) bzw. liefert den bestehenden (200). Speichert die ID in warenkorbId."
+                    }
+                },
+                {
                     "name": "Warenkorb anzeigen",
                     "event": [
                         {
@@ -3220,7 +3308,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe",
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/{{warenkorbId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3228,7 +3316,8 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkoerbe"
+                                "warenkoerbe",
+                                "{{warenkorbId}}"
                             ]
                         }
                     }
@@ -3269,7 +3358,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/positionen",
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/{{warenkorbId}}/positionen",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3278,6 +3367,7 @@
                                 "v1",
                                 "me",
                                 "warenkoerbe",
+                                "{{warenkorbId}}",
                                 "positionen"
                             ]
                         },
@@ -3290,7 +3380,7 @@
                                 }
                             }
                         },
-                        "description": "201 bei neuer Position, 200 wenn die Ware schon im Warenkorb liegt. Speichert die Positions-ID der Ware in positionId. Voraussetzung: wareId gesetzt (Katalog: Waren auflisten oder Waren-Pflege)."
+                        "description": "201 bei neuer Position, 200 wenn die Ware schon im Warenkorb liegt. Speichert die Positions-ID der Ware in positionId. Voraussetzung: wareId gesetzt (Katalog: Waren auflisten oder Waren-Pflege). Voraussetzung: warenkorbId gesetzt (Warenkorb anlegen oder auflisten)."
                     }
                 },
                 {
@@ -3317,7 +3407,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/positionen/{{positionId}}",
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/{{warenkorbId}}/positionen/{{positionId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3326,6 +3416,7 @@
                                 "v1",
                                 "me",
                                 "warenkoerbe",
+                                "{{warenkorbId}}",
                                 "positionen",
                                 "{{positionId}}"
                             ]
@@ -3356,7 +3447,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe",
+                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/{{warenkorbId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3364,7 +3455,8 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkoerbe"
+                                "warenkoerbe",
+                                "{{warenkorbId}}"
                             ]
                         }
                     }

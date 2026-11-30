@@ -11,6 +11,7 @@ use App\Tests\Factory\WareFactory;
 use App\Tests\Factory\WarenkorbFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Uid\Uuid;
 
 final class WarenkorbRepositoryTest extends KernelTestCase
 {
@@ -72,6 +73,39 @@ final class WarenkorbRepositoryTest extends KernelTestCase
             [$meiner->getId()->toRfc4122()],
         ));
         self::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM warenkorbposition'));
+    }
+
+    public function testLegeAnFallsFehltLiefertTrueNurBeimErstenMal(): void
+    {
+        $customer = CustomerFactory::createOne();
+
+        self::assertTrue($this->repository()->legeAnFallsFehlt($customer));
+        self::assertFalse($this->repository()->legeAnFallsFehlt($customer));
+        self::assertSame(
+            1,
+            (int) $this->em()->getConnection()->fetchOne(
+                'SELECT COUNT(*) FROM warenkorb WHERE customer_id = ?',
+                [$customer->getId()->toRfc4122()],
+            ),
+        );
+    }
+
+    public function testGehoertCustomerTrueFuerEigenen(): void
+    {
+        $customer = CustomerFactory::createOne();
+        $korb = WarenkorbFactory::new()->fuer($customer)->create();
+
+        self::assertTrue($this->repository()->gehoertCustomer($korb->getId(), $customer));
+    }
+
+    public function testGehoertCustomerFalseFuerFremdenUndUnbekannten(): void
+    {
+        $meiner = CustomerFactory::createOne();
+        $fremder = CustomerFactory::createOne();
+        $fremderKorb = WarenkorbFactory::new()->fuer($fremder)->create();
+
+        self::assertFalse($this->repository()->gehoertCustomer($fremderKorb->getId(), $meiner));
+        self::assertFalse($this->repository()->gehoertCustomer(Uuid::v7(), $meiner));
     }
 
     private function repository(): WarenkorbRepository
