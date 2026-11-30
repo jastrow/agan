@@ -2,7 +2,7 @@
 id: E1-F15
 titel: Warenkorb-API REST-konform (Liste bei GET, ID bei DELETE)
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F8
   - E1-F12
