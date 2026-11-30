@@ -4,52 +4,43 @@ declare(strict_types=1);
 
 namespace App\Customer\Exception;
 
-use App\Api\Problem\ProblemDetailsExceptionInterface;
-use App\Api\Problem\ProblemType;
-
 /**
- * Bestätigungslink abgelehnt; der Grund wird als eigener Problem-Typ (400) beantwortet.
+ * Bestätigungslink abgelehnt; der Grund steht in reason().
  */
-final class EmailVerificationFailed extends \RuntimeException implements ProblemDetailsExceptionInterface
+final class EmailVerificationFailed extends \RuntimeException
 {
-    private function __construct(private readonly ProblemType $problemType)
+    private function __construct(private readonly EmailVerificationFailureReason $reason, string $message)
     {
-        parent::__construct($problemType->title());
+        parent::__construct($message);
     }
 
     public static function invalidLink(): self
     {
-        return new self(ProblemType::VerificationLinkInvalid);
+        return new self(EmailVerificationFailureReason::InvalidLink, 'Bestätigungslink ungültig');
     }
 
     public static function expiredLink(): self
     {
-        return new self(ProblemType::VerificationLinkExpired);
+        return new self(EmailVerificationFailureReason::ExpiredLink, 'Bestätigungslink abgelaufen');
     }
 
-    /**
-     * Link war gültig, ist aber durch einen neueren Link, eine andere Adresse oder eine erfolgte Bestätigung überholt.
-     */
     public static function supersededLink(): self
     {
-        return new self(ProblemType::VerificationLinkSuperseded);
+        return new self(EmailVerificationFailureReason::SupersededLink, 'Bestätigungslink nicht mehr gültig');
     }
 
     public static function accountDeleted(): self
     {
-        return new self(ProblemType::VerificationAccountDeleted);
+        return new self(EmailVerificationFailureReason::AccountDeleted, 'Konto gelöscht');
     }
 
-    /**
-     * Ausstehende Adresse gehört inzwischen einem anderen (aktiven oder gelöschten) Konto.
-     */
     public static function emailAlreadyTaken(): self
     {
-        return new self(ProblemType::EmailAlreadyTaken);
+        return new self(EmailVerificationFailureReason::EmailAlreadyTaken, 'E-Mail bereits vergeben');
     }
 
-    public function getProblemType(): ProblemType
+    public function reason(): EmailVerificationFailureReason
     {
-        return $this->problemType;
+        return $this->reason;
     }
 }

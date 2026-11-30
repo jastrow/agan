@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Zugriff verweigert{% endblock %}
+
+{% block body %}
+    <h1>Zugriff verweigert</h1>
+    <p>Sie haben keine Berechtigung für diese Seite.</p>
+    <a href="{{ path('web_shop') }}" class="btn btn-primary">Zur Startseite</a>
+{% endblock %}

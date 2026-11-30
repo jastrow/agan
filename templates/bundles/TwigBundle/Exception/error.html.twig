@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Fehler {{ status_code }}{% endblock %}
+
+{% block body %}
+    <h1>Es ist ein Fehler aufgetreten</h1>
+    <p>Die Anfrage konnte nicht verarbeitet werden (Status {{ status_code }}).</p>
+    <a href="{{ path('web_shop') }}" class="btn btn-primary">Zur Startseite</a>
+{% endblock %}

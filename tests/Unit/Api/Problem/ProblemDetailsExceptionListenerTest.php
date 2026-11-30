@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Api\Problem;
 
+use App\Api\Problem\CustomerProblemMapper;
 use App\Api\Problem\ProblemDetailsErweiterungInterface;
 use App\Api\Problem\ProblemDetailsExceptionInterface;
 use App\Api\Problem\ProblemDetailsExceptionListener;
@@ -212,7 +213,8 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
             $exception,
         );
 
-        (new ProblemDetailsExceptionListener(new ProblemDetailsResponseFactory()))($event);
+        $factory = new ProblemDetailsResponseFactory();
+        (new ProblemDetailsExceptionListener($factory, new CustomerProblemMapper($factory)))($event);
 
         return $event;
     }

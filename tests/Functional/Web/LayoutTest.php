@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Web;
 
+use App\Tests\Factory\CustomerFactory;
+use App\Tests\Support\AdminWebLoginTrait;
+use App\Tests\Support\CustomerWebLoginTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class LayoutTest extends WebTestCase
 {
+    use AdminWebLoginTrait;
+    use CustomerWebLoginTrait;
+
     public function testNavbarEnthaeltShopUndAdminLink(): void
     {
         $client = static::createClient();
@@ -33,7 +39,7 @@ final class LayoutTest extends WebTestCase
         $client = static::createClient();
         $crawler = $client->request('GET', '/');
 
-        foreach (['/kasse', '/login', '/kunde'] as $teil) {
+        foreach (['/kasse', '/kunde'] as $teil) {
             self::assertCount(0, $crawler->filter(sprintf('nav a[href^="%s"]', $teil)), $teil);
         }
     }
@@ -62,5 +68,47 @@ final class LayoutTest extends WebTestCase
         $crawler = $client->request('GET', '/');
 
         self::assertCount(1, $crawler->filter('#flash-meldungen.container'));
+    }
+
+    public function testGastSiehtLoginUndRegistrieren(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/');
+
+        self::assertSelectorTextContains('nav.navbar a[href^="/login"]', 'Login');
+        self::assertSelectorTextContains('nav.navbar a[href="/registrierung"]', 'Registrieren');
+        self::assertSelectorNotExists('nav.navbar form[action="/logout"]');
+    }
+
+    public function testCustomerSiehtVorUndNachnameUndLogout(): void
+    {
+        $client = static::createClient();
+        CustomerFactory::new()->verified()->create([
+            'email' => 'max@example.com',
+            'firstName' => 'Max',
+            'lastName' => 'Muster',
+        ]);
+        $this->customerEinloggen($client, 'max@example.com');
+
+        $client->request('GET', '/');
+
+        self::assertSelectorTextContains('nav.navbar', 'Max Muster');
+        self::assertSelectorExists(
+            'nav.navbar form[action="/logout"] input[name="_csrf_token"][data-controller="csrf-protection"]',
+        );
+        self::assertSelectorNotExists('nav.navbar a[href^="/login"]');
+        self::assertSelectorNotExists('nav.navbar a[href="/registrierung"]');
+    }
+
+    public function testAdminLayoutZeigtKeineCustomerLinks(): void
+    {
+        $client = static::createClient();
+        $this->adminEinloggen($client);
+
+        $client->request('GET', '/admin/waren');
+
+        self::assertSelectorExists('nav.navbar form[action="/admin/logout"]');
+        self::assertSelectorNotExists('nav.navbar a[href^="/login"]');
+        self::assertSelectorNotExists('nav.navbar form[action="/logout"]');
     }
 }

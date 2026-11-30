@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Api\V1\Request;
 
 use App\Api\OpenApi\AllPropertiesOptional;
+use App\Customer\BirthdayParser;
+use App\Customer\ProfileChange;
 use App\Customer\Salutation;
 use App\Validator\Adult;
 use OpenApi\Attributes as OA;
@@ -61,4 +63,19 @@ final class UpdateProfileRequest
 
     #[OA\Property(description: 'Aktuelles Passwort; nur Pflicht bei Änderung der E-Mail-Adresse')]
     public string $currentPassword;
+
+    /**
+     * Nur nach erfolgreicher Validierung aufrufen; nicht gesendete Felder bleiben null.
+     */
+    public function zuEingabe(): ProfileChange
+    {
+        return new ProfileChange(
+            email: $this->email ?? null,
+            salutation: isset($this->salutation) ? Salutation::from($this->salutation) : null,
+            firstName: $this->firstName ?? null,
+            lastName: $this->lastName ?? null,
+            birthday: isset($this->birthday) ? BirthdayParser::parse($this->birthday) : null,
+            currentPassword: $this->currentPassword ?? null,
+        );
+    }
 }

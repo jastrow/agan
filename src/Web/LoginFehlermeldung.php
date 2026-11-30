@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Web\Admin;
+namespace App\Web;
 
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 
 /**
- * Deutsche Meldung zum letzten Login-Fehler; verrät nicht, ob Benutzername oder Passwort falsch war.
+ * Deutsche Meldung zum letzten Login-Fehler; verrät weder, ob Benutzername/E-Mail oder Passwort falsch war,
+ * noch etwas über den Kontostatus.
  */
 final readonly class LoginFehlermeldung
 {
-    public function fuer(?AuthenticationException $fehler): ?string
+    public function fuer(?AuthenticationException $fehler, string $standardText): ?string
     {
         if (null === $fehler) {
             return null;
@@ -32,6 +33,6 @@ final readonly class LoginFehlermeldung
             return 'Das Formular ist abgelaufen. Bitte erneut anmelden.';
         }
 
-        return 'Benutzername oder Passwort ist falsch.';
+        return $standardText;
     }
 }

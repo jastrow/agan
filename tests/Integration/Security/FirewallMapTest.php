@@ -42,6 +42,9 @@ final class FirewallMapTest extends KernelTestCase
         yield 'Web-Admin-Waren' => ['GET', '/admin/waren/x', 'admin', true];
         yield 'Web-Admin-Präfix ohne Slash-Grenze' => ['GET', '/administration', 'main', true];
         yield 'Web-Startseite' => ['GET', '/', 'main', true];
+        yield 'Web-Login' => ['GET', '/login', 'main', true];
+        yield 'Web-Logout' => ['POST', '/logout', 'main', true];
+        yield 'Web-Konto' => ['GET', '/konto', 'main', true];
         yield 'Web-Warenkorb' => ['GET', '/warenkorb', 'main', true];
     }
 

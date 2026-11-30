@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Api\V1\Request;
 
 use App\Customer\EmailVerificationPurpose;
+use App\Customer\VerificationLink;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -36,5 +37,17 @@ final readonly class VerifyEmailRequest
         #[Assert\NotBlank(message: 'Signatur fehlt')]
         public string $signature = '',
     ) {
+    }
+
+    public function zuEingabe(): VerificationLink
+    {
+        return new VerificationLink(
+            id: $this->id,
+            purpose: $this->purpose,
+            nonce: $this->nonce,
+            expires: $this->expires,
+            token: $this->token,
+            signature: $this->signature,
+        );
     }
 }

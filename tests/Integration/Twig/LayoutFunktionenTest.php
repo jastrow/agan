@@ -76,4 +76,29 @@ final class LayoutFunktionenTest extends KernelTestCase
 
         self::assertFalse($funktionen->wareReserviert(WareFactory::createOne()));
     }
+
+    public function testWarenkorbAblehnungenLiefertStrukturierteListeUndLaesstFlashMeldungenUnberuehrt(): void
+    {
+        $session = new Session(new MockArraySessionStorage());
+        $session->getFlashBag()->add('info', 'Text');
+        $session->getFlashBag()->add('warenkorb_uebernahme_abgelehnt', [['wareId' => 'abc', 'grund' => 'verkauft']]);
+        $request = new Request();
+        $request->setSession($session);
+        $stack = new RequestStack();
+        $stack->push($request);
+        $funktionen = new LayoutFunktionen($stack, new MockClock());
+
+        // Reihenfolge im Layout: Meldungen zuerst – die Ablehnungen dürfen dabei nicht verloren gehen.
+        self::assertSame(['info' => ['Text']], $funktionen->flashMeldungen());
+        self::assertSame([['wareId' => 'abc', 'grund' => 'verkauft']], $funktionen->warenkorbAblehnungen());
+        self::assertSame([], $funktionen->warenkorbAblehnungen());
+    }
+
+    public function testWarenkorbAblehnungenOhneSessionLiefertLeer(): void
+    {
+        $stack = new RequestStack();
+        $stack->push(new Request());
+
+        self::assertSame([], (new LayoutFunktionen($stack, new MockClock()))->warenkorbAblehnungen());
+    }
 }

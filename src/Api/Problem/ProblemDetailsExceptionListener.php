@@ -27,8 +27,10 @@ final readonly class ProblemDetailsExceptionListener
 {
     private const string API_PATH_PATTERN = '#^/api(/|$)#';
 
-    public function __construct(private ProblemDetailsResponseFactory $responseFactory)
-    {
+    public function __construct(
+        private ProblemDetailsResponseFactory $responseFactory,
+        private CustomerProblemMapper $customerProblemMapper,
+    ) {
     }
 
     public function __invoke(ExceptionEvent $event): void
@@ -98,7 +100,7 @@ final readonly class ProblemDetailsExceptionListener
      */
     private function domaenenProblem(\Throwable $exception): ?Response
     {
-        return match (true) {
+        return $this->customerProblemMapper->antwort($exception) ?? match (true) {
             $exception instanceof WareGesperrt => $this->responseFactory->fromProblemType(
                 problemType: ProblemType::WareGesperrt,
                 extensions: ['detail' => $exception->getMessage()],

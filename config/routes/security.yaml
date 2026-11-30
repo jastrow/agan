@@ -20,3 +20,8 @@ api_v1_admin_token_refresh:
 admin_logout:
     path: /admin/logout
     methods: [POST]
+
+# Ohne Controller: der Logout-Listener der Firewall `main` beantwortet diesen Pfad.
+web_logout:
+    path: /logout
+    methods: [POST]

@@ -12,7 +12,7 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class SecurityConfigurationTest extends KernelTestCase
 {
-    private const array ALLOWED_ACCESS_ATTRIBUTES = ['PUBLIC_ACCESS', 'IS_AUTHENTICATED_FULLY'];
+    private const array ALLOWED_ACCESS_ATTRIBUTES = ['PUBLIC_ACCESS', 'IS_AUTHENTICATED', 'IS_AUTHENTICATED_FULLY'];
 
     public function testRoleHierarchyIsEmpty(): void
     {
@@ -45,6 +45,41 @@ final class SecurityConfigurationTest extends KernelTestCase
         $lastRule = end($accessControlRules);
 
         self::assertSame(['path' => '^/api', 'roles' => 'IS_AUTHENTICATED_FULLY'], $lastRule);
+    }
+
+    public function testRememberMeCookieIst30TageSecureHttponlyLax(): void
+    {
+        $config = Yaml::parseFile(\dirname(__DIR__, 3) . '/config/packages/security.yaml');
+        self::assertIsArray($config);
+        $security = $config['security'];
+        self::assertIsArray($security);
+        $firewalls = $security['firewalls'];
+        self::assertIsArray($firewalls);
+        $main = $firewalls['main'];
+        self::assertIsArray($main);
+
+        self::assertSame(
+            ['lifetime' => 2592000, 'secure' => true, 'httponly' => true, 'samesite' => 'lax'],
+            array_intersect_key(
+                (array) $main['remember_me'],
+                array_flip(['lifetime', 'secure', 'httponly', 'samesite']),
+            ),
+        );
+    }
+
+    public function testKontoVerlangtAnmeldung(): void
+    {
+        $regeln = $this->accessControlRulesFromConfig();
+        $konto = array_values(array_filter(
+            $regeln,
+            static fn (mixed $r): bool => \is_array($r) && str_contains((string) $r['path'], '/konto'),
+        ));
+
+        self::assertCount(1, $konto);
+        self::assertSame('IS_AUTHENTICATED', ((array) $konto[0])['roles']);
+        // Muss vor der catch-all-Regel `^/api` stehen; diese bleibt die letzte.
+        $pfade = array_map(static fn (mixed $r): string => (string) ((array) $r)['path'], $regeln);
+        self::assertLessThan(array_search('^/api', $pfade, true), array_search('^/konto(/|$)', $pfade, true));
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
-use App\Api\V1\Request\VerifyEmailRequest;
 use App\Customer\Exception\EmailVerificationFailed;
 use App\Entity\Customer;
 use App\Repository\CustomerRepository;
@@ -38,20 +37,19 @@ final readonly class EmailVerificationConfirmer
     /**
      * @throws EmailVerificationFailed
      */
-    public function confirm(VerifyEmailRequest $request): void
+    public function confirm(VerificationLink $link): EmailVerificationPurpose
     {
-        $customer = $this->customerRepository->find(Uuid::fromString($request->id))
-            ?? throw EmailVerificationFailed::invalidLink();
-        $purpose = EmailVerificationPurpose::from($request->purpose);
+        $purpose = EmailVerificationPurpose::tryFrom($link->purpose) ?? throw EmailVerificationFailed::invalidLink();
+        $customer = $this->findCustomer($link->id) ?? throw EmailVerificationFailed::invalidLink();
 
         $this->validateSignedLink(
-            request: $request,
+            link: $link,
             customer: $customer,
             address: $this->addressToVerify(customer: $customer, purpose: $purpose),
         );
 
         $currentNonce = $customer->getVerificationNonce();
-        if ($currentNonce === null || !hash_equals(known_string: $currentNonce, user_string: $request->nonce)) {
+        if ($currentNonce === null || !hash_equals(known_string: $currentNonce, user_string: $link->nonce)) {
             throw EmailVerificationFailed::supersededLink();
         }
 
@@ -63,6 +61,13 @@ final readonly class EmailVerificationConfirmer
             EmailVerificationPurpose::Registration => $this->confirmRegistration($customer),
             EmailVerificationPurpose::EmailChange => $this->confirmEmailChange($customer),
         };
+
+        return $purpose;
+    }
+
+    private function findCustomer(string $id): ?Customer
+    {
+        return Uuid::isValid($id) ? $this->customerRepository->find(Uuid::fromString($id)) : null;
     }
 
     private function confirmRegistration(Customer $customer): void
@@ -108,11 +113,11 @@ final readonly class EmailVerificationConfirmer
         };
     }
 
-    private function validateSignedLink(VerifyEmailRequest $request, Customer $customer, string $address): void
+    private function validateSignedLink(VerificationLink $link, Customer $customer, string $address): void
     {
         try {
             $this->verifyEmailHelper->validateEmailConfirmationFromRequest(
-                request: Request::create($this->reconstructSignedUrl($request)),
+                request: Request::create($this->reconstructSignedUrl($link)),
                 userId: $customer->getId()->toRfc4122(),
                 userEmail: $address,
             );
@@ -128,18 +133,18 @@ final readonly class EmailVerificationConfirmer
     /**
      * Gleiche Basis-URL wie beim Erzeugen (DEFAULT_URI), sonst passt die Signatur nie.
      */
-    private function reconstructSignedUrl(VerifyEmailRequest $request): string
+    private function reconstructSignedUrl(VerificationLink $link): string
     {
         return $this->frontendUrlContext->run(
             fn (): string => $this->urlGenerator->generate(
                 name: self::VERIFICATION_ROUTE,
                 parameters: [
-                    'id' => $request->id,
-                    'purpose' => $request->purpose,
-                    'nonce' => $request->nonce,
-                    'expires' => $request->expires,
-                    'token' => $request->token,
-                    'signature' => $request->signature,
+                    'id' => $link->id,
+                    'purpose' => $link->purpose,
+                    'nonce' => $link->nonce,
+                    'expires' => $link->expires,
+                    'token' => $link->token,
+                    'signature' => $link->signature,
                 ],
                 referenceType: UrlGeneratorInterface::ABSOLUTE_URL,
             ),

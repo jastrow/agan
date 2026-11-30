@@ -10,3 +10,8 @@ modules:
         - Asserts
         - App\Tests\Support\Helper\AcceptanceDatenbank:
             test_token: _acceptance
+        - App\Tests\Support\Helper\Mailpit:
+            url: 'http://mailer:8025'
+            # Demo-Wert, nur dev (MP_UI_AUTH in compose.override.yaml)
+            username: login
+            password: 'login1234!'

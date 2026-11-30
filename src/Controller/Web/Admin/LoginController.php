@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Web\Admin;
 
-use App\Web\Admin\LoginFehlermeldung;
+use App\Web\LoginFehlermeldung;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -21,7 +21,10 @@ final class LoginController extends AbstractController
 
         return $this->render(view: 'admin/login.html.twig', parameters: [
             'letzterBenutzername' => $authenticationUtils->getLastUsername(),
-            'fehlermeldung' => $fehlermeldung->fuer($authenticationUtils->getLastAuthenticationError()),
+            'fehlermeldung' => $fehlermeldung->fuer(
+                fehler: $authenticationUtils->getLastAuthenticationError(),
+                standardText: 'Benutzername oder Passwort ist falsch.',
+            ),
         ]);
     }
 }

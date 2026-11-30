@@ -22,7 +22,18 @@
                     </li>
                     <li class="nav-item"><a class="nav-link" href="{{ path('admin_waren_liste') }}">Admin</a></li>
                 </ul>
-                {% block navbar_rechts %}{% endblock %}
+                {% block navbar_rechts %}
+                    {% if is_granted('IS_AUTHENTICATED') %}
+                        <span class="navbar-text me-3">{{ app.user.firstName }} {{ app.user.lastName }}</span>
+                        <form method="post" action="{{ path('web_logout') }}" class="d-flex">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Abmelden</button>
+                        </form>
+                    {% else %}
+                        <a class="nav-link" href="{{ path('web_login', {ziel: app.request.requestUri}) }}">Login</a>
+                        <a class="nav-link" href="{{ path('web_registrierung') }}">Registrieren</a>
+                    {% endif %}
+                {% endblock %}
             </div>
         </nav>
         {{ include('_flash_bereich.html.twig', {}, with_context = false) }}

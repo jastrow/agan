@@ -7,5 +7,6 @@
                 {{ include('_flash_meldung.html.twig', {typ: typ, meldung: meldung}, with_context = false) }}
             {% endfor %}
         {% endfor %}
+        {{ include('_warenkorb_ablehnungen.html.twig', {ablehnungen: warenkorb_ablehnungen()}, with_context = false) }}
     {% endif %}
 </div>

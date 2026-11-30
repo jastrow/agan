@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bestätigungsmail erneut senden{% endblock %}
+
+{% block body %}
+    <h1>Bestätigungsmail erneut senden</h1>
+    <p>Gib die E-Mail-Adresse ein, mit der du dich registriert hast.</p>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_rest(form) }}
+        <button type="submit" class="btn btn-primary">Bestätigungsmail senden</button>
+        <a href="{{ path('web_login') }}" class="btn btn-link">Zum Login</a>
+    {{ form_end(form) }}
+{% endblock %}

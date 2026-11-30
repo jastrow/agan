@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
-use App\Api\V1\Request\RegisterCustomerRequest;
+use App\Customer\Exception\EmailAlreadyTaken;
 use App\Entity\Customer;
 use App\Repository\CustomerRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
-use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 final readonly class CustomerRegistration
 {
@@ -23,36 +22,34 @@ final readonly class CustomerRegistration
     }
 
     /**
-     * @throws ValidationFailedException wenn die E-Mail zu einem aktiven Konto gehört
+     * @throws EmailAlreadyTaken wenn die E-Mail zu einem aktiven Konto gehört
      */
-    public function register(RegisterCustomerRequest $request): Customer
+    public function register(RegistrationInput $input): Customer
     {
-        $existingCustomer = $this->customerRepository->findOneByEmail($request->email);
+        $existingCustomer = $this->customerRepository->findOneByEmail($input->email);
         if ($existingCustomer !== null && !$existingCustomer->isDeleted()) {
-            throw EmailAlreadyTaken::violation();
+            throw new EmailAlreadyTaken();
         }
 
-        $passwordHash = $this->passwordHasherFactory->getPasswordHasher(Customer::class)->hash($request->password);
-        $salutation = Salutation::from($request->salutation);
-        $birthday = BirthdayParser::parse($request->birthday);
+        $passwordHash = $this->passwordHasherFactory->getPasswordHasher(Customer::class)->hash($input->password);
 
         if ($existingCustomer !== null) {
             $existingCustomer->reactivate(
                 passwordHash: $passwordHash,
-                salutation: $salutation,
-                firstName: $request->firstName,
-                lastName: $request->lastName,
-                birthday: $birthday,
+                salutation: $input->salutation,
+                firstName: $input->firstName,
+                lastName: $input->lastName,
+                birthday: $input->birthday,
             );
             $customer = $existingCustomer;
         } else {
             $customer = new Customer(
-                email: $request->email,
+                email: $input->email,
                 passwordHash: $passwordHash,
-                salutation: $salutation,
-                firstName: $request->firstName,
-                lastName: $request->lastName,
-                birthday: $birthday,
+                salutation: $input->salutation,
+                firstName: $input->firstName,
+                lastName: $input->lastName,
+                birthday: $input->birthday,
             );
             $this->entityManager->persist($customer);
         }
@@ -61,7 +58,7 @@ final readonly class CustomerRegistration
             $this->entityManager->flush();
         } catch (UniqueConstraintViolationException) {
             // Paralleler Request hat dieselbe E-Mail zwischen Prüfung und flush registriert.
-            throw EmailAlreadyTaken::violation();
+            throw new EmailAlreadyTaken();
         }
 
         $this->emailVerificationSender->sendForRegistration($customer);

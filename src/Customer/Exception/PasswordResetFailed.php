@@ -4,34 +4,28 @@ declare(strict_types=1);
 
 namespace App\Customer\Exception;
 
-use App\Api\Problem\ProblemDetailsExceptionInterface;
-use App\Api\Problem\ProblemType;
-
 /**
- * Reset-Token abgelehnt; der Grund wird als eigener Problem-Typ (400) beantwortet.
+ * Reset-Token abgelehnt; der Grund steht in reason().
  */
-final class PasswordResetFailed extends \RuntimeException implements ProblemDetailsExceptionInterface
+final class PasswordResetFailed extends \RuntimeException
 {
-    private function __construct(private readonly ProblemType $problemType)
+    private function __construct(private readonly PasswordResetFailureReason $reason, string $message)
     {
-        parent::__construct($problemType->title());
+        parent::__construct($message);
     }
 
-    /**
-     * Token unbekannt, manipuliert, bereits benutzt oder Konto inzwischen gelöscht bzw. unbestätigt.
-     */
     public static function invalidToken(): self
     {
-        return new self(ProblemType::ResetTokenInvalid);
+        return new self(PasswordResetFailureReason::InvalidToken, 'Reset-Token ungültig');
     }
 
     public static function expiredToken(): self
     {
-        return new self(ProblemType::ResetTokenExpired);
+        return new self(PasswordResetFailureReason::ExpiredToken, 'Reset-Token abgelaufen');
     }
 
-    public function getProblemType(): ProblemType
+    public function reason(): PasswordResetFailureReason
     {
-        return $this->problemType;
+        return $this->reason;
     }
 }

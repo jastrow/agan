@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Api\V1\Request;
 
+use App\Customer\BirthdayParser;
+use App\Customer\RegistrationInput;
 use App\Customer\Salutation;
 use App\Validator\Adult;
 use App\Validator\NewPassword;
@@ -44,5 +46,20 @@ final readonly class RegisterCustomerRequest
         ])]
         public string $birthday = '',
     ) {
+    }
+
+    /**
+     * Nur nach erfolgreicher Validierung aufrufen.
+     */
+    public function zuEingabe(): RegistrationInput
+    {
+        return new RegistrationInput(
+            email: $this->email,
+            password: $this->password,
+            salutation: Salutation::from($this->salutation),
+            firstName: $this->firstName,
+            lastName: $this->lastName,
+            birthday: BirthdayParser::parse($this->birthday),
+        );
     }
 }

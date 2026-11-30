@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bestätigung fehlgeschlagen{% endblock %}
+
+{% block body %}
+    <h1>Bestätigung fehlgeschlagen</h1>
+    <div class="alert alert-danger" role="alert">{{ text }}</div>
+    <p>
+        <a href="{{ path('web_bestaetigung_erneut_senden') }}">Bestätigungsmail erneut senden</a>
+    </p>
+{% endblock %}

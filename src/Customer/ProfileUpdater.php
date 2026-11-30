@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
-use App\Api\Problem\Violations;
-use App\Api\V1\Request\UpdateProfileRequest;
+use App\Customer\Exception\CurrentPasswordInvalid;
+use App\Customer\Exception\EmailAlreadyTaken;
+use App\Customer\Exception\EmailChangeLimitExceeded;
 use App\Entity\Customer;
 use App\Repository\CustomerRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
-use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
-use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 /**
  * Übernimmt die gesendeten Profilfelder. Eine echte E-Mail-Änderung wird erst nach allen Prüfungen
@@ -22,9 +21,6 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
  */
 final readonly class ProfileUpdater
 {
-    private const string PASSWORD_MISSING_MESSAGE = 'Aktuelles Passwort fehlt';
-    private const string PASSWORD_WRONG_MESSAGE = 'Aktuelles Passwort ist falsch';
-
     public function __construct(
         private EntityManagerInterface $entityManager,
         private CustomerRepository $customerRepository,
@@ -37,26 +33,23 @@ final readonly class ProfileUpdater
     }
 
     /**
-     * @throws TooManyRequestsHttpException bei mehr als der erlaubten Anzahl E-Mail-Änderungen
-     * @throws ValidationFailedException    bei fehlendem/falschem Passwort oder vergebener E-Mail
+     * @throws EmailChangeLimitExceeded bei mehr als der erlaubten Anzahl E-Mail-Änderungen
+     * @throws CurrentPasswordInvalid   bei fehlendem/falschem aktuellem Passwort
+     * @throws EmailAlreadyTaken        wenn die neue E-Mail vergeben ist
      */
-    public function update(Customer $customer, UpdateProfileRequest $request): void
+    public function update(Customer $customer, ProfileChange $change): void
     {
-        $newEmail = $this->requestedEmailChange(customer: $customer, request: $request);
+        $newEmail = $this->requestedEmailChange(customer: $customer, change: $change);
         if ($newEmail !== null) {
             $this->consumeEmailChangeLimit($customer);
-            $this->assertEmailChangeAllowed(customer: $customer, request: $request, newEmail: $newEmail);
+            $this->assertEmailChangeAllowed(customer: $customer, change: $change, newEmail: $newEmail);
         }
 
         $customer->updateProfile(
-            salutation: isset($request->salutation)
-                ? Salutation::from($request->salutation)
-                : $customer->getSalutation(),
-            firstName: $request->firstName ?? $customer->getFirstName(),
-            lastName: $request->lastName ?? $customer->getLastName(),
-            birthday: isset($request->birthday)
-                ? BirthdayParser::parse($request->birthday)
-                : $customer->getBirthday(),
+            salutation: $change->salutation ?? $customer->getSalutation(),
+            firstName: $change->firstName ?? $customer->getFirstName(),
+            lastName: $change->lastName ?? $customer->getLastName(),
+            birthday: $change->birthday ?? $customer->getBirthday(),
         );
 
         if ($newEmail === null) {
@@ -73,13 +66,13 @@ final readonly class ProfileUpdater
     /**
      * Gleiche Adresse in anderer Schreibweise ist keine Änderung (kein Passwort, keine Mail).
      */
-    private function requestedEmailChange(Customer $customer, UpdateProfileRequest $request): ?string
+    private function requestedEmailChange(Customer $customer, ProfileChange $change): ?string
     {
-        if (!isset($request->email)) {
+        if ($change->email === null) {
             return null;
         }
 
-        $normalizedEmail = EmailNormalizer::normalize($request->email);
+        $normalizedEmail = EmailNormalizer::normalize($change->email);
 
         return $normalizedEmail === $customer->getEmail() ? null : $normalizedEmail;
     }
@@ -91,9 +84,9 @@ final readonly class ProfileUpdater
             return;
         }
 
-        throw new TooManyRequestsHttpException(
-            max(0, $rateLimit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp()),
-        );
+        $retryAfterSeconds = $rateLimit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp();
+
+        throw new EmailChangeLimitExceeded(retryAfterSeconds: max(0, $retryAfterSeconds));
     }
 
     /**
@@ -101,21 +94,21 @@ final readonly class ProfileUpdater
      */
     private function assertEmailChangeAllowed(
         Customer $customer,
-        UpdateProfileRequest $request,
+        ProfileChange $change,
         string $newEmail,
     ): void {
-        $currentPassword = $request->currentPassword ?? '';
+        $currentPassword = $change->currentPassword ?? '';
         if ($currentPassword === '') {
-            throw Violations::single(field: 'currentPassword', message: self::PASSWORD_MISSING_MESSAGE);
+            throw CurrentPasswordInvalid::missing();
         }
 
         $passwordHasher = $this->passwordHasherFactory->getPasswordHasher(Customer::class);
         if (!$passwordHasher->verify(hashedPassword: $customer->getPassword(), plainPassword: $currentPassword)) {
-            throw Violations::single(field: 'currentPassword', message: self::PASSWORD_WRONG_MESSAGE);
+            throw CurrentPasswordInvalid::wrong();
         }
 
         if ($this->customerRepository->isEmailTaken($newEmail)) {
-            throw EmailAlreadyTaken::violation();
+            throw new EmailAlreadyTaken();
         }
     }
 }

@@ -56,7 +56,7 @@ final readonly class UpdateProfileController
         #[CurrentUser] Customer $customer,
         #[MapRequestPayload(acceptFormat: 'json')] UpdateProfileRequest $request,
     ): ProfileResponse {
-        $this->profileUpdater->update(customer: $customer, request: $request);
+        $this->profileUpdater->update(customer: $customer, change: $request->zuEingabe());
 
         return ProfileResponse::fromCustomer($customer);
     }
