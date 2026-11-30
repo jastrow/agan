@@ -1,0 +1,12 @@
+actor: AcceptanceTester
+modules:
+    enabled:
+        - WebDriver:
+            url: 'http://nginx:8088'
+            host: selenium
+            port: 4444
+            browser: chrome
+            window_size: 1280x1024
+        - Asserts
+        - App\Tests\Support\Helper\AcceptanceDatenbank:
+            test_token: _acceptance

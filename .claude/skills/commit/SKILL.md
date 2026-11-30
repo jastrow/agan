@@ -14,7 +14,7 @@ description: Commit-Vorgehen für dieses Projekt (Format der Commit-Message mit 
 1. `git status` und `git diff --stat` lesen. Nur Dateien committen, die zur Aufgabe gehören.
 2. Qualität grün: `.claude/scripts/gates.sh --check` meldet `AKTUELL` und `var/qa/gates.txt` ist grün; sonst `.claude/scripts/gates.sh` ausführen. Rot → nicht committen, User informieren.
 3. Keine Secrets und keine generierten Dateien:
-   - nicht: `.env.local`, `.env.*.local`, `config/jwt/*.pem`, `var/`, `vendor/`, `.phpunit.cache/`, `.phpcs-cache`, `.DS_Store`
+   - nicht: `.env.local`, `.env.*.local`, `config/jwt/*.pem`, `var/`, `vendor/`, `.phpunit.cache/`, `tests/_output/`, `tests/Support/_generated/`, `.phpcs-cache`, `.DS_Store`
    - `.env` / `.env.test` nur mit Defaults ohne echte Secrets.
 4. Bei Unsicherheit über einzelne Dateien: User fragen.
 

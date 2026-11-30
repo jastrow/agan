@@ -27,3 +27,22 @@ services:
       - ./docker/adminer/default-pgsql.php:/var/www/html/plugins-enabled/default-pgsql.php:ro
     depends_on:
       - database
+
+  # Acceptance-Tests (Codeception WebDriver): nur Dev. Port 4444 bleibt im Compose-Netz.
+  # standalone-chromium statt -chrome: Multi-Arch (amd64/arm64).
+  selenium:
+    image: selenium/standalone-chromium:4.54.0
+    shm_size: 2gb
+    ports:
+      # noVNC (Browser live ansehen) nur lokal
+      - "127.0.0.1:${SELENIUM_VNC_PORT:-7900}:7900"
+    healthcheck:
+      test: ["CMD", "/opt/bin/check-grid.sh", "--host", "0.0.0.0", "--port", "4444"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # Zusätzlicher Server auf 8088 (nur im Compose-Netz): APP_ENV=test, eigene Test-DB.
+  nginx:
+    volumes:
+      - ./docker/nginx/acceptance.conf:/etc/nginx/conf.d/acceptance.conf:ro

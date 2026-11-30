@@ -12,6 +12,8 @@ parameters:
         - public/
         - src/
         - tests/
+    excludePaths:
+        - tests/Support/_generated/
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
     doctrine:

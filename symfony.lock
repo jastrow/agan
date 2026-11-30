@@ -1,4 +1,7 @@
 {
+    "codeception/codeception": {
+        "version": "5.3.7"
+    },
     "dama/doctrine-test-bundle": {
         "version": "v8.8.0"
     },

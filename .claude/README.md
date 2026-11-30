@@ -29,7 +29,7 @@ Doku für Menschen; wird nicht automatisch in Agent-Kontexte geladen.
 - `code_style.md` – nur was phpcs nicht prüft (PSR-12 selbst prüft `phpcs.xml.dist`)
 
 ## Skripte / Hooks
-- `scripts/gates.sh` – Quality-Gates (test, stan, cs, audit, schema) einmal ausführen → `var/qa/gates.txt` mit Diff-Hash; `--check` prüft Aktualität
+- `scripts/gates.sh` – Quality-Gates (test = PHPUnit + Codeception-Acceptance, stan, cs, audit, schema; Selenium muss laufen) einmal ausführen → `var/qa/gates.txt` mit Diff-Hash; `--check` prüft Aktualität
 - `hooks/phpcbf.sh` – Auto-Fix PSR-12 nach Write/Edit im Agent `developer`
 - `settings.json` – (noch nicht angelegt) Vorschlag: Permission-Allowlist für Container-/Git-Lesebefehle, keine `bypassPermissions`
 

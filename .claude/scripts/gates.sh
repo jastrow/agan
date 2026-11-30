@@ -4,6 +4,7 @@
 #   .claude/scripts/gates.sh --check  → prüfen, ob var/qa/gates.txt zum aktuellen Code passt
 # Reviewer lesen nur var/qa/gates.txt und führen die Gates nicht selbst aus
 # (parallele Läufe teilen var/cache und app_test → Flake-Risiko).
+# composer test enthält Codeception-Acceptance: Dev-Dienst selenium muss laufen (docker compose up -d).
 set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1

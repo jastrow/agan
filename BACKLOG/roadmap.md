@@ -24,6 +24,7 @@
 - Aufräumen: Cronjob löscht abgelaufene Bestellungen und Warenkörbe, Admin „Sperre freigeben“, Löschkonzept → `E1-F10-aufraeumen-cronjob.md`
 - Warenkorb: Variante tauschen = Katalog-Filter `version` an `GET /api/v1/waren`; Tauschen im Frontend per Hinzufügen + Entfernen (E1-F8) → `E1-F11-warenkorb-ware-tauschen.md`
 - Postman: importierbare Collection + Environment für alle `/api/v1`-Endpunkte, JWT-Weitergabe per Script, öffentliche Demo-Zugänge (nur dev) → `E1-F12-postman.md`
+- Tests mit Codeception: TechStack-Erweiterung (CLAUDE.md, Rules), Installation, Acceptance-Suite (WebDriver), Integration in `composer test` und `gates.sh` → `E1-F13-codeception.md`
 
 **Status:** In Planung
 
@@ -49,6 +50,7 @@
 - **Definition of Done:**
   - Umsetzung nach TDD
   - PHPUnit grün
+  - Codeception Acceptance grün
   - PHPStan ohne Fehler
   - PHPCS (PSR-12) sauber
   - Review durch die Reviewer-Agents

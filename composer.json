@@ -40,6 +40,9 @@
         "symfonycasts/verify-email-bundle": "^1.18"
     },
     "require-dev": {
+        "codeception/codeception": "*",
+        "codeception/module-asserts": "*",
+        "codeception/module-webdriver": "*",
         "dama/doctrine-test-bundle": "*",
         "phpstan/phpstan": "*",
         "phpstan/phpstan-doctrine": "*",
@@ -101,11 +104,19 @@
             "@php bin/console --env=test lexik:jwt:generate-keypair --skip-if-exists"
         ],
         "test": [
+            "@test:phpunit",
+            "@test:codecept"
+        ],
+        "test:phpunit": [
             "@test-setup",
             "@php vendor/bin/phpunit"
         ],
+        "test:codecept": [
+            "@php vendor/bin/codecept run"
+        ],
         "stan": [
             "@php bin/console cache:warmup --env=dev",
+            "@php vendor/bin/codecept build",
             "@php vendor/bin/phpstan analyse --memory-limit=1G"
         ],
         "cs": "@php vendor/bin/phpcs",

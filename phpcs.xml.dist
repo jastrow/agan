@@ -20,4 +20,6 @@
     <!-- Auto-generierte Dateien -->
     <exclude-pattern>config/reference.php</exclude-pattern>
     <exclude-pattern>config/bundles.php</exclude-pattern>
+    <exclude-pattern>tests/Support/_generated/</exclude-pattern>
+    <exclude-pattern>tests/_output/</exclude-pattern>
 </ruleset>

@@ -31,3 +31,8 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+###> codeception/codeception ###
+/tests/_output/
+/tests/Support/_generated/
+###< codeception/codeception ###
