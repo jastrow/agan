@@ -60,7 +60,10 @@ final readonly class KatalogWareResponse
             eingestelltAm: $ware->getEingestelltAm()->format(\DATE_ATOM),
             locked: $ware->isGesperrt($jetzt),
             verkauft: $ware->isVerkauft(),
-            eigenschaftswerte: array_map(EigenschaftswertResponse::fromEntity(...), $ware->eigenschaftswerteNachName()),
+            eigenschaftswerte: array_map(
+                callback: EigenschaftswertResponse::fromEntity(...),
+                array: $ware->eigenschaftswerteNachName(),
+            ),
         );
     }
 }

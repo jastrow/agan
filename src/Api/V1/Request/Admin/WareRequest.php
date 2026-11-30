@@ -35,7 +35,7 @@ final readonly class WareRequest
         public string $zustand = '',
         #[Assert\NotNull(message: 'Preis fehlt')]
         #[Assert\PositiveOrZero(message: 'Der Preis darf nicht negativ sein.')]
-        #[Assert\LessThanOrEqual(Ware::PREIS_MAX, message: 'Der Preis darf höchstens 1.000.000 € betragen.')]
+        #[Assert\LessThanOrEqual(value: Ware::PREIS_MAX, message: 'Der Preis darf höchstens 1.000.000 € betragen.')]
         public ?int $preis = null,
         #[Assert\NotBlank(message: 'Beschreibung fehlt', normalizer: 'trim')]
         #[Assert\Length(max: 5000, maxMessage: 'Beschreibung darf höchstens {{ limit }} Zeichen lang sein')]
@@ -64,16 +64,16 @@ final readonly class WareRequest
         $werte = [];
         foreach ($this->eigenschaftswerte as $eintrag) {
             \assert($eintrag->wert !== null);
-            $werte[] = new EigenschaftswertEingabe($eintrag->eigenschaftId, $eintrag->wert);
+            $werte[] = new EigenschaftswertEingabe(eigenschaftId: $eintrag->eigenschaftId, wert: $eintrag->wert);
         }
 
         return new WareEingabe(
-            $this->versionId,
-            $this->farbeId,
-            Zustand::from($this->zustand),
-            $this->preis,
-            $this->beschreibung,
-            $werte,
+            versionId: $this->versionId,
+            farbeId: $this->farbeId,
+            zustand: Zustand::from($this->zustand),
+            preis: $this->preis,
+            beschreibung: $this->beschreibung,
+            eigenschaftswerte: $werte,
         );
     }
 }

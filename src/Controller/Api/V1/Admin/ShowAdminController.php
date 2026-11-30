@@ -23,7 +23,7 @@ final readonly class ShowAdminController
     {
     }
 
-    #[Route('/api/v1/admin/me', name: 'api_v1_admin_me_show', methods: ['GET'])]
+    #[Route(path: '/api/v1/admin/me', name: 'api_v1_admin_me_show', methods: ['GET'])]
     #[Security(name: 'Bearer')]
     #[OA\Response(
         response: Response::HTTP_OK,
@@ -38,7 +38,7 @@ final readonly class ShowAdminController
     public function __invoke(#[CurrentUser] UserInterface $admin): JsonResponse
     {
         return JsonResponse::fromJsonString(
-            $this->serializer->serialize(new AdminResponse($admin->getUserIdentifier()), 'json'),
+            $this->serializer->serialize(data: new AdminResponse($admin->getUserIdentifier()), format: 'json'),
         );
     }
 }

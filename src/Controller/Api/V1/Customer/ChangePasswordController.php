@@ -22,7 +22,7 @@ final readonly class ChangePasswordController
     {
     }
 
-    #[Route('/api/v1/me/password', name: 'api_v1_me_password_change', methods: ['PUT'])]
+    #[Route(path: '/api/v1/me/password', name: 'api_v1_me_password_change', methods: ['PUT'])]
     #[Security(name: 'Bearer')]
     #[OA\Response(
         response: Response::HTTP_NO_CONTENT,
@@ -42,7 +42,7 @@ final readonly class ChangePasswordController
         #[CurrentUser] Customer $customer,
         #[MapRequestPayload(acceptFormat: 'json')] ChangePasswordRequest $request,
     ): Response {
-        $this->passwordChanger->change($customer, $request->newPassword);
+        $this->passwordChanger->change(customer: $customer, newPlainPassword: $request->newPassword);
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

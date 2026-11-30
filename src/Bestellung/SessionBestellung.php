@@ -41,11 +41,14 @@ final readonly class SessionBestellung
     public function starten(): Bestellung
     {
         $eingaben = array_map(
-            static fn ($position): Bestelleingabe => new Bestelleingabe($position->wareId, $position->preisSnapshot),
-            $this->warenkorb->positionen(),
+            callback: static fn ($position): Bestelleingabe => new Bestelleingabe(
+                wareId: $position->wareId,
+                warenkorbPreis: $position->preisSnapshot,
+            ),
+            array: $this->warenkorb->positionen(),
         );
 
-        $bestellung = $this->kernStarten->starten(Kaeufer::gast($this->sitzung->id()), $eingaben);
+        $bestellung = $this->kernStarten->starten(kaeufer: Kaeufer::gast($this->sitzung->id()), eingaben: $eingaben);
         $this->sitzung->merken($bestellung->getId());
 
         return $bestellung;
@@ -61,10 +64,10 @@ final readonly class SessionBestellung
      */
     public function abschliessen(Uuid $id): Bestellung
     {
-        $bestellung = $this->kernAbschliessen->abschliessen(Kaeufer::gast($this->sitzung->id()), $id);
+        $bestellung = $this->kernAbschliessen->abschliessen(kaeufer: Kaeufer::gast($this->sitzung->id()), id: $id);
         $this->warenkorb->entferneWaren(array_values(array_map(
-            static fn ($position): Uuid => $position->getWare()->getId(),
-            $bestellung->getPositionen()->toArray(),
+            callback: static fn ($position): Uuid => $position->getWare()->getId(),
+            array: $bestellung->getPositionen()->toArray(),
         )));
         $this->sitzung->vergessen();
 
@@ -78,7 +81,7 @@ final readonly class SessionBestellung
      */
     public function abbrechen(Uuid $id): void
     {
-        $this->kernAbbrechen->abbrechen(Kaeufer::gast($this->sitzung->id()), $id);
+        $this->kernAbbrechen->abbrechen(kaeufer: Kaeufer::gast($this->sitzung->id()), id: $id);
         $this->sitzung->vergessen();
     }
 }

@@ -44,10 +44,14 @@ final readonly class EmailVerificationConfirmer
             ?? throw EmailVerificationFailed::invalidLink();
         $purpose = EmailVerificationPurpose::from($request->purpose);
 
-        $this->validateSignedLink($request, $customer, $this->addressToVerify($customer, $purpose));
+        $this->validateSignedLink(
+            request: $request,
+            customer: $customer,
+            address: $this->addressToVerify(customer: $customer, purpose: $purpose),
+        );
 
         $currentNonce = $customer->getVerificationNonce();
-        if ($currentNonce === null || !hash_equals($currentNonce, $request->nonce)) {
+        if ($currentNonce === null || !hash_equals(known_string: $currentNonce, user_string: $request->nonce)) {
             throw EmailVerificationFailed::supersededLink();
         }
 
@@ -108,9 +112,9 @@ final readonly class EmailVerificationConfirmer
     {
         try {
             $this->verifyEmailHelper->validateEmailConfirmationFromRequest(
-                Request::create($this->reconstructSignedUrl($request)),
-                $customer->getId()->toRfc4122(),
-                $address,
+                request: Request::create($this->reconstructSignedUrl($request)),
+                userId: $customer->getId()->toRfc4122(),
+                userEmail: $address,
             );
         } catch (InvalidSignatureException) {
             throw EmailVerificationFailed::invalidLink();
@@ -128,8 +132,8 @@ final readonly class EmailVerificationConfirmer
     {
         return $this->frontendUrlContext->run(
             fn (): string => $this->urlGenerator->generate(
-                self::VERIFICATION_ROUTE,
-                [
+                name: self::VERIFICATION_ROUTE,
+                parameters: [
                     'id' => $request->id,
                     'purpose' => $request->purpose,
                     'nonce' => $request->nonce,
@@ -137,7 +141,7 @@ final readonly class EmailVerificationConfirmer
                     'token' => $request->token,
                     'signature' => $request->signature,
                 ],
-                UrlGeneratorInterface::ABSOLUTE_URL,
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL,
             ),
         );
     }

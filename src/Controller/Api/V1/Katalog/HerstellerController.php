@@ -21,7 +21,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Katalog')]
-#[Route('/api/v1/hersteller', name: 'api_v1_katalog_hersteller_')]
+#[Route(path: '/api/v1/hersteller', name: 'api_v1_katalog_hersteller_')]
 final readonly class HerstellerController
 {
     public function __construct(
@@ -30,20 +30,24 @@ final readonly class HerstellerController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
-    #[SeitenAntwort(ReferenzResponse::class, 'Hersteller-Seite', groups: [SerializerGruppen::KATALOG])]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, 'Ungültige Pagination')]
+    #[Route(path: '', name: 'list', methods: ['GET'])]
+    #[SeitenAntwort(
+        itemClass: ReferenzResponse::class,
+        description: 'Hersteller-Seite',
+        groups: [SerializerGruppen::KATALOG],
+    )]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'Ungültige Pagination')]
     public function list(#[MapQueryString] PaginationQuery $pagination = new PaginationQuery()): Response
     {
         return $this->responder->seite(
-            $this->repository->findeSeite($pagination->page, $pagination->limit, false),
-            $pagination,
-            ReferenzResponse::fromEntity(...),
-            [SerializerGruppen::KATALOG],
+            seite: $this->repository->findeSeite(page: $pagination->page, limit: $pagination->limit, geloescht: false),
+            pagination: $pagination,
+            mapper: ReferenzResponse::fromEntity(...),
+            gruppen: [SerializerGruppen::KATALOG],
         );
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Hersteller',
@@ -51,11 +55,11 @@ final readonly class HerstellerController
             ref: new Model(type: ReferenzResponse::class, groups: [SerializerGruppen::KATALOG]),
         ),
     )]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Hersteller unbekannt oder gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Hersteller unbekannt oder gelöscht')]
     public function show(Uuid $id): Response
     {
         return $this->responder->json(
-            ReferenzResponse::fromEntity($this->repository->findAktiv($id) ?? throw new NotFoundHttpException()),
+            body: ReferenzResponse::fromEntity($this->repository->findAktiv($id) ?? throw new NotFoundHttpException()),
             gruppen: [SerializerGruppen::KATALOG],
         );
     }

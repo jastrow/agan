@@ -44,7 +44,7 @@ final readonly class CustomerByIdUserProvider implements UserProviderInterface
 
     public function supportsClass(string $class): bool
     {
-        return Customer::class === $class || is_subclass_of($class, Customer::class);
+        return Customer::class === $class || is_subclass_of(object_or_class: $class, class: Customer::class);
     }
 
     private function notFound(string $identifier): UserNotFoundException

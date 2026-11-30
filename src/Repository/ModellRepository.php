@@ -23,15 +23,15 @@ final class ModellRepository extends ServiceEntityRepository implements AktivFin
 
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Modell::class);
+        parent::__construct(registry: $registry, entityClass: Modell::class);
     }
 
     protected function listenAbfrage(): QueryBuilder
     {
         return $this->createQueryBuilder('e')
             ->addSelect('h', 'w')
-            ->innerJoin('e.hersteller', 'h')
-            ->innerJoin('e.warentyp', 'w');
+            ->innerJoin(join: 'e.hersteller', alias: 'h')
+            ->innerJoin(join: 'e.warentyp', alias: 'w');
     }
 
     /**
@@ -44,13 +44,21 @@ final class ModellRepository extends ServiceEntityRepository implements AktivFin
         $abfrage = $this->sortierteAbfrage(false);
 
         if ($hersteller !== null) {
-            $abfrage->andWhere('h.id = :hersteller')->setParameter('hersteller', $hersteller, UuidType::NAME);
+            $abfrage->andWhere('h.id = :hersteller')->setParameter(
+                key: 'hersteller',
+                value: $hersteller,
+                type: UuidType::NAME,
+            );
         }
         if ($warentyp !== null) {
-            $abfrage->andWhere('w.id = :warentyp')->setParameter('warentyp', $warentyp, UuidType::NAME);
+            $abfrage->andWhere('w.id = :warentyp')->setParameter(
+                key: 'warentyp',
+                value: $warentyp,
+                type: UuidType::NAME,
+            );
         }
 
         /** @var Seite<Modell> */
-        return Seite::ausAbfrage($abfrage, $page, $limit);
+        return Seite::ausAbfrage(abfrage: $abfrage, page: $page, limit: $limit);
     }
 }

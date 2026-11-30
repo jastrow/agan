@@ -20,6 +20,6 @@ final class HerstellerRepository extends ServiceEntityRepository implements Akti
 
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Hersteller::class);
+        parent::__construct(registry: $registry, entityClass: Hersteller::class);
     }
 }

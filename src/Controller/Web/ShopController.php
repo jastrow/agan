@@ -21,15 +21,19 @@ final class ShopController extends AbstractController
     {
     }
 
-    #[Route('/', name: 'web_shop', methods: ['GET'])]
+    #[Route(path: '/', name: 'web_shop', methods: ['GET'])]
     public function liste(Request $request): Response
     {
         $sortierung = WarenSortierung::tryFrom($request->query->getString('sort'))
             ?? WarenSortierung::EingestelltAmDesc;
         $seitenwahl = Seitenwahl::ausRequest($request);
-        $seite = $this->wareRepository->findeKatalogSeite($seitenwahl->seite, $seitenwahl->limit, $sortierung);
+        $seite = $this->wareRepository->findeKatalogSeite(
+            page: $seitenwahl->seite,
+            limit: $seitenwahl->limit,
+            sortierung: $sortierung,
+        );
 
-        return $this->render('web/shop/liste.html.twig', [
+        return $this->render(view: 'web/shop/liste.html.twig', parameters: [
             'waren' => $seite->items,
             'sortierung' => $sortierung,
             'sortierungen' => WarenSortierung::cases(),
@@ -38,7 +42,7 @@ final class ShopController extends AbstractController
         ]);
     }
 
-    #[Route('/waren/{id}', name: 'web_shop_detail', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/waren/{id}', name: 'web_shop_detail', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     public function detail(Uuid $id): Response
     {
         $ware = $this->wareRepository->findAktivMitDetails($id);
@@ -46,6 +50,6 @@ final class ShopController extends AbstractController
             throw new NotFoundHttpException('Ware nicht gefunden.');
         }
 
-        return $this->render('web/shop/detail.html.twig', ['ware' => $ware]);
+        return $this->render(view: 'web/shop/detail.html.twig', parameters: ['ware' => $ware]);
     }
 }

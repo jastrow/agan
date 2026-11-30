@@ -32,27 +32,39 @@ final readonly class WarenkorbAntwort
         ?WarenkorbAnsicht $inhalt = null,
     ): Response {
         if ($request->getPreferredFormat() === TurboBundle::STREAM_FORMAT) {
-            $antwort = new Response($this->twig->render('web/warenkorb/aktion.stream.html.twig', [
+            $antwort = new Response($this->twig->render(name: 'web/warenkorb/aktion.stream.html.twig', context: [
                 'meldung' => $meldung,
                 'inhalt' => $inhalt,
             ]));
-            $antwort->headers->set('Content-Type', TurboBundle::STREAM_MEDIA_TYPE);
+            $antwort->headers->set(key: 'Content-Type', values: TurboBundle::STREAM_MEDIA_TYPE);
 
             return $antwort;
         }
 
-        $fallback = $this->urlGenerator->generate($fallbackRoute, [], UrlGeneratorInterface::ABSOLUTE_URL);
+        $fallback = $this->urlGenerator->generate(
+            name: $fallbackRoute,
+            parameters: [],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL,
+        );
 
-        return $this->redirect($request, $meldung, Ruecksprung::ziel($request, $fallback));
+        return $this->redirect(
+            request: $request,
+            meldung: $meldung,
+            ziel: Ruecksprung::ziel(request: $request, fallback: $fallback),
+        );
     }
 
     /** Flash + Redirect 303 auf die Route (ohne Referer-Auswertung). */
     public function alsRedirect(Request $request, WarenkorbMeldung $meldung, string $route): RedirectResponse
     {
         return $this->redirect(
-            $request,
-            $meldung,
-            $this->urlGenerator->generate($route, [], UrlGeneratorInterface::ABSOLUTE_URL),
+            request: $request,
+            meldung: $meldung,
+            ziel: $this->urlGenerator->generate(
+                name: $route,
+                parameters: [],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL,
+            ),
         );
     }
 
@@ -60,9 +72,9 @@ final readonly class WarenkorbAntwort
     {
         $session = $request->getSession();
         if ($session instanceof FlashBagAwareSessionInterface) {
-            $session->getFlashBag()->add($meldung->typ(), $meldung->text());
+            $session->getFlashBag()->add(type: $meldung->typ(), message: $meldung->text());
         }
 
-        return new RedirectResponse($ziel, Response::HTTP_SEE_OTHER);
+        return new RedirectResponse(url: $ziel, status: Response::HTTP_SEE_OTHER);
     }
 }

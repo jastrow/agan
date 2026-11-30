@@ -27,7 +27,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route('/api/v1/admin/warentypen', name: 'api_v1_admin_warentypen_')]
+#[Route(path: '/api/v1/admin/warentypen', name: 'api_v1_admin_warentypen_')]
 final readonly class WarentypController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -40,35 +40,42 @@ final readonly class WarentypController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
-    #[SeitenAntwort(StammdatumResponse::class, 'Warentyp-Seite')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, 'Ungültige Pagination oder ungültiger Filter')]
+    #[Route(path: '', name: 'list', methods: ['GET'])]
+    #[SeitenAntwort(itemClass: StammdatumResponse::class, description: 'Warentyp-Seite')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(
+        status: Response::HTTP_UNPROCESSABLE_ENTITY,
+        description: 'Ungültige Pagination oder ungültiger Filter',
+    )]
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ListFilterQuery $filter = new ListFilterQuery(),
     ): Response {
         return $this->responder->seite(
-            $this->repository->findeSeite($pagination->page, $pagination->limit, $filter->geloescht),
-            $pagination,
-            StammdatumResponse::fromEntity(...),
+            seite: $this->repository->findeSeite(
+                page: $pagination->page,
+                limit: $pagination->limit,
+                geloescht: $filter->geloescht,
+            ),
+            pagination: $pagination,
+            mapper: StammdatumResponse::fromEntity(...),
         );
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Warentyp, auch wenn gelöscht',
         content: new OA\JsonContent(ref: new Model(type: StammdatumResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Warentyp unbekannt')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Warentyp unbekannt')]
     public function show(Uuid $id): Response
     {
         return $this->responder->json(StammdatumResponse::fromEntity($this->finden($id)));
     }
 
-    #[Route('', name: 'create', methods: ['POST'])]
+    #[Route(path: '', name: 'create', methods: ['POST'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -79,21 +86,21 @@ final readonly class WarentypController
         description: 'Angelegt; Header Location zeigt auf den Warentyp',
         content: new OA\JsonContent(ref: new Model(type: StammdatumResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function create(#[MapAdminPayload] NameRequest $request): Response
     {
         $warentyp = new Warentyp($request->name);
         $this->pflege->anlegen($warentyp);
 
         return $this->responder->created(
-            StammdatumResponse::fromEntity($warentyp),
-            'api_v1_admin_warentypen_show',
-            $warentyp->getId(),
+            body: StammdatumResponse::fromEntity($warentyp),
+            showRoute: 'api_v1_admin_warentypen_show',
+            id: $warentyp->getId(),
         );
     }
 
-    #[Route('/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
+    #[Route(path: '/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -104,21 +111,21 @@ final readonly class WarentypController
         description: 'Geändert',
         content: new OA\JsonContent(ref: new Model(type: StammdatumResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Warentyp unbekannt oder gelöscht')]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Warentyp unbekannt oder gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function update(Uuid $id, #[MapAdminPayload] NameRequest $request): Response
     {
         $warentyp = $this->findenAktiv($id);
-        $this->pflege->umbenennen($warentyp, $request->name);
+        $this->pflege->umbenennen(stammdatum: $warentyp, name: $request->name);
 
         return $this->responder->json(StammdatumResponse::fromEntity($warentyp));
     }
 
-    #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Soft Delete durchgeführt')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Warentyp unbekannt oder bereits gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Warentyp unbekannt oder bereits gelöscht')]
     public function delete(Uuid $id): Response
     {
         $this->pflege->loeschen($this->findenAktiv($id));

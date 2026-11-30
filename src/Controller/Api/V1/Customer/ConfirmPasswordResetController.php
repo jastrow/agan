@@ -19,7 +19,7 @@ final readonly class ConfirmPasswordResetController
     {
     }
 
-    #[Route('/api/v1/auth/password-reset/confirm', name: 'api_v1_auth_password_reset_confirm', methods: ['POST'])]
+    #[Route(path: '/api/v1/auth/password-reset/confirm', name: 'api_v1_auth_password_reset_confirm', methods: ['POST'])]
     #[OA\Response(
         response: Response::HTTP_NO_CONTENT,
         description: 'Neues Passwort gesetzt, Token verbraucht, alle Refresh-Tokens entwertet',
@@ -36,7 +36,7 @@ final readonly class ConfirmPasswordResetController
     )]
     public function __invoke(#[MapRequestPayload(acceptFormat: 'json')] ConfirmPasswordResetRequest $request): Response
     {
-        $this->passwordResetConfirmer->confirm($request->token, $request->newPassword);
+        $this->passwordResetConfirmer->confirm(resetToken: $request->token, newPlainPassword: $request->newPassword);
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

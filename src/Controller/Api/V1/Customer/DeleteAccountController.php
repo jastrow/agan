@@ -22,7 +22,7 @@ final readonly class DeleteAccountController
     {
     }
 
-    #[Route('/api/v1/me', name: 'api_v1_me_delete', methods: ['DELETE'])]
+    #[Route(path: '/api/v1/me', name: 'api_v1_me_delete', methods: ['DELETE'])]
     #[Security(name: 'Bearer')]
     #[OA\Delete(summary: 'Eigenes Konto löschen')]
     #[OA\Response(

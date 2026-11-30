@@ -20,6 +20,6 @@ final class FarbeRepository extends ServiceEntityRepository implements AktivFind
 
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Farbe::class);
+        parent::__construct(registry: $registry, entityClass: Farbe::class);
     }
 }

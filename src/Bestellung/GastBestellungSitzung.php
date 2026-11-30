@@ -28,7 +28,7 @@ final readonly class GastBestellungSitzung
 
     public function merken(Uuid $id): void
     {
-        $this->requestStack->getSession()->set(self::SESSION_KEY, $id->toRfc4122());
+        $this->requestStack->getSession()->set(name: self::SESSION_KEY, value: $id->toRfc4122());
     }
 
     public function vergessen(): void

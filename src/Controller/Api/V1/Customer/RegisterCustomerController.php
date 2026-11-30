@@ -26,7 +26,7 @@ final readonly class RegisterCustomerController
     ) {
     }
 
-    #[Route('/api/v1/customers', name: 'api_v1_customers_register', methods: ['POST'])]
+    #[Route(path: '/api/v1/customers', name: 'api_v1_customers_register', methods: ['POST'])]
     #[RateLimit('registration')]
     #[OA\Response(
         response: Response::HTTP_CREATED,
@@ -47,8 +47,8 @@ final readonly class RegisterCustomerController
         $customer = $this->customerRegistration->register($request);
 
         return JsonResponse::fromJsonString(
-            $this->serializer->serialize(ProfileResponse::fromCustomer($customer), 'json'),
-            Response::HTTP_CREATED,
+            data: $this->serializer->serialize(data: ProfileResponse::fromCustomer($customer), format: 'json'),
+            status: Response::HTTP_CREATED,
         );
     }
 }

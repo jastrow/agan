@@ -46,7 +46,7 @@ final readonly class BestellungStarten
      */
     public function starten(Kaeufer $kaeufer, array $eingaben): Bestellung
     {
-        return $this->ausfuehren($kaeufer, $eingaben);
+        return $this->ausfuehren(kaeufer: $kaeufer, eingaben: $eingaben);
     }
 
     /**
@@ -60,7 +60,7 @@ final readonly class BestellungStarten
      */
     public function startenAusWarenkorb(Customer $customer): Bestellung
     {
-        return $this->ausfuehren(Kaeufer::customer($customer), null);
+        return $this->ausfuehren(kaeufer: Kaeufer::customer($customer), eingaben: null);
     }
 
     /**
@@ -72,7 +72,7 @@ final readonly class BestellungStarten
         try {
             $ergebnis = $this->entityManager->wrapInTransaction(
                 fn (): Bestellung|WarenNichtBestellbar|WarenkorbLeer|WarenkorbVoll
-                    => $this->startenInTransaktion($kaeufer, $eingaben),
+                    => $this->startenInTransaktion(kaeufer: $kaeufer, eingaben: $eingaben),
             );
         } catch (OptimisticLockException | DeadlockException $konflikt) {
             throw new BestellungKonflikt($konflikt);
@@ -98,11 +98,11 @@ final readonly class BestellungStarten
             $warenkorb = $this->warenkorbRepository->findOderLegeAnGesperrt($customer);
             if ($eingaben === null) {
                 $eingaben = array_map(
-                    static fn (array $zeile): Bestelleingabe => new Bestelleingabe(
-                        $zeile['wareId'],
-                        $zeile['preisSnapshot'],
+                    callback: static fn (array $zeile): Bestelleingabe => new Bestelleingabe(
+                        wareId: $zeile['wareId'],
+                        warenkorbPreis: $zeile['preisSnapshot'],
                     ),
-                    $this->warenkorbRepository->findPositionenAktuell($warenkorb),
+                    array: $this->warenkorbRepository->findPositionenAktuell($warenkorb),
                 );
             }
         }
@@ -123,13 +123,13 @@ final readonly class BestellungStarten
         $jetzt = $this->jetzt();
         $alte = $this->findeAlte($kaeufer);
         $waren = $this->wareRepository->findNachIds(array_map(
-            static fn (Bestelleingabe $eingabe): Uuid => $eingabe->wareId,
-            array_values($nachId),
+            callback: static fn (Bestelleingabe $eingabe): Uuid => $eingabe->wareId,
+            array: array_values($nachId),
         ));
 
         $konflikte = [];
         foreach ($nachId as $id => $eingabe) {
-            $grund = $this->sperrRegel->bewerte($waren[$id] ?? null, $jetzt, $alte);
+            $grund = $this->sperrRegel->bewerte(ware: $waren[$id] ?? null, jetzt: $jetzt, eigeneAlte: $alte);
             if ($grund !== null) {
                 $konflikte[] = ['wareId' => $eingabe->wareId, 'grund' => $grund];
             }
@@ -140,11 +140,15 @@ final readonly class BestellungStarten
 
         $alte?->abbrechen($jetzt);
 
-        $bestellung = new Bestellung($customer, $jetzt);
+        $bestellung = new Bestellung(customer: $customer, jetzt: $jetzt);
         foreach ($nachId as $id => $eingabe) {
             $ware = $waren[$id];
-            $bestellung->positionHinzufuegen($ware, $ware->getPreis(), $eingabe->warenkorbPreis);
-            $ware->sperren($bestellung, $bestellung->getLaeuftAbAm());
+            $bestellung->positionHinzufuegen(
+                ware: $ware,
+                preis: $ware->getPreis(),
+                warenkorbPreis: $eingabe->warenkorbPreis,
+            );
+            $ware->sperren(bestellung: $bestellung, bis: $bestellung->getLaeuftAbAm());
         }
         $this->entityManager->persist($bestellung);
         $this->entityManager->flush();

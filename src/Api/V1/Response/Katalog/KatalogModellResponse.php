@@ -26,10 +26,10 @@ final readonly class KatalogModellResponse
     public static function fromEntity(Modell $modell): self
     {
         return new self(
-            $modell->getId()->toRfc4122(),
-            $modell->getName(),
-            ReferenzResponse::fromEntity($modell->getHersteller()),
-            ReferenzResponse::fromEntity($modell->getWarentyp()),
+            id: $modell->getId()->toRfc4122(),
+            name: $modell->getName(),
+            hersteller: ReferenzResponse::fromEntity($modell->getHersteller()),
+            warentyp: ReferenzResponse::fromEntity($modell->getWarentyp()),
         );
     }
 }

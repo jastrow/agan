@@ -24,6 +24,6 @@ enum WarenSortierung: string
      */
     public static function werte(): array
     {
-        return array_column(self::cases(), 'value');
+        return array_column(array: self::cases(), column_key: 'value');
     }
 }

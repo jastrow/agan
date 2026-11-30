@@ -20,7 +20,7 @@ final class WareRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Ware::class);
+        parent::__construct(registry: $registry, entityClass: Ware::class);
     }
 
     /**
@@ -30,15 +30,15 @@ final class WareRepository extends ServiceEntityRepository
     {
         $abfrage = $this->detailAbfrage()
             ->andWhere($geloescht ? 'w.geloeschtAm IS NOT NULL' : 'w.geloeschtAm IS NULL')
-            ->orderBy('w.eingestelltAm', 'DESC')
-            ->addOrderBy('w.id', 'DESC');
+            ->orderBy(sort: 'w.eingestelltAm', order: 'DESC')
+            ->addOrderBy(sort: 'w.id', order: 'DESC');
 
         if ($verkauft !== null) {
-            $abfrage->andWhere('w.verkauft = :verkauft')->setParameter('verkauft', $verkauft);
+            $abfrage->andWhere('w.verkauft = :verkauft')->setParameter(key: 'verkauft', value: $verkauft);
         }
 
         /** @var Seite<Ware> */
-        return Seite::ausAbfrage($abfrage, $page, $limit, fetchJoinCollection: true);
+        return Seite::ausAbfrage(abfrage: $abfrage, page: $page, limit: $limit, fetchJoinCollection: true);
     }
 
     /**
@@ -61,21 +61,31 @@ final class WareRepository extends ServiceEntityRepository
 
         foreach (['t.id' => $warentyp, 'h.id' => $hersteller, 'm.id' => $modell, 'v.id' => $version] as $feld => $id) {
             if ($id !== null) {
-                $parameter = 'f_' . str_replace('.', '_', $feld);
-                $abfrage->andWhere($feld . ' = :' . $parameter)->setParameter($parameter, $id, UuidType::NAME);
+                $parameter = 'f_' . str_replace(search: '.', replace: '_', subject: $feld);
+                $abfrage->andWhere($feld . ' = :' . $parameter)->setParameter(
+                    key: $parameter,
+                    value: $id,
+                    type: UuidType::NAME,
+                );
             }
         }
 
         match ($sortierung) {
             WarenSortierung::EingestelltAmDesc => $abfrage
-                ->orderBy('w.eingestelltAm', 'DESC')
-                ->addOrderBy('w.id', 'DESC'),
-            WarenSortierung::PreisAsc => $abfrage->orderBy('w.preis', 'ASC')->addOrderBy('w.id', 'ASC'),
-            WarenSortierung::PreisDesc => $abfrage->orderBy('w.preis', 'DESC')->addOrderBy('w.id', 'DESC'),
+                ->orderBy(sort: 'w.eingestelltAm', order: 'DESC')
+                ->addOrderBy(sort: 'w.id', order: 'DESC'),
+            WarenSortierung::PreisAsc => $abfrage->orderBy(
+                sort: 'w.preis',
+                order: 'ASC',
+            )->addOrderBy(sort: 'w.id', order: 'ASC'),
+            WarenSortierung::PreisDesc => $abfrage->orderBy(
+                sort: 'w.preis',
+                order: 'DESC',
+            )->addOrderBy(sort: 'w.id', order: 'DESC'),
         };
 
         /** @var Seite<Ware> */
-        return Seite::ausAbfrage($abfrage, $page, $limit, fetchJoinCollection: true);
+        return Seite::ausAbfrage(abfrage: $abfrage, page: $page, limit: $limit, fetchJoinCollection: true);
     }
 
     /** Auch gelöschte Waren. */
@@ -83,7 +93,7 @@ final class WareRepository extends ServiceEntityRepository
     {
         return $this->detailAbfrage()
             ->andWhere('w.id = :id')
-            ->setParameter('id', $id, UuidType::NAME)
+            ->setParameter(key: 'id', value: $id, type: UuidType::NAME)
             ->getQuery()
             ->getOneOrNullResult();
     }
@@ -93,7 +103,7 @@ final class WareRepository extends ServiceEntityRepository
         return $this->detailAbfrage()
             ->andWhere('w.id = :id')
             ->andWhere('w.geloeschtAm IS NULL')
-            ->setParameter('id', $id, UuidType::NAME)
+            ->setParameter(key: 'id', value: $id, type: UuidType::NAME)
             ->getQuery()
             ->getOneOrNullResult();
     }
@@ -114,15 +124,15 @@ final class WareRepository extends ServiceEntityRepository
         /** @var list<Ware> $waren */
         $waren = $this->createQueryBuilder('w')
             ->addSelect('v', 'm', 'h', 'f')
-            ->join('w.version', 'v')
-            ->join('v.modell', 'm')
-            ->join('m.hersteller', 'h')
-            ->join('w.farbe', 'f')
+            ->join(join: 'w.version', alias: 'v')
+            ->join(join: 'v.modell', alias: 'm')
+            ->join(join: 'm.hersteller', alias: 'h')
+            ->join(join: 'w.farbe', alias: 'f')
             ->andWhere('w.id IN (:ids)')
             ->setParameter(
-                'ids',
-                array_map(static fn (Uuid $id): string => $id->toRfc4122(), $ids),
-                ArrayParameterType::STRING,
+                key: 'ids',
+                value: array_map(callback: static fn (Uuid $id): string => $id->toRfc4122(), array: $ids),
+                type: ArrayParameterType::STRING,
             )
             ->getQuery()
             ->getResult();
@@ -139,12 +149,12 @@ final class WareRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('w')
             ->addSelect('v', 'm', 'h', 't', 'f', 'ew', 'e')
-            ->join('w.version', 'v')
-            ->join('v.modell', 'm')
-            ->join('m.hersteller', 'h')
-            ->join('m.warentyp', 't')
-            ->join('w.farbe', 'f')
-            ->leftJoin('w.eigenschaftswerte', 'ew')
-            ->leftJoin('ew.eigenschaft', 'e');
+            ->join(join: 'w.version', alias: 'v')
+            ->join(join: 'v.modell', alias: 'm')
+            ->join(join: 'm.hersteller', alias: 'h')
+            ->join(join: 'm.warentyp', alias: 't')
+            ->join(join: 'w.farbe', alias: 'f')
+            ->leftJoin(join: 'w.eigenschaftswerte', alias: 'ew')
+            ->leftJoin(join: 'ew.eigenschaft', alias: 'e');
     }
 }

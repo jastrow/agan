@@ -28,7 +28,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route('/api/v1/admin/versionen', name: 'api_v1_admin_versionen_')]
+#[Route(path: '/api/v1/admin/versionen', name: 'api_v1_admin_versionen_')]
 final readonly class VersionController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -43,35 +43,42 @@ final readonly class VersionController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
-    #[SeitenAntwort(VersionResponse::class, 'Version-Seite')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, 'Ungültige Pagination oder ungültiger Filter')]
+    #[Route(path: '', name: 'list', methods: ['GET'])]
+    #[SeitenAntwort(itemClass: VersionResponse::class, description: 'Version-Seite')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(
+        status: Response::HTTP_UNPROCESSABLE_ENTITY,
+        description: 'Ungültige Pagination oder ungültiger Filter',
+    )]
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ListFilterQuery $filter = new ListFilterQuery(),
     ): Response {
         return $this->responder->seite(
-            $this->repository->findeSeite($pagination->page, $pagination->limit, $filter->geloescht),
-            $pagination,
-            VersionResponse::fromEntity(...),
+            seite: $this->repository->findeSeite(
+                page: $pagination->page,
+                limit: $pagination->limit,
+                geloescht: $filter->geloescht,
+            ),
+            pagination: $pagination,
+            mapper: VersionResponse::fromEntity(...),
         );
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Version, auch wenn gelöscht',
         content: new OA\JsonContent(ref: new Model(type: VersionResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Version unbekannt')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Version unbekannt')]
     public function show(Uuid $id): Response
     {
         return $this->responder->json(VersionResponse::fromEntity($this->finden($id)));
     }
 
-    #[Route('', name: 'create', methods: ['POST'])]
+    #[Route(path: '', name: 'create', methods: ['POST'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -82,20 +89,20 @@ final readonly class VersionController
         description: 'Angelegt; Header Location zeigt auf den Eintrag',
         content: new OA\JsonContent(ref: new Model(type: VersionResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function create(#[MapAdminPayload] VersionRequest $request): Response
     {
         $version = $this->pflege->anlegen($request);
 
         return $this->responder->created(
-            VersionResponse::fromEntity($version),
-            'api_v1_admin_versionen_show',
-            $version->getId(),
+            body: VersionResponse::fromEntity($version),
+            showRoute: 'api_v1_admin_versionen_show',
+            id: $version->getId(),
         );
     }
 
-    #[Route('/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
+    #[Route(path: '/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -106,21 +113,21 @@ final readonly class VersionController
         description: 'Geändert',
         content: new OA\JsonContent(ref: new Model(type: VersionResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Version unbekannt oder gelöscht')]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Version unbekannt oder gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function update(Uuid $id, #[MapAdminPayload] VersionRequest $request): Response
     {
         $version = $this->findenAktiv($id);
-        $this->pflege->aendern($version, $request);
+        $this->pflege->aendern(version: $version, request: $request);
 
         return $this->responder->json(VersionResponse::fromEntity($version));
     }
 
-    #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Soft Delete durchgeführt')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Version unbekannt oder bereits gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Version unbekannt oder bereits gelöscht')]
     public function delete(Uuid $id): Response
     {
         $this->stammdatenPflege->loeschen($this->findenAktiv($id));

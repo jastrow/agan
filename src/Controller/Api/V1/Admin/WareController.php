@@ -28,7 +28,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route('/api/v1/admin/waren', name: 'api_v1_admin_waren_')]
+#[Route(path: '/api/v1/admin/waren', name: 'api_v1_admin_waren_')]
 final readonly class WareController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -47,10 +47,13 @@ final readonly class WareController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
-    #[SeitenAntwort(WareResponse::class, 'Waren-Seite, neueste zuerst')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, 'Ungültige Pagination oder ungültiger Filter')]
+    #[Route(path: '', name: 'list', methods: ['GET'])]
+    #[SeitenAntwort(itemClass: WareResponse::class, description: 'Waren-Seite, neueste zuerst')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(
+        status: Response::HTTP_UNPROCESSABLE_ENTITY,
+        description: 'Ungültige Pagination oder ungültiger Filter',
+    )]
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] WarenListFilterQuery $filter = new WarenListFilterQuery(),
@@ -58,28 +61,33 @@ final readonly class WareController
         $jetzt = $this->jetzt();
 
         return $this->responder->seite(
-            $this->repository->findeSeite($pagination->page, $pagination->limit, $filter->geloescht, $filter->verkauft),
-            $pagination,
-            static fn (Ware $ware): WareResponse => WareResponse::fromEntity($ware, $jetzt),
+            seite: $this->repository->findeSeite(
+                page: $pagination->page,
+                limit: $pagination->limit,
+                geloescht: $filter->geloescht,
+                verkauft: $filter->verkauft,
+            ),
+            pagination: $pagination,
+            mapper: static fn (Ware $ware): WareResponse => WareResponse::fromEntity(ware: $ware, jetzt: $jetzt),
         );
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Ware, auch wenn gelöscht oder verkauft',
         content: new OA\JsonContent(ref: new Model(type: WareResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Ware unbekannt')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Ware unbekannt')]
     public function show(Uuid $id): Response
     {
         $ware = $this->repository->findMitDetails($id) ?? throw new NotFoundHttpException();
 
-        return $this->responder->json(WareResponse::fromEntity($ware, $this->jetzt()));
+        return $this->responder->json(WareResponse::fromEntity(ware: $ware, jetzt: $this->jetzt()));
     }
 
-    #[Route('', name: 'create', methods: ['POST'])]
+    #[Route(path: '', name: 'create', methods: ['POST'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -90,21 +98,21 @@ final readonly class WareController
         description: 'Angelegt; Header Location zeigt auf die Ware',
         content: new OA\JsonContent(ref: new Model(type: WareResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function create(
         #[MapAdminPayload(validationGroups: ['Default', WareRequest::GRUPPE_ANLEGEN])] WareRequest $request,
     ): Response {
         $ware = $this->pflege->anlegen($request->zuEingabe());
 
         return $this->responder->created(
-            WareResponse::fromEntity($ware, $this->jetzt()),
-            'api_v1_admin_waren_show',
-            $ware->getId(),
+            body: WareResponse::fromEntity(ware: $ware, jetzt: $this->jetzt()),
+            showRoute: 'api_v1_admin_waren_show',
+            id: $ware->getId(),
         );
     }
 
-    #[Route('/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
+    #[Route(path: '/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -115,29 +123,34 @@ final readonly class WareController
         description: 'Geändert; enthält die neue revision',
         content: new OA\JsonContent(ref: new Model(type: WareResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Ware unbekannt oder gelöscht')]
-    #[ProblemResponse(Response::HTTP_CONFLICT, self::CONFLICT)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY . ' oder revision fehlt')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Ware unbekannt oder gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_CONFLICT, description: self::CONFLICT)]
+    #[ProblemResponse(
+        status: Response::HTTP_UNPROCESSABLE_ENTITY,
+        description: self::INVALID_BODY . ' oder revision fehlt',
+    )]
     public function update(
         Uuid $id,
         #[MapAdminPayload(validationGroups: ['Default', WareRequest::GRUPPE_AENDERN])] WareRequest $request,
     ): Response {
         $ware = $this->findenAktiv($id);
         $this->pflege->aendern(
-            $ware,
-            $request->zuEingabe(),
-            $request->revision ?? throw new \LogicException('revision durch Validierungsgruppe aendern garantiert'),
+            ware: $ware,
+            eingabe: $request->zuEingabe(),
+            revision: $request->revision ?? throw new \LogicException(
+                'revision durch Validierungsgruppe aendern garantiert',
+            ),
         );
 
-        return $this->responder->json(WareResponse::fromEntity($ware, $this->jetzt()));
+        return $this->responder->json(WareResponse::fromEntity(ware: $ware, jetzt: $this->jetzt()));
     }
 
-    #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Soft Delete durchgeführt')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Ware unbekannt oder bereits gelöscht')]
-    #[ProblemResponse(Response::HTTP_CONFLICT, 'Ware verkauft (type /problems/ware-verkauft) '
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Ware unbekannt oder bereits gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_CONFLICT, description: 'Ware verkauft (type /problems/ware-verkauft) '
         . 'oder gesperrt (type /problems/ware-gesperrt)')]
     public function delete(Uuid $id): Response
     {

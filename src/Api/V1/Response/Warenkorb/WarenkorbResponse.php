@@ -29,9 +29,9 @@ final readonly class WarenkorbResponse
     public static function fromAnsicht(WarenkorbAnsicht $ansicht): self
     {
         return new self(
-            array_map(WarenkorbpositionResponse::fromAnsicht(...), $ansicht->positionen),
-            $ansicht->summe,
-            $ansicht->anzahl,
+            positionen: array_map(callback: WarenkorbpositionResponse::fromAnsicht(...), array: $ansicht->positionen),
+            summe: $ansicht->summe,
+            anzahl: $ansicht->anzahl,
         );
     }
 }

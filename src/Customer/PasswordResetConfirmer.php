@@ -43,6 +43,6 @@ final readonly class PasswordResetConfirmer
             throw PasswordResetFailed::invalidToken();
         }
 
-        $this->passwordChanger->change($customer, $newPlainPassword);
+        $this->passwordChanger->change(customer: $customer, newPlainPassword: $newPlainPassword);
     }
 }

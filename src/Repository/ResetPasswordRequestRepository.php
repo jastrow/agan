@@ -25,7 +25,7 @@ final class ResetPasswordRequestRepository extends ServiceEntityRepository imple
 
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, ResetPasswordRequest::class);
+        parent::__construct(registry: $registry, entityClass: ResetPasswordRequest::class);
     }
 
     /**
@@ -37,7 +37,12 @@ final class ResetPasswordRequestRepository extends ServiceEntityRepository imple
         string $selector,
         string $hashedToken,
     ): ResetPasswordRequestInterface {
-        return new ResetPasswordRequest($user, $expiresAt, $selector, $hashedToken);
+        return new ResetPasswordRequest(
+            user: $user,
+            expiresAt: $expiresAt,
+            selector: $selector,
+            hashedToken: $hashedToken,
+        );
     }
 
     /**

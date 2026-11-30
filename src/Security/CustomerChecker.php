@@ -29,7 +29,7 @@ final readonly class CustomerChecker implements UserCheckerInterface
         }
 
         $demoAusserhalbDev = 'dev' !== $this->environment
-            && \in_array($user->getUserIdentifier(), DemoZugang::CUSTOMER_IDS, true);
+            && \in_array(needle: $user->getUserIdentifier(), haystack: DemoZugang::CUSTOMER_IDS, strict: true);
 
         if (!$demoAusserhalbDev && $user->isVerified() && !$user->isDeleted()) {
             return;

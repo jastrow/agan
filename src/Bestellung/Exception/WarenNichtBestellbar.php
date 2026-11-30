@@ -36,11 +36,11 @@ final class WarenNichtBestellbar extends \DomainException implements ProblemDeta
     {
         return [
             'waren' => array_map(
-                static fn (array $ware): array => [
+                callback: static fn (array $ware): array => [
                     'wareId' => $ware['wareId']->toRfc4122(),
                     'grund' => $ware['grund']->value,
                 ],
-                $this->waren,
+                array: $this->waren,
             ),
         ];
     }

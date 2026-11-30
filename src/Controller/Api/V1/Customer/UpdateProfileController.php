@@ -28,7 +28,7 @@ final readonly class UpdateProfileController
     ) {
     }
 
-    #[Route('/api/v1/me', name: 'api_v1_me_update', methods: ['PATCH'])]
+    #[Route(path: '/api/v1/me', name: 'api_v1_me_update', methods: ['PATCH'])]
     #[Security(name: 'Bearer')]
     #[OA\Response(
         response: Response::HTTP_OK,
@@ -58,10 +58,10 @@ final readonly class UpdateProfileController
         #[CurrentUser] Customer $customer,
         #[MapRequestPayload(acceptFormat: 'json')] UpdateProfileRequest $request,
     ): JsonResponse {
-        $this->profileUpdater->update($customer, $request);
+        $this->profileUpdater->update(customer: $customer, request: $request);
 
         return JsonResponse::fromJsonString(
-            $this->serializer->serialize(ProfileResponse::fromCustomer($customer), 'json'),
+            $this->serializer->serialize(data: ProfileResponse::fromCustomer($customer), format: 'json'),
         );
     }
 }

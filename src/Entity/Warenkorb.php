@@ -95,7 +95,12 @@ final class Warenkorb
             throw new \LogicException('Der Warenkorb enthält bereits die maximale Anzahl an Positionen.');
         }
 
-        $position = new Warenkorbposition($this, $ware, $preisSnapshot, $am);
+        $position = new Warenkorbposition(
+            warenkorb: $this,
+            ware: $ware,
+            preisSnapshot: $preisSnapshot,
+            hinzugefuegtAm: $am,
+        );
         $this->positionen->add($position);
 
         return $position;

@@ -31,8 +31,11 @@ final readonly class Seite
         bool $fetchJoinCollection = false,
     ): self {
         $abfrage->setFirstResult(($page - 1) * $limit)->setMaxResults($limit);
-        $paginator = new Paginator($abfrage, $fetchJoinCollection);
+        $paginator = new Paginator(query: $abfrage, fetchJoinCollection: $fetchJoinCollection);
 
-        return new self(iterator_to_array($paginator->getIterator(), false), $paginator->count());
+        return new self(
+            items: iterator_to_array(iterator: $paginator->getIterator(), preserve_keys: false),
+            total: $paginator->count(),
+        );
     }
 }

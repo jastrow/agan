@@ -24,9 +24,9 @@ final readonly class KatalogVersionResponse
     public static function fromEntity(Version $version): self
     {
         return new self(
-            $version->getId()->toRfc4122(),
-            $version->getName(),
-            ReferenzResponse::fromEntity($version->getModell()),
+            id: $version->getId()->toRfc4122(),
+            name: $version->getName(),
+            modell: ReferenzResponse::fromEntity($version->getModell()),
         );
     }
 }

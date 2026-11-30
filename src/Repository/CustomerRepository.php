@@ -21,7 +21,7 @@ final class CustomerRepository extends ServiceEntityRepository implements UserLo
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Customer::class);
+        parent::__construct(registry: $registry, entityClass: Customer::class);
     }
 
     /**
@@ -54,9 +54,9 @@ final class CustomerRepository extends ServiceEntityRepository implements UserLo
     public function discardPendingEmail(Uuid $customerId): void
     {
         $this->getEntityManager()->getConnection()->update(
-            'customer',
-            ['pending_email' => null, 'verification_nonce' => null],
-            ['id' => $customerId->toRfc4122()],
+            table: 'customer',
+            data: ['pending_email' => null, 'verification_nonce' => null],
+            criteria: ['id' => $customerId->toRfc4122()],
         );
     }
 

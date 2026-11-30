@@ -59,7 +59,7 @@ final readonly class WarenkorbAktionen
     public function anzeigen(): WarenkorbAnsicht
     {
         if (!$this->sitzung->vorhanden()) {
-            return new WarenkorbAnsicht([], 0, 0);
+            return new WarenkorbAnsicht(positionen: [], summe: 0, anzahl: 0);
         }
 
         return $this->warenkorb->anzeigen();
@@ -105,19 +105,23 @@ final readonly class WarenkorbAktionen
 
         // total bleibt laut Backlog bewusst ungefiltert (Seitenzahl der Version, nicht der gefilterten Items).
         $seite = $this->wareRepository->findeKatalogSeite(
-            $seitenwahl->seite,
-            $seitenwahl->limit,
-            WarenSortierung::PreisAsc,
+            page: $seitenwahl->seite,
+            limit: $seitenwahl->limit,
+            sortierung: WarenSortierung::PreisAsc,
             version: $ware->getVersion()->getId(),
         );
 
         /** @var Seite<Ware> */
         return new Seite(
-            array_values(array_filter(
-                $seite->items,
-                static fn ($w): bool => !\in_array($w->getId()->toRfc4122(), $imKorb, true),
+            items: array_values(array_filter(
+                array: $seite->items,
+                callback: static fn ($w): bool => !\in_array(
+                    needle: $w->getId()->toRfc4122(),
+                    haystack: $imKorb,
+                    strict: true,
+                ),
             )),
-            $seite->total,
+            total: $seite->total,
         );
     }
 
@@ -170,13 +174,13 @@ final readonly class WarenkorbAktionen
     private function idsImWarenkorb(): array
     {
         return array_map(
-            static fn (UebernahmePosition $p): string => $p->wareId->toRfc4122(),
-            $this->warenkorb->positionen(),
+            callback: static fn (UebernahmePosition $p): string => $p->wareId->toRfc4122(),
+            array: $this->warenkorb->positionen(),
         );
     }
 
     private function liegtImWarenkorb(Uuid $wareId): bool
     {
-        return \in_array($wareId->toRfc4122(), $this->idsImWarenkorb(), true);
+        return \in_array(needle: $wareId->toRfc4122(), haystack: $this->idsImWarenkorb(), strict: true);
     }
 }

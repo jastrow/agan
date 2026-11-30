@@ -30,12 +30,12 @@ final readonly class ProblemDetailsResponseFactory
         array $extensions = [],
     ): JsonResponse {
         return $this->create(
-            $problemType->value,
-            $problemType->title(),
-            $problemType->status(),
-            $detail,
-            $extensions,
-            $headers,
+            type: $problemType->value,
+            title: $problemType->title(),
+            status: $problemType->status(),
+            detail: $detail,
+            extensions: $extensions,
+            headers: $headers,
         );
     }
 
@@ -54,9 +54,9 @@ final readonly class ProblemDetailsResponseFactory
         $problemType = ProblemType::ValidationFailed;
 
         return $this->create(
-            $problemType->value,
-            $problemType->title(),
-            $problemType->status(),
+            type: $problemType->value,
+            title: $problemType->title(),
+            status: $problemType->status(),
             extensions: ['violations' => $fieldErrors],
         );
     }
@@ -69,9 +69,9 @@ final readonly class ProblemDetailsResponseFactory
     public function fromStatus(int $status, array $headers = []): JsonResponse
     {
         return $this->create(
-            self::GENERIC_TYPE,
-            Response::$statusTexts[$status] ?? 'Error',
-            $status,
+            type: self::GENERIC_TYPE,
+            title: Response::$statusTexts[$status] ?? 'Error',
+            status: $status,
             headers: $headers,
         );
     }
@@ -94,9 +94,9 @@ final readonly class ProblemDetailsResponseFactory
         }
 
         $response = new JsonResponse(
-            null,
-            $status,
-            [...$headers, 'Content-Type' => self::CONTENT_TYPE],
+            data: null,
+            status: $status,
+            headers: [...$headers, 'Content-Type' => self::CONTENT_TYPE],
         );
         // Lesbare deutsche Meldungen und `/problems/...` ohne Escaping.
         $response->setEncodingOptions($response->getEncodingOptions() | self::JSON_FLAGS);

@@ -56,7 +56,10 @@ final readonly class WareResponse
             zustand: $ware->getZustand()->value,
             preis: $ware->getPreis(),
             beschreibung: $ware->getBeschreibung(),
-            eigenschaftswerte: array_map(EigenschaftswertResponse::fromEntity(...), $ware->eigenschaftswerteNachName()),
+            eigenschaftswerte: array_map(
+                callback: EigenschaftswertResponse::fromEntity(...),
+                array: $ware->eigenschaftswerteNachName(),
+            ),
             eingestelltAm: $ware->getEingestelltAm()->format(\DATE_ATOM),
             geaendertAm: $ware->getGeaendertAm()->format(\DATE_ATOM),
             revision: $ware->getRevision(),

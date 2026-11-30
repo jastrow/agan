@@ -28,7 +28,7 @@ trait StammdatenAbfrageTrait
         return $this->listenAbfrage()
             ->andWhere('e.geloeschtAm IS NULL')
             ->andWhere('e.id = :id')
-            ->setParameter('id', $id, UuidType::NAME)
+            ->setParameter(key: 'id', value: $id, type: UuidType::NAME)
             ->getQuery()
             ->getOneOrNullResult();
     }
@@ -39,7 +39,7 @@ trait StammdatenAbfrageTrait
     public function findeSeite(int $page, int $limit, bool $geloescht): Seite
     {
         /** @var Seite<T> */
-        return Seite::ausAbfrage($this->sortierteAbfrage($geloescht), $page, $limit);
+        return Seite::ausAbfrage(abfrage: $this->sortierteAbfrage($geloescht), page: $page, limit: $limit);
     }
 
     /**
@@ -60,8 +60,8 @@ trait StammdatenAbfrageTrait
     {
         return $this->listenAbfrage()
             ->andWhere($geloescht ? 'e.geloeschtAm IS NOT NULL' : 'e.geloeschtAm IS NULL')
-            ->orderBy('e.name', 'ASC')
-            ->addOrderBy('e.id', 'ASC');
+            ->orderBy(sort: 'e.name', order: 'ASC')
+            ->addOrderBy(sort: 'e.id', order: 'ASC');
     }
 
     /**

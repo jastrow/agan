@@ -22,7 +22,7 @@ final readonly class WareFormFehler
         WareEingabe $eingabe,
     ): void {
         foreach ($violations as $violation) {
-            $ziel = $this->ziel($form, $violation->getPropertyPath(), $eingabe);
+            $ziel = $this->ziel(form: $form, pfad: $violation->getPropertyPath(), eingabe: $eingabe);
             $ziel->addError(new FormError((string) $violation->getMessage()));
         }
     }
@@ -32,12 +32,17 @@ final readonly class WareFormFehler
         if ($pfad === 'versionId') {
             return $form->get('version');
         }
-        if (\in_array($pfad, self::FELDER, true)) {
+        if (\in_array(needle: $pfad, haystack: self::FELDER, strict: true)) {
             return $form->get($pfad);
         }
 
         $werte = $form->has('eigenschaftswerte') ? $form->get('eigenschaftswerte') : $form;
-        if (preg_match('/^eigenschaftswerte\[(\d+)\]\.(?:wert|eigenschaftId)$/', $pfad, $treffer) === 1) {
+        $istEigenschaftswert = preg_match(
+            pattern: '/^eigenschaftswerte\[(\d+)\]\.(?:wert|eigenschaftId)$/',
+            subject: $pfad,
+            matches: $treffer,
+        ) === 1;
+        if ($istEigenschaftswert) {
             $eintrag = $eingabe->eigenschaftswerte[(int) $treffer[1]] ?? null;
             if ($eintrag !== null && $werte->has($eintrag->eigenschaftId)) {
                 return $werte->get($eintrag->eigenschaftId);
@@ -45,7 +50,7 @@ final readonly class WareFormFehler
 
             return $werte;
         }
-        if (str_starts_with($pfad, 'eigenschaftswerte')) {
+        if (str_starts_with(haystack: $pfad, needle: 'eigenschaftswerte')) {
             return $werte;
         }
 

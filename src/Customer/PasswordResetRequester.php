@@ -48,16 +48,16 @@ final readonly class PasswordResetRequester
 
         $resetUrl = $this->frontendUrlContext->run(
             fn (): string => $this->urlGenerator->generate(
-                self::RESET_ROUTE,
-                ['token' => $resetToken->getToken()],
-                UrlGeneratorInterface::ABSOLUTE_URL,
+                name: self::RESET_ROUTE,
+                parameters: ['token' => $resetToken->getToken()],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL,
             ),
         );
 
         $this->customerMailer->sendPasswordReset(
-            $customer->getEmail(),
-            $resetUrl,
-            intdiv($this->resetPasswordHelper->getTokenLifetime(), 60),
+            recipient: $customer->getEmail(),
+            resetUrl: $resetUrl,
+            validMinutes: intdiv(num1: $this->resetPasswordHelper->getTokenLifetime(), num2: 60),
         );
     }
 }

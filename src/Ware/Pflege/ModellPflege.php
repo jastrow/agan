@@ -29,21 +29,21 @@ final readonly class ModellPflege
     {
         $fehler = new Feldfehler();
         $hersteller = $this->referenzen->aufloesen(
-            $this->herstellerRepository,
-            $request->herstellerId,
-            'herstellerId',
-            $fehler,
+            repository: $this->herstellerRepository,
+            id: $request->herstellerId,
+            feld: 'herstellerId',
+            fehler: $fehler,
         );
         $warentyp = $this->referenzen->aufloesen(
-            $this->warentypRepository,
-            $request->warentypId,
-            'warentypId',
-            $fehler,
+            repository: $this->warentypRepository,
+            id: $request->warentypId,
+            feld: 'warentypId',
+            fehler: $fehler,
         );
         $fehler->werfenFallsVorhanden();
         \assert($hersteller !== null && $warentyp !== null);
 
-        $modell = new Modell($hersteller, $warentyp, $request->name);
+        $modell = new Modell(hersteller: $hersteller, warentyp: $warentyp, name: $request->name);
         $this->speicherung->speichern($modell);
 
         return $modell;
@@ -56,16 +56,16 @@ final readonly class ModellPflege
     {
         $fehler = new Feldfehler();
         $this->referenzen->zuordnungPruefen(
-            $request->herstellerId,
-            $modell->getHersteller()->getId(),
-            'herstellerId',
-            $fehler,
+            id: $request->herstellerId,
+            erwartet: $modell->getHersteller()->getId(),
+            feld: 'herstellerId',
+            fehler: $fehler,
         );
         $this->referenzen->zuordnungPruefen(
-            $request->warentypId,
-            $modell->getWarentyp()->getId(),
-            'warentypId',
-            $fehler,
+            id: $request->warentypId,
+            erwartet: $modell->getWarentyp()->getId(),
+            feld: 'warentypId',
+            fehler: $fehler,
         );
         $fehler->werfenFallsVorhanden();
 

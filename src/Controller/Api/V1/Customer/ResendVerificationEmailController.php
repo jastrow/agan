@@ -20,7 +20,11 @@ final readonly class ResendVerificationEmailController
     {
     }
 
-    #[Route('/api/v1/customers/verify-email/resend', name: 'api_v1_customers_verify_email_resend', methods: ['POST'])]
+    #[Route(
+        path: '/api/v1/customers/verify-email/resend',
+        name: 'api_v1_customers_verify_email_resend',
+        methods: ['POST'],
+    )]
     #[RateLimit('verification_resend')]
     #[OA\Response(
         response: Response::HTTP_ACCEPTED,

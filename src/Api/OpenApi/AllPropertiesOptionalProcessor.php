@@ -47,6 +47,6 @@ final readonly class AllPropertiesOptionalProcessor
      */
     private function removeRequired(OA\Schema $schema): void
     {
-        new \ReflectionProperty(OA\Schema::class, 'required')->setValue($schema, Generator::UNDEFINED);
+        new \ReflectionProperty(class: OA\Schema::class, property: 'required')->setValue($schema, Generator::UNDEFINED);
     }
 }

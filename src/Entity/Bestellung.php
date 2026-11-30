@@ -123,7 +123,7 @@ final class Bestellung
             throw new \LogicException('Die Bestellung enthält bereits die maximale Anzahl an Positionen.');
         }
 
-        $position = new Bestellposition($this, $ware, $preis, $warenkorbPreis);
+        $position = new Bestellposition(bestellung: $this, ware: $ware, preis: $preis, warenkorbPreis: $warenkorbPreis);
         $this->positionen->add($position);
         $this->summe += $preis;
 
@@ -137,7 +137,7 @@ final class Bestellung
      */
     public function abschliessen(\DateTimeImmutable $jetzt): void
     {
-        $this->beenden(Bestellstatus::Bestellt, $jetzt);
+        $this->beenden(neu: Bestellstatus::Bestellt, jetzt: $jetzt);
     }
 
     /**
@@ -147,7 +147,7 @@ final class Bestellung
      */
     public function abbrechen(\DateTimeImmutable $jetzt): void
     {
-        $this->beenden(Bestellstatus::Abgebrochen, $jetzt);
+        $this->beenden(neu: Bestellstatus::Abgebrochen, jetzt: $jetzt);
 
         foreach ($this->positionen as $position) {
             $position->getWare()->freigeben($this);

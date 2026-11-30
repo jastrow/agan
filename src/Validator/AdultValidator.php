@@ -19,7 +19,7 @@ final class AdultValidator extends ConstraintValidator
     public function validate(mixed $value, Constraint $constraint): void
     {
         if (!$constraint instanceof Adult) {
-            throw new UnexpectedTypeException($constraint, Adult::class);
+            throw new UnexpectedTypeException(value: $constraint, expectedType: Adult::class);
         }
 
         if ($value === null || $value === '') {
@@ -27,11 +27,15 @@ final class AdultValidator extends ConstraintValidator
         }
 
         if (!\is_string($value)) {
-            throw new UnexpectedValueException($value, 'string');
+            throw new UnexpectedValueException(value: $value, expectedType: 'string');
         }
 
-        $today = $this->clock->now()->setTime(0, 0);
-        $birthday = \DateTimeImmutable::createFromFormat('!Y-m-d', $value, $today->getTimezone());
+        $today = $this->clock->now()->setTime(hour: 0, minute: 0);
+        $birthday = \DateTimeImmutable::createFromFormat(
+            format: '!Y-m-d',
+            datetime: $value,
+            timezone: $today->getTimezone(),
+        );
         if ($birthday === false || $birthday->format('Y-m-d') !== $value) {
             return;
         }

@@ -27,7 +27,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route('/api/v1/admin/farben', name: 'api_v1_admin_farben_')]
+#[Route(path: '/api/v1/admin/farben', name: 'api_v1_admin_farben_')]
 final readonly class FarbeController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -40,35 +40,42 @@ final readonly class FarbeController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
-    #[SeitenAntwort(StammdatumResponse::class, 'Farbe-Seite')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, 'Ungültige Pagination oder ungültiger Filter')]
+    #[Route(path: '', name: 'list', methods: ['GET'])]
+    #[SeitenAntwort(itemClass: StammdatumResponse::class, description: 'Farbe-Seite')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(
+        status: Response::HTTP_UNPROCESSABLE_ENTITY,
+        description: 'Ungültige Pagination oder ungültiger Filter',
+    )]
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ListFilterQuery $filter = new ListFilterQuery(),
     ): Response {
         return $this->responder->seite(
-            $this->repository->findeSeite($pagination->page, $pagination->limit, $filter->geloescht),
-            $pagination,
-            StammdatumResponse::fromEntity(...),
+            seite: $this->repository->findeSeite(
+                page: $pagination->page,
+                limit: $pagination->limit,
+                geloescht: $filter->geloescht,
+            ),
+            pagination: $pagination,
+            mapper: StammdatumResponse::fromEntity(...),
         );
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Farbe, auch wenn gelöscht',
         content: new OA\JsonContent(ref: new Model(type: StammdatumResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Farbe unbekannt')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Farbe unbekannt')]
     public function show(Uuid $id): Response
     {
         return $this->responder->json(StammdatumResponse::fromEntity($this->finden($id)));
     }
 
-    #[Route('', name: 'create', methods: ['POST'])]
+    #[Route(path: '', name: 'create', methods: ['POST'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -79,21 +86,21 @@ final readonly class FarbeController
         description: 'Angelegt; Header Location zeigt auf den Farbe',
         content: new OA\JsonContent(ref: new Model(type: StammdatumResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function create(#[MapAdminPayload] NameRequest $request): Response
     {
         $farbe = new Farbe($request->name);
         $this->pflege->anlegen($farbe);
 
         return $this->responder->created(
-            StammdatumResponse::fromEntity($farbe),
-            'api_v1_admin_farben_show',
-            $farbe->getId(),
+            body: StammdatumResponse::fromEntity($farbe),
+            showRoute: 'api_v1_admin_farben_show',
+            id: $farbe->getId(),
         );
     }
 
-    #[Route('/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
+    #[Route(path: '/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -104,21 +111,21 @@ final readonly class FarbeController
         description: 'Geändert',
         content: new OA\JsonContent(ref: new Model(type: StammdatumResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Farbe unbekannt oder gelöscht')]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Farbe unbekannt oder gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function update(Uuid $id, #[MapAdminPayload] NameRequest $request): Response
     {
         $farbe = $this->findenAktiv($id);
-        $this->pflege->umbenennen($farbe, $request->name);
+        $this->pflege->umbenennen(stammdatum: $farbe, name: $request->name);
 
         return $this->responder->json(StammdatumResponse::fromEntity($farbe));
     }
 
-    #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Soft Delete durchgeführt')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Farbe unbekannt oder bereits gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Farbe unbekannt oder bereits gelöscht')]
     public function delete(Uuid $id): Response
     {
         $this->pflege->loeschen($this->findenAktiv($id));

@@ -32,7 +32,10 @@ final readonly class ApiResponder
     {
         $context = $gruppen === [] ? [] : [AbstractNormalizer::GROUPS => $gruppen];
 
-        return JsonResponse::fromJsonString($this->serializer->serialize($body, 'json', $context), $status);
+        return JsonResponse::fromJsonString(
+            data: $this->serializer->serialize(data: $body, format: 'json', context: $context),
+            status: $status,
+        );
     }
 
     /**
@@ -48,20 +51,24 @@ final readonly class ApiResponder
         callable $mapper,
         array $gruppen = [],
     ): JsonResponse {
-        return $this->json(new SeitenResponse(
-            array_map($mapper, $seite->items),
-            $pagination->page,
-            $pagination->limit,
-            $seite->total,
-        ), Response::HTTP_OK, $gruppen);
+        return $this->json(body: new SeitenResponse(
+            items: array_map(callback: $mapper, array: $seite->items),
+            page: $pagination->page,
+            limit: $pagination->limit,
+            total: $seite->total,
+        ), status: Response::HTTP_OK, gruppen: $gruppen);
     }
 
     public function created(object $body, string $showRoute, Uuid $id): JsonResponse
     {
-        $response = $this->json($body, Response::HTTP_CREATED);
+        $response = $this->json(body: $body, status: Response::HTTP_CREATED);
         $response->headers->set(
-            'Location',
-            $this->urlGenerator->generate($showRoute, ['id' => $id->toRfc4122()], UrlGeneratorInterface::ABSOLUTE_PATH),
+            key: 'Location',
+            values: $this->urlGenerator->generate(
+                name: $showRoute,
+                parameters: ['id' => $id->toRfc4122()],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_PATH,
+            ),
         );
 
         return $response;

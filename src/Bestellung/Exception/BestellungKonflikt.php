@@ -12,7 +12,7 @@ final class BestellungKonflikt extends \RuntimeException implements ProblemDetai
 {
     public function __construct(?\Throwable $previous = null)
     {
-        parent::__construct(ProblemType::BestellungKonflikt->title(), previous: $previous);
+        parent::__construct(message: ProblemType::BestellungKonflikt->title(), previous: $previous);
     }
 
     public function getProblemType(): ProblemType

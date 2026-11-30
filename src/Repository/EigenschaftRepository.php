@@ -21,13 +21,13 @@ final class EigenschaftRepository extends ServiceEntityRepository implements Akt
 
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Eigenschaft::class);
+        parent::__construct(registry: $registry, entityClass: Eigenschaft::class);
     }
 
     protected function listenAbfrage(): QueryBuilder
     {
         return $this->createQueryBuilder('e')
             ->addSelect('w')
-            ->innerJoin('e.warentyp', 'w');
+            ->innerJoin(join: 'e.warentyp', alias: 'w');
     }
 }

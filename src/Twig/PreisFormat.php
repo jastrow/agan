@@ -13,7 +13,12 @@ final readonly class PreisFormat
     public function preis(int $cent): string
     {
         $betrag = abs($cent);
-        $euro = number_format(intdiv($betrag, 100), 0, ',', '.');
+        $euro = number_format(
+            num: intdiv(num1: $betrag, num2: 100),
+            decimals: 0,
+            decimal_separator: ',',
+            thousands_separator: '.',
+        );
 
         return sprintf('%s%s,%02d €', $cent < 0 ? '-' : '', $euro, $betrag % 100);
     }

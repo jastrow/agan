@@ -230,8 +230,8 @@ final class Ware implements Loeschbar
     {
         $werte = $this->eigenschaftswerte->toArray();
         usort(
-            $werte,
-            static fn (Eigenschaftswert $a, Eigenschaftswert $b): int => [
+            array: $werte,
+            callback: static fn (Eigenschaftswert $a, Eigenschaftswert $b): int => [
                 $a->getEigenschaft()->getName(),
                 $a->getEigenschaft()->getId()->toRfc4122(),
             ] <=> [$b->getEigenschaft()->getName(), $b->getEigenschaft()->getId()->toRfc4122()],
@@ -281,7 +281,7 @@ final class Ware implements Loeschbar
             $vorhanden->setzeWert($wert);
         } else {
             GeloeschtesStammdatum::ausschliessen($eigenschaft);
-            $this->eigenschaftswerte->add(new Eigenschaftswert($this, $eigenschaft, $wert));
+            $this->eigenschaftswerte->add(new Eigenschaftswert(ware: $this, eigenschaft: $eigenschaft, wert: $wert));
         }
 
         $this->geaendertAm = $jetzt;
@@ -299,7 +299,7 @@ final class Ware implements Loeschbar
         $behalten = [];
         foreach ($werte as [$eigenschaft, $wert]) {
             $behalten[$eigenschaft->getId()->toRfc4122()] = true;
-            $this->setzeEigenschaftswert($eigenschaft, $wert, $jetzt);
+            $this->setzeEigenschaftswert(eigenschaft: $eigenschaft, wert: $wert, jetzt: $jetzt);
         }
 
         foreach ($this->eigenschaftswerte->toArray() as $vorhanden) {
@@ -384,7 +384,7 @@ final class Ware implements Loeschbar
             $istPflicht = $eigenschaft->isPflicht() && !$eigenschaft->isGeloescht();
             if ($istPflicht && $this->findeEigenschaftswert($eigenschaft) === null) {
                 $context->buildViolation('Die Pflicht-Eigenschaft "{{ name }}" benötigt einen Wert.')
-                    ->setParameter('{{ name }}', $eigenschaft->getName())
+                    ->setParameter(key: '{{ name }}', value: $eigenschaft->getName())
                     ->atPath('eigenschaftswerte')
                     ->addViolation();
             }

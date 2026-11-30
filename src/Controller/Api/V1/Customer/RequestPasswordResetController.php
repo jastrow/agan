@@ -20,7 +20,7 @@ final readonly class RequestPasswordResetController
     {
     }
 
-    #[Route('/api/v1/auth/password-reset', name: 'api_v1_auth_password_reset', methods: ['POST'])]
+    #[Route(path: '/api/v1/auth/password-reset', name: 'api_v1_auth_password_reset', methods: ['POST'])]
     #[RateLimit('password_reset_request')]
     #[OA\Response(
         response: Response::HTTP_ACCEPTED,

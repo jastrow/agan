@@ -44,23 +44,28 @@ final readonly class WarePflege
     public function anlegen(WareEingabe $eingabe): Ware
     {
         $fehler = new Feldfehler();
-        $version = $this->versionAufloesen($eingabe->versionId, $fehler);
-        $farbe = $this->referenzen->aufloesen($this->farbeRepository, $eingabe->farbeId, 'farbeId', $fehler);
-        $werte = $this->werteAufloesen($eingabe, $version, null, $fehler);
+        $version = $this->versionAufloesen(id: $eingabe->versionId, fehler: $fehler);
+        $farbe = $this->referenzen->aufloesen(
+            repository: $this->farbeRepository,
+            id: $eingabe->farbeId,
+            feld: 'farbeId',
+            fehler: $fehler,
+        );
+        $werte = $this->werteAufloesen(eingabe: $eingabe, version: $version, ware: null, fehler: $fehler);
         $fehler->werfenFallsVorhanden();
         \assert($version !== null && $farbe !== null);
 
         $jetzt = \DateTimeImmutable::createFromInterface($this->clock->now());
         $ware = new Ware(
-            $version,
-            $farbe,
-            $eingabe->zustand,
-            $eingabe->preis,
-            $eingabe->beschreibung,
-            $jetzt,
+            version: $version,
+            farbe: $farbe,
+            zustand: $eingabe->zustand,
+            preis: $eingabe->preis,
+            beschreibung: $eingabe->beschreibung,
+            eingestelltAm: $jetzt,
         );
         foreach ($werte as [$eigenschaft, $wert]) {
-            $ware->setzeEigenschaftswert($eigenschaft, $wert, $jetzt);
+            $ware->setzeEigenschaftswert(eigenschaft: $eigenschaft, wert: $wert, jetzt: $jetzt);
         }
         $this->speicherung->speichern($ware);
 
@@ -75,7 +80,7 @@ final readonly class WarePflege
      */
     public function aendern(Ware $ware, WareEingabe $eingabe, int $revision): void
     {
-        $this->entityManager->lock($ware, LockMode::OPTIMISTIC, $revision);
+        $this->entityManager->lock(entity: $ware, lockMode: LockMode::OPTIMISTIC, lockVersion: $revision);
         if ($ware->isVerkauft()) {
             throw new WareVerkauft();
         }
@@ -87,25 +92,30 @@ final readonly class WarePflege
         }
 
         $fehler = new Feldfehler();
-        $version = $this->unveraendert($eingabe->versionId, $ware->getVersion()->getId())
+        $version = $this->unveraendert(id: $eingabe->versionId, aktuell: $ware->getVersion()->getId())
             ? $ware->getVersion()
-            : $this->versionAufloesen($eingabe->versionId, $fehler);
-        $farbe = $this->unveraendert($eingabe->farbeId, $ware->getFarbe()->getId())
+            : $this->versionAufloesen(id: $eingabe->versionId, fehler: $fehler);
+        $farbe = $this->unveraendert(id: $eingabe->farbeId, aktuell: $ware->getFarbe()->getId())
             ? $ware->getFarbe()
-            : $this->referenzen->aufloesen($this->farbeRepository, $eingabe->farbeId, 'farbeId', $fehler);
-        $werte = $this->werteAufloesen($eingabe, $version, $ware, $fehler);
+            : $this->referenzen->aufloesen(
+                repository: $this->farbeRepository,
+                id: $eingabe->farbeId,
+                feld: 'farbeId',
+                fehler: $fehler,
+            );
+        $werte = $this->werteAufloesen(eingabe: $eingabe, version: $version, ware: $ware, fehler: $fehler);
         $fehler->werfenFallsVorhanden();
         \assert($version !== null && $farbe !== null);
 
         $ware->aendern(
-            $version,
-            $farbe,
-            $eingabe->zustand,
-            $eingabe->preis,
-            $eingabe->beschreibung,
-            $jetzt,
+            version: $version,
+            farbe: $farbe,
+            zustand: $eingabe->zustand,
+            preis: $eingabe->preis,
+            beschreibung: $eingabe->beschreibung,
+            jetzt: $jetzt,
         );
-        $ware->ersetzeEigenschaftswerte($werte, $jetzt);
+        $ware->ersetzeEigenschaftswerte(werte: $werte, jetzt: $jetzt);
         $this->speicherung->speichern($ware);
     }
 
@@ -141,15 +151,20 @@ final readonly class WarePflege
      */
     private function versionAufloesen(string $id, Feldfehler $fehler): ?Version
     {
-        $version = $this->referenzen->aufloesen($this->versionRepository, $id, 'versionId', $fehler);
+        $version = $this->referenzen->aufloesen(
+            repository: $this->versionRepository,
+            id: $id,
+            feld: 'versionId',
+            fehler: $fehler,
+        );
         if ($version === null) {
             return null;
         }
 
         $modell = $version->getModell();
         $kette = [$modell, $modell->getHersteller(), $modell->getWarentyp()];
-        if (array_any($kette, static fn ($stammdatum): bool => $stammdatum->isGeloescht())) {
-            $fehler->hinzufuegen('versionId', GeloeschtesStammdatum::MELDUNG);
+        if (array_any(array: $kette, callback: static fn ($stammdatum): bool => $stammdatum->isGeloescht())) {
+            $fehler->hinzufuegen(feld: 'versionId', meldung: GeloeschtesStammdatum::MELDUNG);
 
             return null;
         }
@@ -166,7 +181,12 @@ final readonly class WarePflege
         foreach ($eingabe->eigenschaftswerte as $index => $eintrag) {
             $feld = \sprintf('eigenschaftswerte[%d]', $index);
             $eigenschaftFeld = $feld . '.eigenschaftId';
-            $eigenschaft = $this->eigenschaftAufloesen($eintrag->eigenschaftId, $ware, $eigenschaftFeld, $fehler);
+            $eigenschaft = $this->eigenschaftAufloesen(
+                id: $eintrag->eigenschaftId,
+                ware: $ware,
+                feld: $eigenschaftFeld,
+                fehler: $fehler,
+            );
             if ($eigenschaft === null) {
                 continue;
             }
@@ -175,9 +195,15 @@ final readonly class WarePflege
             $fremderWarentyp = $version !== null
                 && !$eigenschaft->getWarentyp()->getId()->equals($version->getModell()->getWarentyp()->getId());
             if ($fremderWarentyp) {
-                $fehler->hinzufuegen($eigenschaftFeld, 'Die Eigenschaft gehört nicht zum Warentyp der Ware.');
+                $fehler->hinzufuegen(
+                    feld: $eigenschaftFeld,
+                    meldung: 'Die Eigenschaft gehört nicht zum Warentyp der Ware.',
+                );
             } elseif (!$eigenschaft->getDatentyp()->passt($wert)) {
-                $fehler->hinzufuegen($feld . '.wert', 'Der Wert passt nicht zum Datentyp der Eigenschaft.');
+                $fehler->hinzufuegen(
+                    feld: $feld . '.wert',
+                    meldung: 'Der Wert passt nicht zum Datentyp der Eigenschaft.',
+                );
             } else {
                 $werte[] = [$eigenschaft, $wert];
             }
@@ -199,7 +225,12 @@ final readonly class WarePflege
             }
         }
 
-        return $this->referenzen->aufloesen($this->eigenschaftRepository, $id, $feld, $fehler);
+        return $this->referenzen->aufloesen(
+            repository: $this->eigenschaftRepository,
+            id: $id,
+            feld: $feld,
+            fehler: $fehler,
+        );
     }
 
     private function unveraendert(string $id, Uuid $aktuell): bool

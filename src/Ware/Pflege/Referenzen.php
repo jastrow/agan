@@ -27,7 +27,7 @@ final readonly class Referenzen
     {
         $referenz = Uuid::isValid($id) ? $repository->findAktiv(Uuid::fromString($id)) : null;
         if ($referenz === null) {
-            $fehler->hinzufuegen($feld, GeloeschtesStammdatum::MELDUNG);
+            $fehler->hinzufuegen(feld: $feld, meldung: GeloeschtesStammdatum::MELDUNG);
         }
 
         return $referenz;
@@ -39,7 +39,7 @@ final readonly class Referenzen
     public function zuordnungPruefen(string $id, Uuid $erwartet, string $feld, Feldfehler $fehler): void
     {
         if (!Uuid::isValid($id) || !Uuid::fromString($id)->equals($erwartet)) {
-            $fehler->hinzufuegen($feld, self::ZUORDNUNG_FIX);
+            $fehler->hinzufuegen(feld: $feld, meldung: self::ZUORDNUNG_FIX);
         }
     }
 }

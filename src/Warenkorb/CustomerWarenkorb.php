@@ -44,16 +44,16 @@ final readonly class CustomerWarenkorb
                 $ware = $this->wareRepository->findNachIds([$wareId])[$wareId->toRfc4122()] ?? null;
 
                 $entscheidung = $this->regel->bewerte(
-                    $ware,
-                    $warenkorb->enthaelt($wareId),
-                    $warenkorb->anzahlPositionen(),
+                    ware: $ware,
+                    bereitsEnthalten: $warenkorb->enthaelt($wareId),
+                    anzahl: $warenkorb->anzahlPositionen(),
                 );
                 if ($entscheidung === Entscheidung::Hinzufuegen) {
                     \assert($ware !== null);
                     $warenkorb->hinzufuegen(
-                        $ware,
-                        $ware->getPreis(),
-                        \DateTimeImmutable::createFromInterface($this->clock->now()),
+                        ware: $ware,
+                        preisSnapshot: $ware->getPreis(),
+                        am: \DateTimeImmutable::createFromInterface($this->clock->now()),
                     );
                 }
 
@@ -103,9 +103,9 @@ final readonly class CustomerWarenkorb
         }
 
         return $this->ansichtBauer->baue(
-            $eintraege,
-            \DateTimeImmutable::createFromInterface($this->clock->now()),
-            $this->bestellungRepository->findLaufendeIdFuerCustomer($customer),
+            eintraege: $eintraege,
+            jetzt: \DateTimeImmutable::createFromInterface($this->clock->now()),
+            eigeneBestellungId: $this->bestellungRepository->findLaufendeIdFuerCustomer($customer),
         );
     }
 }

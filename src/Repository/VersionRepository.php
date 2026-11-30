@@ -23,14 +23,14 @@ final class VersionRepository extends ServiceEntityRepository implements AktivFi
 
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Version::class);
+        parent::__construct(registry: $registry, entityClass: Version::class);
     }
 
     protected function listenAbfrage(): QueryBuilder
     {
         return $this->createQueryBuilder('e')
             ->addSelect('m')
-            ->innerJoin('e.modell', 'm');
+            ->innerJoin(join: 'e.modell', alias: 'm');
     }
 
     /**
@@ -43,11 +43,11 @@ final class VersionRepository extends ServiceEntityRepository implements AktivFi
         $abfrage = $this->sortierteAbfrage(false);
 
         if ($modell !== null) {
-            $abfrage->andWhere('m.id = :modell')->setParameter('modell', $modell, UuidType::NAME);
+            $abfrage->andWhere('m.id = :modell')->setParameter(key: 'modell', value: $modell, type: UuidType::NAME);
         }
 
         /** @var Seite<Version> */
-        return Seite::ausAbfrage($abfrage, $page, $limit);
+        return Seite::ausAbfrage(abfrage: $abfrage, page: $page, limit: $limit);
     }
 
     /**
@@ -60,17 +60,17 @@ final class VersionRepository extends ServiceEntityRepository implements AktivFi
         /** @var list<Version> */
         return $this->createQueryBuilder('e')
             ->addSelect('m', 'h', 't')
-            ->innerJoin('e.modell', 'm')
-            ->innerJoin('m.hersteller', 'h')
-            ->innerJoin('m.warentyp', 't')
+            ->innerJoin(join: 'e.modell', alias: 'm')
+            ->innerJoin(join: 'm.hersteller', alias: 'h')
+            ->innerJoin(join: 'm.warentyp', alias: 't')
             ->andWhere('e.geloeschtAm IS NULL')
             ->andWhere('m.geloeschtAm IS NULL')
             ->andWhere('h.geloeschtAm IS NULL')
             ->andWhere('t.geloeschtAm IS NULL')
-            ->orderBy('h.name', 'ASC')
-            ->addOrderBy('m.name', 'ASC')
-            ->addOrderBy('e.name', 'ASC')
-            ->addOrderBy('e.id', 'ASC')
+            ->orderBy(sort: 'h.name', order: 'ASC')
+            ->addOrderBy(sort: 'm.name', order: 'ASC')
+            ->addOrderBy(sort: 'e.name', order: 'ASC')
+            ->addOrderBy(sort: 'e.id', order: 'ASC')
             ->getQuery()
             ->getResult();
     }

@@ -45,7 +45,7 @@ final readonly class BestellungAbschliessen
         // Ablehnung erst nach der Transaktion werfen: eine Exception im Closure schließt den EntityManager.
         try {
             $ergebnis = $this->entityManager->wrapInTransaction(
-                fn (): Bestellung|\DomainException => $this->abschliessenInTransaktion($kaeufer, $id),
+                fn (): Bestellung|\DomainException => $this->abschliessenInTransaktion(kaeufer: $kaeufer, id: $id),
             );
         } catch (OptimisticLockException | DeadlockException $konflikt) {
             throw new BestellungKonflikt($konflikt);
@@ -101,7 +101,7 @@ final readonly class BestellungAbschliessen
         $bestellung->abschliessen($jetzt);
         $wareIds = [];
         foreach ($bestellung->getPositionen() as $position) {
-            $position->getWare()->verkaufen($bestellung, $jetzt);
+            $position->getWare()->verkaufen(bestellung: $bestellung, am: $jetzt);
             $wareIds[] = $position->getWare()->getId();
         }
         $warenkorb?->entferneWaren($wareIds);

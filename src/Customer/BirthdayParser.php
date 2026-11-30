@@ -13,7 +13,7 @@ final class BirthdayParser
 
     public static function parse(string $birthday): \DateTimeImmutable
     {
-        $parsedBirthday = \DateTimeImmutable::createFromFormat(self::BIRTHDAY_FORMAT, $birthday);
+        $parsedBirthday = \DateTimeImmutable::createFromFormat(format: self::BIRTHDAY_FORMAT, datetime: $birthday);
         if ($parsedBirthday === false) {
             throw new \LogicException(\sprintf('Geburtstag "%s" wurde nicht als Datum validiert.', $birthday));
         }

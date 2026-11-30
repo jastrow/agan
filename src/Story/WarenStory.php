@@ -30,7 +30,7 @@ final class WarenStory extends Story
         ]);
 
         WareFactory::new()
-            ->mitEigenschaftswert($speicher, 256)
+            ->mitEigenschaftswert(eigenschaft: $speicher, wert: 256)
             ->create([
                 'version' => VersionFactory::createOne(['modell' => $modell, 'name' => '13 pro max']),
                 'farbe' => FarbeFactory::createOne(['name' => 'Obsidian']),

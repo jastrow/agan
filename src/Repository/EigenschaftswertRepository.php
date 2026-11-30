@@ -16,7 +16,7 @@ final class EigenschaftswertRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Eigenschaftswert::class);
+        parent::__construct(registry: $registry, entityClass: Eigenschaftswert::class);
     }
 
     /**

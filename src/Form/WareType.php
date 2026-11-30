@@ -38,27 +38,27 @@ final class WareType extends AbstractType
         $eigenschaften = $options['eigenschaften'];
 
         $builder
-            ->add('version', ChoiceType::class, [
+            ->add(child: 'version', type: ChoiceType::class, options: [
                 'label' => 'Version',
                 'mapped' => false,
                 'disabled' => true,
                 'choices' => [$versionLabel => $versionId],
                 'data' => $versionId,
             ])
-            ->add('farbeId', ChoiceType::class, [
+            ->add(child: 'farbeId', type: ChoiceType::class, options: [
                 'label' => 'Farbe',
                 'choices' => $farben,
                 'placeholder' => 'Bitte wählen',
                 'invalid_message' => 'Bitte eine gültige Farbe wählen.',
             ])
-            ->add('zustand', EnumType::class, [
+            ->add(child: 'zustand', type: EnumType::class, options: [
                 'label' => 'Zustand',
                 'class' => Zustand::class,
                 'choice_label' => static fn (Zustand $zustand): string => $zustand->label(),
                 'placeholder' => 'Bitte wählen',
                 'invalid_message' => 'Bitte einen gültigen Zustand wählen.',
             ])
-            ->add('preis', MoneyType::class, [
+            ->add(child: 'preis', type: MoneyType::class, options: [
                 'label' => 'Preis',
                 'currency' => 'EUR',
                 'divisor' => 100,
@@ -66,15 +66,15 @@ final class WareType extends AbstractType
                 'html5' => true,
                 'invalid_message' => 'Bitte einen gültigen Betrag eingeben, z. B. 12.50.',
             ])
-            ->add('beschreibung', TextareaType::class, [
+            ->add(child: 'beschreibung', type: TextareaType::class, options: [
                 'label' => 'Beschreibung',
                 'empty_data' => '',
                 'attr' => ['rows' => 5],
             ])
-            ->add($this->eigenschaftswerte($builder, $eigenschaften));
+            ->add($this->eigenschaftswerte(builder: $builder, eigenschaften: $eigenschaften));
 
         if ($options['mit_revision'] === true) {
-            $builder->add('revision', HiddenType::class);
+            $builder->add(child: 'revision', type: HiddenType::class);
         }
     }
 
@@ -89,11 +89,11 @@ final class WareType extends AbstractType
             'eigenschaften' => [],
             'mit_revision' => false,
         ]);
-        $resolver->setAllowedTypes('version_label', 'string');
-        $resolver->setAllowedTypes('version_id', 'string');
-        $resolver->setAllowedTypes('farben', 'array');
-        $resolver->setAllowedTypes('eigenschaften', 'array');
-        $resolver->setAllowedTypes('mit_revision', 'bool');
+        $resolver->setAllowedTypes(option: 'version_label', allowedTypes: 'string');
+        $resolver->setAllowedTypes(option: 'version_id', allowedTypes: 'string');
+        $resolver->setAllowedTypes(option: 'farben', allowedTypes: 'array');
+        $resolver->setAllowedTypes(option: 'eigenschaften', allowedTypes: 'array');
+        $resolver->setAllowedTypes(option: 'mit_revision', allowedTypes: 'bool');
     }
 
     /**
@@ -101,7 +101,7 @@ final class WareType extends AbstractType
      */
     private function eigenschaftswerte(FormBuilderInterface $builder, array $eigenschaften): FormBuilderInterface
     {
-        $werte = $builder->create('eigenschaftswerte', FormType::class, [
+        $werte = $builder->create(name: 'eigenschaftswerte', type: FormType::class, options: [
             'compound' => true,
             'data_class' => null,
             'error_bubbling' => false,
@@ -115,7 +115,7 @@ final class WareType extends AbstractType
             $constraints = $pflicht ? [new Assert\NotBlank(message: 'Wert fehlt', normalizer: 'trim')] : [];
 
             if ($eigenschaft->getDatentyp() === EigenschaftDatentyp::Ganzzahl) {
-                $werte->add($eigenschaft->getId()->toRfc4122(), IntegerType::class, [
+                $werte->add(child: $eigenschaft->getId()->toRfc4122(), type: IntegerType::class, options: [
                     'label' => $label,
                     'required' => $pflicht,
                     'invalid_message' => 'Bitte eine ganze Zahl eingeben.',
@@ -128,7 +128,7 @@ final class WareType extends AbstractType
                     ],
                 ]);
             } else {
-                $werte->add($eigenschaft->getId()->toRfc4122(), TextType::class, [
+                $werte->add(child: $eigenschaft->getId()->toRfc4122(), type: TextType::class, options: [
                     'label' => $label,
                     'required' => $pflicht,
                     'constraints' => [...$constraints, new Assert\Length(max: 255)],

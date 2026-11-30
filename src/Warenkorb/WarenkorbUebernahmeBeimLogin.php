@@ -44,9 +44,9 @@ final readonly class WarenkorbUebernahmeBeimLogin
         }
 
         try {
-            $ergebnis = $this->uebernahme->uebernehmen($customer, $positionen);
+            $ergebnis = $this->uebernahme->uebernehmen(customer: $customer, positionen: $positionen);
         } catch (DbalException | ORMException $fehler) {
-            $this->logger->error('Übernahme des Session-Warenkorbs beim Login fehlgeschlagen.', [
+            $this->logger->error(message: 'Übernahme des Session-Warenkorbs beim Login fehlgeschlagen.', context: [
                 'customer' => $customer->getId()->toRfc4122(),
                 'exception' => $fehler,
             ]);
@@ -57,7 +57,7 @@ final readonly class WarenkorbUebernahmeBeimLogin
         $this->sessionWarenkorb->leeren();
         $session = $request->getSession();
         if ($ergebnis->hatAblehnungen() && $session instanceof FlashBagAwareSessionInterface) {
-            $session->getFlashBag()->add(self::FLASH_ABGELEHNT, $ergebnis->toArray());
+            $session->getFlashBag()->add(type: self::FLASH_ABGELEHNT, message: $ergebnis->toArray());
         }
     }
 }

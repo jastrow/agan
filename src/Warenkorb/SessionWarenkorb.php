@@ -45,7 +45,7 @@ final readonly class SessionWarenkorb
         }
         $ware = $this->wareRepository->findNachIds([$wareId])[$wareId->toRfc4122()] ?? null;
 
-        $entscheidung = $this->regel->bewerte($ware, $enthalten, \count($positionen));
+        $entscheidung = $this->regel->bewerte(ware: $ware, bereitsEnthalten: $enthalten, anzahl: \count($positionen));
         $entscheidung->wirfFallsAbgelehnt();
 
         if ($entscheidung === Entscheidung::BereitsVorhanden) {
@@ -54,9 +54,9 @@ final readonly class SessionWarenkorb
 
         \assert($ware !== null);
         $positionen[] = new UebernahmePosition(
-            $wareId,
-            $ware->getPreis(),
-            \DateTimeImmutable::createFromInterface($this->clock->now()),
+            wareId: $wareId,
+            preisSnapshot: $ware->getPreis(),
+            hinzugefuegtAm: \DateTimeImmutable::createFromInterface($this->clock->now()),
         );
         $this->speichere($positionen);
 
@@ -70,8 +70,8 @@ final readonly class SessionWarenkorb
     {
         $positionen = $this->positionen();
         $rest = array_values(array_filter(
-            $positionen,
-            static fn (UebernahmePosition $p): bool => !$p->wareId->equals($wareId),
+            array: $positionen,
+            callback: static fn (UebernahmePosition $p): bool => !$p->wareId->equals($wareId),
         ));
         if (\count($rest) === \count($positionen)) {
             return false;
@@ -89,10 +89,14 @@ final readonly class SessionWarenkorb
      */
     public function entferneWaren(array $wareIds): void
     {
-        $zuEntfernen = array_map(static fn (Uuid $id): string => $id->toRfc4122(), $wareIds);
+        $zuEntfernen = array_map(callback: static fn (Uuid $id): string => $id->toRfc4122(), array: $wareIds);
         $this->speichere(array_values(array_filter(
-            $this->positionen(),
-            static fn (UebernahmePosition $p): bool => !\in_array($p->wareId->toRfc4122(), $zuEntfernen, true),
+            array: $this->positionen(),
+            callback: static fn (UebernahmePosition $p): bool => !\in_array(
+                needle: $p->wareId->toRfc4122(),
+                haystack: $zuEntfernen,
+                strict: true,
+            ),
         )));
     }
 
@@ -105,8 +109,8 @@ final readonly class SessionWarenkorb
     {
         $positionen = $this->positionen();
         $waren = $this->wareRepository->findNachIds(array_map(
-            static fn (UebernahmePosition $p): Uuid => $p->wareId,
-            $positionen,
+            callback: static fn (UebernahmePosition $p): Uuid => $p->wareId,
+            array: $positionen,
         ));
 
         $eintraege = [];
@@ -121,9 +125,9 @@ final readonly class SessionWarenkorb
         }
 
         return $this->ansichtBauer->baue(
-            $eintraege,
-            \DateTimeImmutable::createFromInterface($this->clock->now()),
-            $this->gastBestellung->id(),
+            eintraege: $eintraege,
+            jetzt: \DateTimeImmutable::createFromInterface($this->clock->now()),
+            eigeneBestellungId: $this->gastBestellung->id(),
         );
     }
 
@@ -132,7 +136,7 @@ final readonly class SessionWarenkorb
      */
     public function positionen(): array
     {
-        $roh = $this->requestStack->getSession()->get(self::SESSION_KEY, []);
+        $roh = $this->requestStack->getSession()->get(name: self::SESSION_KEY, default: []);
         if (!\is_array($roh)) {
             return [];
         }
@@ -160,12 +164,16 @@ final readonly class SessionWarenkorb
             return null;
         }
 
-        $am = \DateTimeImmutable::createFromFormat(\DATE_ATOM, $eintrag['hinzugefuegtAm']);
+        $am = \DateTimeImmutable::createFromFormat(format: \DATE_ATOM, datetime: $eintrag['hinzugefuegtAm']);
         if ($am === false) {
             return null;
         }
 
-        return new UebernahmePosition(Uuid::fromString($eintrag['wareId']), $eintrag['preisSnapshot'], $am);
+        return new UebernahmePosition(
+            wareId: Uuid::fromString($eintrag['wareId']),
+            preisSnapshot: $eintrag['preisSnapshot'],
+            hinzugefuegtAm: $am,
+        );
     }
 
     /**
@@ -173,13 +181,13 @@ final readonly class SessionWarenkorb
      */
     private function speichere(array $positionen): void
     {
-        $this->requestStack->getSession()->set(self::SESSION_KEY, array_map(
-            static fn (UebernahmePosition $p): array => [
+        $this->requestStack->getSession()->set(name: self::SESSION_KEY, value: array_map(
+            callback: static fn (UebernahmePosition $p): array => [
                 'wareId' => $p->wareId->toRfc4122(),
                 'preisSnapshot' => $p->preisSnapshot,
                 'hinzugefuegtAm' => $p->hinzugefuegtAm->format(\DATE_ATOM),
             ],
-            $positionen,
+            array: $positionen,
         ));
     }
 }

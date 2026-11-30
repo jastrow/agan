@@ -32,14 +32,14 @@ final readonly class Uebernahme implements UebernahmeInterface
             $eindeutig[$position->wareId->toRfc4122()] ??= $position;
         }
         if ($eindeutig === []) {
-            return new Uebernahmeergebnis([], []);
+            return new Uebernahmeergebnis(uebernommen: [], abgelehnt: []);
         }
 
         return $this->entityManager->wrapInTransaction(function () use ($customer, $eindeutig): Uebernahmeergebnis {
             $warenkorb = $this->warenkorbRepository->findOderLegeAnGesperrt($customer);
             $waren = $this->wareRepository->findNachIds(array_map(
-                static fn (UebernahmePosition $p) => $p->wareId,
-                array_values($eindeutig),
+                callback: static fn (UebernahmePosition $p) => $p->wareId,
+                array: array_values($eindeutig),
             ));
 
             $uebernommen = [];
@@ -47,27 +47,31 @@ final readonly class Uebernahme implements UebernahmeInterface
             foreach ($eindeutig as $schluessel => $position) {
                 $ware = $waren[$schluessel] ?? null;
                 $entscheidung = $this->regel->bewerte(
-                    $ware,
-                    $warenkorb->enthaelt($position->wareId),
-                    $warenkorb->anzahlPositionen(),
+                    ware: $ware,
+                    bereitsEnthalten: $warenkorb->enthaelt($position->wareId),
+                    anzahl: $warenkorb->anzahlPositionen(),
                 );
 
                 $grund = $entscheidung->alsAblehnungsgrund();
                 if ($grund !== null) {
-                    $abgelehnt[] = new Ablehnung($position->wareId, $grund);
+                    $abgelehnt[] = new Ablehnung(wareId: $position->wareId, grund: $grund);
                     continue;
                 }
 
                 if ($entscheidung === Entscheidung::Hinzufuegen) {
                     \assert($ware !== null);
-                    $warenkorb->hinzufuegen($ware, $position->preisSnapshot, $position->hinzugefuegtAm);
+                    $warenkorb->hinzufuegen(
+                        ware: $ware,
+                        preisSnapshot: $position->preisSnapshot,
+                        am: $position->hinzugefuegtAm,
+                    );
                 }
                 $uebernommen[] = $position->wareId;
             }
 
             $this->entityManager->flush();
 
-            return new Uebernahmeergebnis($uebernommen, $abgelehnt);
+            return new Uebernahmeergebnis(uebernommen: $uebernommen, abgelehnt: $abgelehnt);
         });
     }
 }

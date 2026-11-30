@@ -17,6 +17,6 @@ final class EmailAlreadyTaken
 
     public static function violation(): ValidationFailedException
     {
-        return Violations::single(self::FIELD, self::MESSAGE);
+        return Violations::single(field: self::FIELD, message: self::MESSAGE);
     }
 }

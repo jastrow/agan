@@ -19,7 +19,7 @@ final class Ruecksprung
         }
 
         $origin = $request->getSchemeAndHttpHost();
-        if ($referer === $origin || str_starts_with($referer, $origin . '/')) {
+        if ($referer === $origin || str_starts_with(haystack: $referer, needle: $origin . '/')) {
             return $referer;
         }
 

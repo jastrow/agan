@@ -30,16 +30,20 @@ final readonly class EigenschaftPflege
     {
         $fehler = new Feldfehler();
         $warentyp = $this->referenzen->aufloesen(
-            $this->warentypRepository,
-            $request->warentypId,
-            'warentypId',
-            $fehler,
+            repository: $this->warentypRepository,
+            id: $request->warentypId,
+            feld: 'warentypId',
+            fehler: $fehler,
         );
         $fehler->werfenFallsVorhanden();
         \assert($warentyp !== null);
 
-        $eigenschaft = new Eigenschaft($warentyp, $request->name, EigenschaftDatentyp::from($request->datentyp));
-        $eigenschaft->aendern($request->name, $request->einheit, $request->pflicht);
+        $eigenschaft = new Eigenschaft(
+            warentyp: $warentyp,
+            name: $request->name,
+            datentyp: EigenschaftDatentyp::from($request->datentyp),
+        );
+        $eigenschaft->aendern(name: $request->name, einheit: $request->einheit, pflicht: $request->pflicht);
         $this->speicherung->speichern($eigenschaft);
 
         return $eigenschaft;
@@ -53,10 +57,10 @@ final readonly class EigenschaftPflege
     {
         $fehler = new Feldfehler();
         $this->referenzen->zuordnungPruefen(
-            $request->warentypId,
-            $eigenschaft->getWarentyp()->getId(),
-            'warentypId',
-            $fehler,
+            id: $request->warentypId,
+            erwartet: $eigenschaft->getWarentyp()->getId(),
+            feld: 'warentypId',
+            fehler: $fehler,
         );
         $fehler->werfenFallsVorhanden();
 
@@ -68,7 +72,7 @@ final readonly class EigenschaftPflege
             $eigenschaft->aendereDatentyp($datentyp);
         }
 
-        $eigenschaft->aendern($request->name, $request->einheit, $request->pflicht);
+        $eigenschaft->aendern(name: $request->name, einheit: $request->einheit, pflicht: $request->pflicht);
         $this->speicherung->speichern($eigenschaft);
     }
 }

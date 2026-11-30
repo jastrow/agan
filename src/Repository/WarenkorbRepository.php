@@ -21,7 +21,7 @@ final class WarenkorbRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry, private readonly ClockInterface $clock)
     {
-        parent::__construct($registry, Warenkorb::class);
+        parent::__construct(registry: $registry, entityClass: Warenkorb::class);
     }
 
     /** Lesend, mit Positionen und Stammdaten der Waren; null, wenn noch kein Warenkorb existiert. */
@@ -29,14 +29,14 @@ final class WarenkorbRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('k')
             ->addSelect('p', 'w', 'v', 'm', 'h', 'f')
-            ->leftJoin('k.positionen', 'p')
-            ->leftJoin('p.ware', 'w')
-            ->leftJoin('w.version', 'v')
-            ->leftJoin('v.modell', 'm')
-            ->leftJoin('m.hersteller', 'h')
-            ->leftJoin('w.farbe', 'f')
+            ->leftJoin(join: 'k.positionen', alias: 'p')
+            ->leftJoin(join: 'p.ware', alias: 'w')
+            ->leftJoin(join: 'w.version', alias: 'v')
+            ->leftJoin(join: 'v.modell', alias: 'm')
+            ->leftJoin(join: 'm.hersteller', alias: 'h')
+            ->leftJoin(join: 'w.farbe', alias: 'f')
             ->andWhere('k.customer = :customer')
-            ->setParameter('customer', $customer->getId(), UuidType::NAME)
+            ->setParameter(key: 'customer', value: $customer->getId(), type: UuidType::NAME)
             ->getQuery()
             ->getOneOrNullResult();
     }
@@ -48,9 +48,9 @@ final class WarenkorbRepository extends ServiceEntityRepository
     public function findOderLegeAnGesperrt(Customer $customer): Warenkorb
     {
         $this->getEntityManager()->getConnection()->executeStatement(
-            'INSERT INTO warenkorb (id, customer_id, angelegt_am) VALUES (:id, :customer, :am) '
+            sql: 'INSERT INTO warenkorb (id, customer_id, angelegt_am) VALUES (:id, :customer, :am) '
             . 'ON CONFLICT (customer_id) DO NOTHING',
-            [
+            params: [
                 'id' => Uuid::v7()->toRfc4122(),
                 'customer' => $customer->getId()->toRfc4122(),
                 'am' => $this->clock->now()->format('Y-m-d H:i:s'),
@@ -59,7 +59,7 @@ final class WarenkorbRepository extends ServiceEntityRepository
 
         $warenkorb = $this->getEntityManager()
             ->createQuery('SELECT k FROM ' . Warenkorb::class . ' k WHERE k.customer = :customer')
-            ->setParameter('customer', $customer->getId(), UuidType::NAME)
+            ->setParameter(key: 'customer', value: $customer->getId(), type: UuidType::NAME)
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->getOneOrNullResult();
         \assert($warenkorb instanceof Warenkorb);
@@ -81,15 +81,15 @@ final class WarenkorbRepository extends ServiceEntityRepository
                 'SELECT IDENTITY(p.ware) AS wareId, p.preisSnapshot AS preisSnapshot FROM '
                 . Warenkorbposition::class . ' p WHERE p.warenkorb = :warenkorb ORDER BY p.hinzugefuegtAm, p.id',
             )
-            ->setParameter('warenkorb', $warenkorb->getId(), UuidType::NAME)
+            ->setParameter(key: 'warenkorb', value: $warenkorb->getId(), type: UuidType::NAME)
             ->getArrayResult();
 
         return array_map(
-            static fn (array $zeile): array => [
+            callback: static fn (array $zeile): array => [
                 'wareId' => Uuid::fromString($zeile['wareId']),
                 'preisSnapshot' => $zeile['preisSnapshot'],
             ],
-            $zeilen,
+            array: $zeilen,
         );
     }
 
@@ -102,7 +102,7 @@ final class WarenkorbRepository extends ServiceEntityRepository
                 'DELETE FROM ' . Warenkorbposition::class . ' p WHERE p.warenkorb IN '
                 . '(SELECT k.id FROM ' . Warenkorb::class . ' k WHERE k.customer = :customer)',
             )
-            ->setParameter('customer', $customer->getId(), UuidType::NAME)
+            ->setParameter(key: 'customer', value: $customer->getId(), type: UuidType::NAME)
             ->execute();
         return $anzahl;
     }

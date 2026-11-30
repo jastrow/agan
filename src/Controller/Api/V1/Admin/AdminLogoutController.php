@@ -22,7 +22,7 @@ final readonly class AdminLogoutController
     {
     }
 
-    #[Route('/api/v1/admin/logout', name: 'api_v1_admin_logout', methods: ['POST'])]
+    #[Route(path: '/api/v1/admin/logout', name: 'api_v1_admin_logout', methods: ['POST'])]
     #[Security(name: 'Bearer')]
     #[OA\Post(summary: 'Admin abmelden und übergebenes Refresh-Token entwerten')]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Abgemeldet, Refresh-Token entwertet')]
@@ -39,7 +39,7 @@ final readonly class AdminLogoutController
         #[CurrentUser] UserInterface $admin,
         #[MapRequestPayload(acceptFormat: 'json')] LogoutRequest $request,
     ): Response {
-        $this->refreshTokenRevoker->revokeOwnedBy($request->refreshToken, $admin);
+        $this->refreshTokenRevoker->revokeOwnedBy(refreshToken: $request->refreshToken, owner: $admin);
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

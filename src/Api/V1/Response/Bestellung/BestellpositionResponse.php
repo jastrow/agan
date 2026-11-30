@@ -32,10 +32,10 @@ final readonly class BestellpositionResponse
     public static function fromEntity(Bestellposition $position): self
     {
         return new self(
-            $position->getWare()->getId()->toRfc4122(),
-            $position->getWarenkorbPreis(),
-            $position->getPreis(),
-            $position->getWarenkorbPreis() !== $position->getPreis(),
+            wareId: $position->getWare()->getId()->toRfc4122(),
+            preisSnapshot: $position->getWarenkorbPreis(),
+            bestellpreis: $position->getPreis(),
+            preisAbweichung: $position->getWarenkorbPreis() !== $position->getPreis(),
         );
     }
 }

@@ -36,7 +36,7 @@ final readonly class LoginFailureHandler implements AuthenticationFailureHandler
     {
         if ($exception instanceof TooManyLoginAttemptsAuthenticationException) {
             return $this->responseFactory->fromProblemType(
-                ProblemType::TooManyRequests,
+                problemType: ProblemType::TooManyRequests,
                 headers: ['Retry-After' => (string) $this->retryAfterSeconds($request)],
             );
         }

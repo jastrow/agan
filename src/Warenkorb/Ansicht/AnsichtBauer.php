@@ -35,19 +35,19 @@ final readonly class AnsichtBauer
             }
 
             $positionen[] = new PositionsAnsicht(
-                $eintrag['positionId'],
-                $eintrag['wareId'],
-                $eintrag['snapshot'],
-                $aktuellerPreis,
-                $aktuellerPreis !== null && $aktuellerPreis !== $eintrag['snapshot'],
-                $verfuegbar,
-                $sperrer !== null && !$eigene,
-                $eigene,
-                $eintrag['am'],
-                $ware,
+                positionId: $eintrag['positionId'],
+                wareId: $eintrag['wareId'],
+                preisSnapshot: $eintrag['snapshot'],
+                aktuellerPreis: $aktuellerPreis,
+                preisAbweichung: $aktuellerPreis !== null && $aktuellerPreis !== $eintrag['snapshot'],
+                verfuegbar: $verfuegbar,
+                gesperrt: $sperrer !== null && !$eigene,
+                inEigenerBestellung: $eigene,
+                hinzugefuegtAm: $eintrag['am'],
+                ware: $ware,
             );
         }
 
-        return new WarenkorbAnsicht($positionen, $summe, \count($positionen));
+        return new WarenkorbAnsicht(positionen: $positionen, summe: $summe, anzahl: \count($positionen));
     }
 }

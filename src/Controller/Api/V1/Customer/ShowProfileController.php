@@ -23,7 +23,7 @@ final readonly class ShowProfileController
     {
     }
 
-    #[Route('/api/v1/me', name: 'api_v1_me_show', methods: ['GET'])]
+    #[Route(path: '/api/v1/me', name: 'api_v1_me_show', methods: ['GET'])]
     #[Security(name: 'Bearer')]
     #[OA\Response(
         response: Response::HTTP_OK,
@@ -38,7 +38,7 @@ final readonly class ShowProfileController
     public function __invoke(#[CurrentUser] Customer $customer): JsonResponse
     {
         return JsonResponse::fromJsonString(
-            $this->serializer->serialize(ProfileResponse::fromCustomer($customer), 'json'),
+            $this->serializer->serialize(data: ProfileResponse::fromCustomer($customer), format: 'json'),
         );
     }
 }

@@ -38,7 +38,14 @@ final class GeloeschtesStammdatum extends \DomainException
         $kurzname = (new \ReflectionClass($this->referenz))->getShortName();
 
         return new ConstraintViolationList([
-            new ConstraintViolation(self::MELDUNG, self::MELDUNG, [], null, lcfirst($kurzname) . 'Id', null),
+            new ConstraintViolation(
+                message: self::MELDUNG,
+                messageTemplate: self::MELDUNG,
+                parameters: [],
+                root: null,
+                propertyPath: lcfirst($kurzname) . 'Id',
+                invalidValue: null,
+            ),
         ]);
     }
 }

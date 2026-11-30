@@ -20,7 +20,7 @@ final readonly class Seitenwahl
 
     public static function ausRequest(Request $request): self
     {
-        return new self(max(1, min(self::MAX_SEITE, $request->query->getInt('page', 1))));
+        return new self(max(1, min(self::MAX_SEITE, $request->query->getInt(key: 'page', default: 1))));
     }
 
     public function seitenAnzahl(int $total): int

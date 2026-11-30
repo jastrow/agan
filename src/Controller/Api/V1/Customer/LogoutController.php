@@ -22,7 +22,7 @@ final readonly class LogoutController
     {
     }
 
-    #[Route('/api/v1/auth/logout', name: 'api_v1_auth_logout', methods: ['POST'])]
+    #[Route(path: '/api/v1/auth/logout', name: 'api_v1_auth_logout', methods: ['POST'])]
     #[Security(name: 'Bearer')]
     #[OA\Post(summary: 'Abmelden und Refresh-Token entwerten')]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Abgemeldet, Refresh-Token entwertet')]
@@ -39,7 +39,7 @@ final readonly class LogoutController
         #[CurrentUser] Customer $customer,
         #[MapRequestPayload(acceptFormat: 'json')] LogoutRequest $request,
     ): Response {
-        $this->refreshTokenRevoker->revokeOwnedBy($request->refreshToken, $customer);
+        $this->refreshTokenRevoker->revokeOwnedBy(refreshToken: $request->refreshToken, owner: $customer);
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

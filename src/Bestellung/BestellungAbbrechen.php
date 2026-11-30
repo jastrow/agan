@@ -41,7 +41,7 @@ final readonly class BestellungAbbrechen
         // Ablehnung erst nach der Transaktion werfen: eine Exception im Closure schließt den EntityManager.
         try {
             $ablehnung = $this->entityManager->wrapInTransaction(
-                fn (): ?\DomainException => $this->abbrechenInTransaktion($kaeufer, $id),
+                fn (): ?\DomainException => $this->abbrechenInTransaktion(kaeufer: $kaeufer, id: $id),
             );
         } catch (OptimisticLockException | DeadlockException $konflikt) {
             throw new BestellungKonflikt($konflikt);

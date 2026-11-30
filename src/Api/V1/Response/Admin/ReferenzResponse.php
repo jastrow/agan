@@ -23,6 +23,6 @@ final readonly class ReferenzResponse
 
     public static function fromEntity(Stammdatum $stammdatum): self
     {
-        return new self($stammdatum->getId()->toRfc4122(), $stammdatum->getName());
+        return new self(id: $stammdatum->getId()->toRfc4122(), name: $stammdatum->getName());
     }
 }

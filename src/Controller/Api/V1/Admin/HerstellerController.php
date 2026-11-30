@@ -27,7 +27,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route('/api/v1/admin/hersteller', name: 'api_v1_admin_hersteller_')]
+#[Route(path: '/api/v1/admin/hersteller', name: 'api_v1_admin_hersteller_')]
 final readonly class HerstellerController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -40,35 +40,42 @@ final readonly class HerstellerController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
-    #[SeitenAntwort(StammdatumResponse::class, 'Hersteller-Seite')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, 'Ungültige Pagination oder ungültiger Filter')]
+    #[Route(path: '', name: 'list', methods: ['GET'])]
+    #[SeitenAntwort(itemClass: StammdatumResponse::class, description: 'Hersteller-Seite')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(
+        status: Response::HTTP_UNPROCESSABLE_ENTITY,
+        description: 'Ungültige Pagination oder ungültiger Filter',
+    )]
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ListFilterQuery $filter = new ListFilterQuery(),
     ): Response {
         return $this->responder->seite(
-            $this->repository->findeSeite($pagination->page, $pagination->limit, $filter->geloescht),
-            $pagination,
-            StammdatumResponse::fromEntity(...),
+            seite: $this->repository->findeSeite(
+                page: $pagination->page,
+                limit: $pagination->limit,
+                geloescht: $filter->geloescht,
+            ),
+            pagination: $pagination,
+            mapper: StammdatumResponse::fromEntity(...),
         );
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Hersteller, auch wenn gelöscht',
         content: new OA\JsonContent(ref: new Model(type: StammdatumResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Hersteller unbekannt')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Hersteller unbekannt')]
     public function show(Uuid $id): Response
     {
         return $this->responder->json(StammdatumResponse::fromEntity($this->finden($id)));
     }
 
-    #[Route('', name: 'create', methods: ['POST'])]
+    #[Route(path: '', name: 'create', methods: ['POST'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -79,21 +86,21 @@ final readonly class HerstellerController
         description: 'Angelegt; Header Location zeigt auf den Hersteller',
         content: new OA\JsonContent(ref: new Model(type: StammdatumResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function create(#[MapAdminPayload] NameRequest $request): Response
     {
         $hersteller = new Hersteller($request->name);
         $this->pflege->anlegen($hersteller);
 
         return $this->responder->created(
-            StammdatumResponse::fromEntity($hersteller),
-            'api_v1_admin_hersteller_show',
-            $hersteller->getId(),
+            body: StammdatumResponse::fromEntity($hersteller),
+            showRoute: 'api_v1_admin_hersteller_show',
+            id: $hersteller->getId(),
         );
     }
 
-    #[Route('/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
+    #[Route(path: '/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -104,21 +111,21 @@ final readonly class HerstellerController
         description: 'Geändert',
         content: new OA\JsonContent(ref: new Model(type: StammdatumResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Hersteller unbekannt oder gelöscht')]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Hersteller unbekannt oder gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function update(Uuid $id, #[MapAdminPayload] NameRequest $request): Response
     {
         $hersteller = $this->findenAktiv($id);
-        $this->pflege->umbenennen($hersteller, $request->name);
+        $this->pflege->umbenennen(stammdatum: $hersteller, name: $request->name);
 
         return $this->responder->json(StammdatumResponse::fromEntity($hersteller));
     }
 
-    #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Soft Delete durchgeführt')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Hersteller unbekannt oder bereits gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Hersteller unbekannt oder bereits gelöscht')]
     public function delete(Uuid $id): Response
     {
         $this->pflege->loeschen($this->findenAktiv($id));

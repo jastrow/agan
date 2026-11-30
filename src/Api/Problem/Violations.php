@@ -15,8 +15,15 @@ final class Violations
 {
     public static function single(string $field, string $message): ValidationFailedException
     {
-        return new ValidationFailedException(null, new ConstraintViolationList([
-            new ConstraintViolation($message, $message, [], null, $field, null),
+        return new ValidationFailedException(value: null, violations: new ConstraintViolationList([
+            new ConstraintViolation(
+                message: $message,
+                messageTemplate: $message,
+                parameters: [],
+                root: null,
+                propertyPath: $field,
+                invalidValue: null,
+            ),
         ]));
     }
 }

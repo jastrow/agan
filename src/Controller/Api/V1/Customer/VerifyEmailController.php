@@ -19,7 +19,7 @@ final readonly class VerifyEmailController
     {
     }
 
-    #[Route('/api/v1/customers/verify-email', name: 'api_v1_customers_verify_email', methods: ['POST'])]
+    #[Route(path: '/api/v1/customers/verify-email', name: 'api_v1_customers_verify_email', methods: ['POST'])]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'E-Mail-Adresse bestätigt')]
     #[ProblemResponse(
         status: Response::HTTP_BAD_REQUEST,

@@ -21,12 +21,12 @@ final readonly class Kaeufer
 
     public static function customer(Customer $customer): self
     {
-        return new self($customer, null);
+        return new self(customer: $customer, bestellIdAusSession: null);
     }
 
     public static function gast(?Uuid $bestellIdAusSession): self
     {
-        return new self(null, $bestellIdAusSession);
+        return new self(customer: null, bestellIdAusSession: $bestellIdAusSession);
     }
 
     public function getCustomer(): ?Customer

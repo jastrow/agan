@@ -39,7 +39,7 @@ final readonly class BestellDrosselung
      */
     public function start(string $schluessel): void
     {
-        $this->verbrauchen($this->startLimiter, $schluessel);
+        $this->verbrauchen(factory: $this->startLimiter, schluessel: $schluessel);
     }
 
     /**
@@ -47,7 +47,7 @@ final readonly class BestellDrosselung
      */
     public function abschluss(string $schluessel): void
     {
-        $this->verbrauchen($this->abschlussLimiter, $schluessel);
+        $this->verbrauchen(factory: $this->abschlussLimiter, schluessel: $schluessel);
     }
 
     private function verbrauchen(RateLimiterFactoryInterface $factory, string $schluessel): void

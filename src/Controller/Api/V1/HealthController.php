@@ -17,7 +17,7 @@ final readonly class HealthController
     {
     }
 
-    #[Route('/api/v1/health', name: 'api_v1_health', methods: ['GET'])]
+    #[Route(path: '/api/v1/health', name: 'api_v1_health', methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Anwendung und Datenbank erreichbar',
@@ -31,9 +31,12 @@ final readonly class HealthController
     public function __invoke(): JsonResponse
     {
         if ($this->databaseHealthCheck->isHealthy()) {
-            return new JsonResponse(['status' => 'ok', 'database' => 'ok'], Response::HTTP_OK);
+            return new JsonResponse(data: ['status' => 'ok', 'database' => 'ok'], status: Response::HTTP_OK);
         }
 
-        return new JsonResponse(['status' => 'error', 'database' => 'error'], Response::HTTP_SERVICE_UNAVAILABLE);
+        return new JsonResponse(
+            data: ['status' => 'error', 'database' => 'error'],
+            status: Response::HTTP_SERVICE_UNAVAILABLE,
+        );
     }
 }

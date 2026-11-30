@@ -41,15 +41,15 @@ final readonly class BestellungResponse
     public static function fromEntity(Bestellung $bestellung): self
     {
         return new self(
-            $bestellung->getId()->toRfc4122(),
-            $bestellung->getStatus()->value,
-            $bestellung->getErstelltAm()->format(\DATE_ATOM),
-            $bestellung->getLaeuftAbAm()->format(\DATE_ATOM),
-            $bestellung->getAbgeschlossenAm()?->format(\DATE_ATOM),
-            $bestellung->getSumme(),
-            array_values(array_map(
-                BestellpositionResponse::fromEntity(...),
-                $bestellung->getPositionen()->toArray(),
+            id: $bestellung->getId()->toRfc4122(),
+            status: $bestellung->getStatus()->value,
+            erstelltAm: $bestellung->getErstelltAm()->format(\DATE_ATOM),
+            lockedUntil: $bestellung->getLaeuftAbAm()->format(\DATE_ATOM),
+            abgeschlossenAm: $bestellung->getAbgeschlossenAm()?->format(\DATE_ATOM),
+            summe: $bestellung->getSumme(),
+            positionen: array_values(array_map(
+                callback: BestellpositionResponse::fromEntity(...),
+                array: $bestellung->getPositionen()->toArray(),
             )),
         );
     }

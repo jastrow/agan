@@ -31,7 +31,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
-#[Route('/admin/waren', name: 'admin_waren_')]
+#[Route(path: '/admin/waren', name: 'admin_waren_')]
 final class WareController extends AbstractController
 {
     public function __construct(
@@ -43,14 +43,19 @@ final class WareController extends AbstractController
     ) {
     }
 
-    #[Route('', name: 'liste', methods: ['GET'])]
+    #[Route(path: '', name: 'liste', methods: ['GET'])]
     public function liste(Request $request): Response
     {
         $seitenwahl = Seitenwahl::ausRequest($request);
         $geloescht = $request->query->getBoolean('geloescht');
-        $seite = $this->wareRepository->findeSeite($seitenwahl->seite, $seitenwahl->limit, $geloescht, null);
+        $seite = $this->wareRepository->findeSeite(
+            page: $seitenwahl->seite,
+            limit: $seitenwahl->limit,
+            geloescht: $geloescht,
+            verkauft: null,
+        );
 
-        return $this->render('admin/ware/liste.html.twig', [
+        return $this->render(view: 'admin/ware/liste.html.twig', parameters: [
             'waren' => $seite->items,
             'geloescht' => $geloescht,
             'seite' => $seitenwahl->seite,
@@ -58,7 +63,7 @@ final class WareController extends AbstractController
         ]);
     }
 
-    #[Route('/neu', name: 'neu', methods: ['GET', 'POST'])]
+    #[Route(path: '/neu', name: 'neu', methods: ['GET', 'POST'])]
     public function neu(Request $request): Response
     {
         $versionParam = $request->query->getString('version');
@@ -66,20 +71,20 @@ final class WareController extends AbstractController
             ? $this->versionRepository->findAktiv(Uuid::fromString($versionParam))
             : null;
         if ($version === null) {
-            return $this->render('admin/ware/version_waehlen.html.twig', [
+            return $this->render(view: 'admin/ware/version_waehlen.html.twig', parameters: [
                 'versionen' => $this->versionAuswahl(),
                 'unbekannt' => $versionParam !== '',
             ]);
         }
 
         $versionId = $version->getId()->toRfc4122();
-        $form = $this->createForm(WareType::class, new WareFormular(), [
+        $form = $this->createForm(type: WareType::class, data: new WareFormular(), options: [
             'version_label' => $this->versionLabel($version),
             'version_id' => $versionId,
             'farben' => $this->farbeAuswahl(null),
-            'eigenschaften' => $this->eigenschaften($version, null),
+            'eigenschaften' => $this->eigenschaften(version: $version, ware: null),
             'mit_revision' => false,
-            'action' => $this->generateUrl('admin_waren_neu', ['version' => $versionId]),
+            'action' => $this->generateUrl(route: 'admin_waren_neu', parameters: ['version' => $versionId]),
         ]);
         $form->handleRequest($request);
 
@@ -89,17 +94,17 @@ final class WareController extends AbstractController
             $eingabe = $formular->zuEingabe($versionId);
             try {
                 $this->warePflege->anlegen($eingabe);
-                $this->addFlash('success', 'Ware angelegt.');
+                $this->addFlash(type: 'success', message: 'Ware angelegt.');
 
-                return $this->redirectToRoute('admin_waren_liste', status: Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute(route: 'admin_waren_liste', status: Response::HTTP_SEE_OTHER);
             } catch (ValidationFailedException $e) {
-                $this->formFehler->zuordnen($form, $e->getViolations(), $eingabe);
+                $this->formFehler->zuordnen(form: $form, violations: $e->getViolations(), eingabe: $eingabe);
             } catch (GeloeschtesStammdatum $e) {
-                $this->formFehler->zuordnen($form, $e->violations(), $eingabe);
+                $this->formFehler->zuordnen(form: $form, violations: $e->violations(), eingabe: $eingabe);
             }
         }
 
-        return $this->render('admin/ware/formular.html.twig', [
+        return $this->render(view: 'admin/ware/formular.html.twig', parameters: [
             'form' => $form,
             'titel' => 'Neue Ware',
             'konflikt' => false,
@@ -108,7 +113,7 @@ final class WareController extends AbstractController
     }
 
     #[Route(
-        '/{id}/bearbeiten',
+        path: '/{id}/bearbeiten',
         name: 'bearbeiten',
         requirements: ['id' => Requirement::UUID],
         methods: ['GET', 'POST'],
@@ -120,18 +125,18 @@ final class WareController extends AbstractController
             throw new NotFoundHttpException('Ware nicht gefunden.');
         }
         if ($ware->isVerkauft()) {
-            $this->addFlash('warning', 'Verkaufte Waren können nicht geändert werden.');
+            $this->addFlash(type: 'warning', message: 'Verkaufte Waren können nicht geändert werden.');
 
-            return $this->redirectToRoute('admin_waren_liste', status: Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute(route: 'admin_waren_liste', status: Response::HTTP_SEE_OTHER);
         }
 
         $version = $ware->getVersion();
         $versionId = $version->getId()->toRfc4122();
-        $form = $this->createForm(WareType::class, WareFormular::ausWare($ware), [
+        $form = $this->createForm(type: WareType::class, data: WareFormular::ausWare($ware), options: [
             'version_label' => $this->versionLabel($version),
             'version_id' => $versionId,
             'farben' => $this->farbeAuswahl($ware),
-            'eigenschaften' => $this->eigenschaften($version, $ware),
+            'eigenschaften' => $this->eigenschaften(version: $version, ware: $ware),
             'mit_revision' => true,
         ]);
         $form->handleRequest($request);
@@ -142,14 +147,14 @@ final class WareController extends AbstractController
             \assert($formular instanceof WareFormular);
             $eingabe = $formular->zuEingabe($versionId);
             try {
-                $this->warePflege->aendern($ware, $eingabe, (int) $formular->revision);
-                $this->addFlash('success', 'Ware gespeichert.');
+                $this->warePflege->aendern(ware: $ware, eingabe: $eingabe, revision: (int) $formular->revision);
+                $this->addFlash(type: 'success', message: 'Ware gespeichert.');
 
-                return $this->redirectToRoute('admin_waren_liste', status: Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute(route: 'admin_waren_liste', status: Response::HTTP_SEE_OTHER);
             } catch (ValidationFailedException $e) {
-                $this->formFehler->zuordnen($form, $e->getViolations(), $eingabe);
+                $this->formFehler->zuordnen(form: $form, violations: $e->getViolations(), eingabe: $eingabe);
             } catch (GeloeschtesStammdatum $e) {
-                $this->formFehler->zuordnen($form, $e->violations(), $eingabe);
+                $this->formFehler->zuordnen(form: $form, violations: $e->violations(), eingabe: $eingabe);
             } catch (WareGesperrt $e) {
                 $form->get('preis')->addError(new FormError(\sprintf(
                     'Die Ware ist durch eine laufende Bestellung reserviert (bis %s Uhr). '
@@ -166,7 +171,7 @@ final class WareController extends AbstractController
             }
         }
 
-        return $this->render('admin/ware/formular.html.twig', [
+        return $this->render(view: 'admin/ware/formular.html.twig', parameters: [
             'form' => $form,
             'titel' => 'Ware bearbeiten',
             'konflikt' => $konflikt,
@@ -174,10 +179,10 @@ final class WareController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/loeschen', name: 'loeschen', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route(path: '/{id}/loeschen', name: 'loeschen', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function loeschen(Uuid $id, Request $request): RedirectResponse
     {
-        if (!$this->isCsrfTokenValid('ware_loeschen', $request->getPayload()->getString('_csrf_token'))) {
+        if (!$this->isCsrfTokenValid(id: 'ware_loeschen', token: $request->getPayload()->getString('_csrf_token'))) {
             throw new AccessDeniedHttpException('Ungültiges CSRF-Token.');
         }
 
@@ -188,17 +193,17 @@ final class WareController extends AbstractController
 
         try {
             $this->warePflege->loeschen($ware);
-            $this->addFlash('success', 'Ware gelöscht.');
+            $this->addFlash(type: 'success', message: 'Ware gelöscht.');
         } catch (WareVerkauft) {
-            $this->addFlash('danger', 'Verkaufte Waren können nicht gelöscht werden.');
+            $this->addFlash(type: 'danger', message: 'Verkaufte Waren können nicht gelöscht werden.');
         } catch (WareGesperrt $e) {
-            $this->addFlash('danger', \sprintf(
+            $this->addFlash(type: 'danger', message: \sprintf(
                 'Die Ware ist durch eine laufende Bestellung reserviert (bis %s Uhr) und kann nicht gelöscht werden.',
                 $e->lockedUntil->format('d.m.Y H:i'),
             ));
         }
 
-        return $this->redirectToRoute('admin_waren_liste', status: Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute(route: 'admin_waren_liste', status: Response::HTTP_SEE_OTHER);
     }
 
     /**
@@ -229,7 +234,7 @@ final class WareController extends AbstractController
     private function farbeAuswahl(?Ware $ware): array
     {
         $farben = $this->farbeRepository->findeAlleAktiv();
-        if ($ware !== null && !\in_array($ware->getFarbe(), $farben, true)) {
+        if ($ware !== null && !\in_array(needle: $ware->getFarbe(), haystack: $farben, strict: true)) {
             $farben[] = $ware->getFarbe();
         }
 
@@ -260,8 +265,8 @@ final class WareController extends AbstractController
 
         $liste = array_values($nachId);
         usort(
-            $liste,
-            static fn (Eigenschaft $a, Eigenschaft $b): int => [$a->getName(), $a->getId()->toRfc4122()]
+            array: $liste,
+            callback: static fn (Eigenschaft $a, Eigenschaft $b): int => [$a->getName(), $a->getId()->toRfc4122()]
                 <=> [$b->getName(), $b->getId()->toRfc4122()],
         );
 

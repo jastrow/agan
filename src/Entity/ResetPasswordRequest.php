@@ -35,7 +35,7 @@ final class ResetPasswordRequest implements ResetPasswordRequestInterface
     {
         $this->id = Uuid::v7();
         $this->user = $user;
-        $this->initialize($expiresAt, $selector, $hashedToken);
+        $this->initialize(expiresAt: $expiresAt, selector: $selector, hashedToken: $hashedToken);
     }
 
     public function getId(): Uuid

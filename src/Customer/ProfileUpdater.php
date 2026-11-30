@@ -42,10 +42,10 @@ final readonly class ProfileUpdater
      */
     public function update(Customer $customer, UpdateProfileRequest $request): void
     {
-        $newEmail = $this->requestedEmailChange($customer, $request);
+        $newEmail = $this->requestedEmailChange(customer: $customer, request: $request);
         if ($newEmail !== null) {
             $this->consumeEmailChangeLimit($customer);
-            $this->assertEmailChangeAllowed($customer, $request, $newEmail);
+            $this->assertEmailChangeAllowed(customer: $customer, request: $request, newEmail: $newEmail);
         }
 
         $customer->updateProfile(
@@ -106,12 +106,12 @@ final readonly class ProfileUpdater
     ): void {
         $currentPassword = $request->currentPassword ?? '';
         if ($currentPassword === '') {
-            throw Violations::single('currentPassword', self::PASSWORD_MISSING_MESSAGE);
+            throw Violations::single(field: 'currentPassword', message: self::PASSWORD_MISSING_MESSAGE);
         }
 
         $passwordHasher = $this->passwordHasherFactory->getPasswordHasher(Customer::class);
-        if (!$passwordHasher->verify($customer->getPassword(), $currentPassword)) {
-            throw Violations::single('currentPassword', self::PASSWORD_WRONG_MESSAGE);
+        if (!$passwordHasher->verify(hashedPassword: $customer->getPassword(), plainPassword: $currentPassword)) {
+            throw Violations::single(field: 'currentPassword', message: self::PASSWORD_WRONG_MESSAGE);
         }
 
         if ($this->customerRepository->isEmailTaken($newEmail)) {

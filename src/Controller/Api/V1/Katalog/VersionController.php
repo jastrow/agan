@@ -22,7 +22,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Katalog')]
-#[Route('/api/v1/versionen', name: 'api_v1_katalog_versionen_')]
+#[Route(path: '/api/v1/versionen', name: 'api_v1_katalog_versionen_')]
 final readonly class VersionController
 {
     public function __construct(
@@ -31,28 +31,39 @@ final readonly class VersionController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
+    #[Route(path: '', name: 'list', methods: ['GET'])]
     #[OA\Parameter(
         name: 'modell',
         description: 'Filter auf Modell-Id',
         in: 'query',
         schema: new OA\Schema(type: 'string', format: 'uuid'),
     )]
-    #[SeitenAntwort(KatalogVersionResponse::class, 'Version-Seite', groups: [SerializerGruppen::KATALOG])]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, 'Ungültige Pagination oder ungültiger Filter')]
+    #[SeitenAntwort(
+        itemClass: KatalogVersionResponse::class,
+        description: 'Version-Seite',
+        groups: [SerializerGruppen::KATALOG],
+    )]
+    #[ProblemResponse(
+        status: Response::HTTP_UNPROCESSABLE_ENTITY,
+        description: 'Ungültige Pagination oder ungültiger Filter',
+    )]
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] VersionKatalogQuery $filter = new VersionKatalogQuery(),
     ): Response {
         return $this->responder->seite(
-            $this->repository->findeKatalogSeite($pagination->page, $pagination->limit, $filter->modellId()),
-            $pagination,
-            KatalogVersionResponse::fromEntity(...),
-            [SerializerGruppen::KATALOG],
+            seite: $this->repository->findeKatalogSeite(
+                page: $pagination->page,
+                limit: $pagination->limit,
+                modell: $filter->modellId(),
+            ),
+            pagination: $pagination,
+            mapper: KatalogVersionResponse::fromEntity(...),
+            gruppen: [SerializerGruppen::KATALOG],
         );
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Version',
@@ -60,11 +71,13 @@ final readonly class VersionController
             ref: new Model(type: KatalogVersionResponse::class, groups: [SerializerGruppen::KATALOG]),
         ),
     )]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Version unbekannt oder gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Version unbekannt oder gelöscht')]
     public function show(Uuid $id): Response
     {
         return $this->responder->json(
-            KatalogVersionResponse::fromEntity($this->repository->findAktiv($id) ?? throw new NotFoundHttpException()),
+            body: KatalogVersionResponse::fromEntity(
+                $this->repository->findAktiv($id) ?? throw new NotFoundHttpException(),
+            ),
             gruppen: [SerializerGruppen::KATALOG],
         );
     }

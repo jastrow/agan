@@ -28,7 +28,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route('/api/v1/admin/eigenschaften', name: 'api_v1_admin_eigenschaften_')]
+#[Route(path: '/api/v1/admin/eigenschaften', name: 'api_v1_admin_eigenschaften_')]
 final readonly class EigenschaftController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
@@ -43,35 +43,42 @@ final readonly class EigenschaftController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
-    #[SeitenAntwort(EigenschaftResponse::class, 'Eigenschaft-Seite')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, 'Ungültige Pagination oder ungültiger Filter')]
+    #[Route(path: '', name: 'list', methods: ['GET'])]
+    #[SeitenAntwort(itemClass: EigenschaftResponse::class, description: 'Eigenschaft-Seite')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(
+        status: Response::HTTP_UNPROCESSABLE_ENTITY,
+        description: 'Ungültige Pagination oder ungültiger Filter',
+    )]
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ListFilterQuery $filter = new ListFilterQuery(),
     ): Response {
         return $this->responder->seite(
-            $this->repository->findeSeite($pagination->page, $pagination->limit, $filter->geloescht),
-            $pagination,
-            EigenschaftResponse::fromEntity(...),
+            seite: $this->repository->findeSeite(
+                page: $pagination->page,
+                limit: $pagination->limit,
+                geloescht: $filter->geloescht,
+            ),
+            pagination: $pagination,
+            mapper: EigenschaftResponse::fromEntity(...),
         );
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Eigenschaft, auch wenn gelöscht',
         content: new OA\JsonContent(ref: new Model(type: EigenschaftResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Eigenschaft unbekannt')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Eigenschaft unbekannt')]
     public function show(Uuid $id): Response
     {
         return $this->responder->json(EigenschaftResponse::fromEntity($this->finden($id)));
     }
 
-    #[Route('', name: 'create', methods: ['POST'])]
+    #[Route(path: '', name: 'create', methods: ['POST'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -82,20 +89,20 @@ final readonly class EigenschaftController
         description: 'Angelegt; Header Location zeigt auf den Eintrag',
         content: new OA\JsonContent(ref: new Model(type: EigenschaftResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function create(#[MapAdminPayload] EigenschaftRequest $request): Response
     {
         $eigenschaft = $this->pflege->anlegen($request);
 
         return $this->responder->created(
-            EigenschaftResponse::fromEntity($eigenschaft),
-            'api_v1_admin_eigenschaften_show',
-            $eigenschaft->getId(),
+            body: EigenschaftResponse::fromEntity($eigenschaft),
+            showRoute: 'api_v1_admin_eigenschaften_show',
+            id: $eigenschaft->getId(),
         );
     }
 
-    #[Route('/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
+    #[Route(path: '/{id}', name: 'update', requirements: ['id' => Requirement::UUID], methods: ['PUT'])]
     #[OA\RequestBody(
         required: true,
         description: 'Unbekannte Felder (z. B. aus GET-Antworten) werden mit 422 abgelehnt.',
@@ -106,25 +113,26 @@ final readonly class EigenschaftController
         description: 'Geändert',
         content: new OA\JsonContent(ref: new Model(type: EigenschaftResponse::class)),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Eigenschaft unbekannt oder gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Eigenschaft unbekannt oder gelöscht')]
     #[ProblemResponse(
-        Response::HTTP_CONFLICT,
-        'Datentyp nicht änderbar, weil Eigenschaftswerte existieren (type /problems/eigenschaft-datentyp-gesperrt)',
+        status: Response::HTTP_CONFLICT,
+        description: 'Datentyp nicht änderbar, weil Eigenschaftswerte existieren '
+        . '(type /problems/eigenschaft-datentyp-gesperrt)',
     )]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, self::INVALID_BODY)]
+    #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function update(Uuid $id, #[MapAdminPayload] EigenschaftRequest $request): Response
     {
         $eigenschaft = $this->findenAktiv($id);
-        $this->pflege->aendern($eigenschaft, $request);
+        $this->pflege->aendern(eigenschaft: $eigenschaft, request: $request);
 
         return $this->responder->json(EigenschaftResponse::fromEntity($eigenschaft));
     }
 
-    #[Route('/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Soft Delete durchgeführt')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Eigenschaft unbekannt oder bereits gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Eigenschaft unbekannt oder bereits gelöscht')]
     public function delete(Uuid $id): Response
     {
         $this->stammdatenPflege->loeschen($this->findenAktiv($id));

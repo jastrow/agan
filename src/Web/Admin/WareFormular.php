@@ -24,7 +24,7 @@ final class WareFormular
     /** Preis in Cent. */
     #[Assert\NotNull(message: 'Preis fehlt')]
     #[Assert\PositiveOrZero(message: 'Der Preis darf nicht negativ sein.')]
-    #[Assert\LessThanOrEqual(Ware::PREIS_MAX, message: 'Der Preis darf höchstens 1.000.000 € betragen.')]
+    #[Assert\LessThanOrEqual(value: Ware::PREIS_MAX, message: 'Der Preis darf höchstens 1.000.000 € betragen.')]
     public ?int $preis = null;
 
     #[Assert\NotBlank(message: 'Beschreibung fehlt', normalizer: 'trim')]
@@ -64,9 +64,16 @@ final class WareFormular
             if ($wert === null || $wert === '') {
                 continue;
             }
-            $werte[] = new EigenschaftswertEingabe((string) $eigenschaftId, $wert);
+            $werte[] = new EigenschaftswertEingabe(eigenschaftId: (string) $eigenschaftId, wert: $wert);
         }
 
-        return new WareEingabe($versionId, $this->farbeId, $this->zustand, $this->preis, $this->beschreibung, $werte);
+        return new WareEingabe(
+            versionId: $versionId,
+            farbeId: $this->farbeId,
+            zustand: $this->zustand,
+            preis: $this->preis,
+            beschreibung: $this->beschreibung,
+            eigenschaftswerte: $werte,
+        );
     }
 }

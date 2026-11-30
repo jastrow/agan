@@ -20,7 +20,7 @@ final class BestellungRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Bestellung::class);
+        parent::__construct(registry: $registry, entityClass: Bestellung::class);
     }
 
     /** Laufende Bestellung (`in_bestellung`) des Customers; je Customer höchstens eine. */
@@ -40,14 +40,14 @@ final class BestellungRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('b')
             ->addSelect('p', 'w', 'v', 'm', 'h', 'f')
-            ->leftJoin('b.positionen', 'p')
-            ->leftJoin('p.ware', 'w')
-            ->leftJoin('w.version', 'v')
-            ->leftJoin('v.modell', 'm')
-            ->leftJoin('m.hersteller', 'h')
-            ->leftJoin('w.farbe', 'f')
+            ->leftJoin(join: 'b.positionen', alias: 'p')
+            ->leftJoin(join: 'p.ware', alias: 'w')
+            ->leftJoin(join: 'w.version', alias: 'v')
+            ->leftJoin(join: 'v.modell', alias: 'm')
+            ->leftJoin(join: 'm.hersteller', alias: 'h')
+            ->leftJoin(join: 'w.farbe', alias: 'f')
             ->andWhere('b.id = :id')
-            ->setParameter('id', $id, UuidType::NAME)
+            ->setParameter(key: 'id', value: $id, type: UuidType::NAME)
             ->getQuery()
             ->getOneOrNullResult();
     }
@@ -57,8 +57,8 @@ final class BestellungRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('b')
             ->andWhere('b.customer = :customer')
             ->andWhere('b.status = :status')
-            ->setParameter('customer', $customer->getId(), UuidType::NAME)
-            ->setParameter('status', Bestellstatus::InBestellung)
+            ->setParameter(key: 'customer', value: $customer->getId(), type: UuidType::NAME)
+            ->setParameter(key: 'status', value: Bestellstatus::InBestellung)
             ->setMaxResults(1);
     }
 }

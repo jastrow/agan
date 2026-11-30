@@ -50,7 +50,7 @@ final readonly class CustomerBestellung
      */
     public function abschliessen(Customer $customer, Uuid $id): Bestellung
     {
-        return $this->abschliesser->abschliessen(Kaeufer::customer($customer), $id);
+        return $this->abschliesser->abschliessen(kaeufer: Kaeufer::customer($customer), id: $id);
     }
 
     /**
@@ -60,6 +60,6 @@ final readonly class CustomerBestellung
      */
     public function abbrechen(Customer $customer, Uuid $id): void
     {
-        $this->abbrecher->abbrechen(Kaeufer::customer($customer), $id);
+        $this->abbrecher->abbrechen(kaeufer: Kaeufer::customer($customer), id: $id);
     }
 }

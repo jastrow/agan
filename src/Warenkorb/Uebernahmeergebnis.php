@@ -31,8 +31,11 @@ final readonly class Uebernahmeergebnis
     public function toArray(): array
     {
         return array_map(
-            static fn (Ablehnung $a): array => ['wareId' => $a->wareId->toRfc4122(), 'grund' => $a->grund->value],
-            $this->abgelehnt,
+            callback: static fn (Ablehnung $a): array => [
+                'wareId' => $a->wareId->toRfc4122(),
+                'grund' => $a->grund->value,
+            ],
+            array: $this->abgelehnt,
         );
     }
 }

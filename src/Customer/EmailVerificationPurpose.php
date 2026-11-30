@@ -17,6 +17,6 @@ enum EmailVerificationPurpose: string
      */
     public static function values(): array
     {
-        return array_map(static fn (self $purpose): string => $purpose->value, self::cases());
+        return array_map(callback: static fn (self $purpose): string => $purpose->value, array: self::cases());
     }
 }

@@ -20,6 +20,6 @@ final class WarentypRepository extends ServiceEntityRepository implements AktivF
 
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Warentyp::class);
+        parent::__construct(registry: $registry, entityClass: Warentyp::class);
     }
 }

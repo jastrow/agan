@@ -21,7 +21,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Bestellung')]
-#[Route('/api/v1/me/bestellungen', name: 'api_v1_me_bestellungen_')]
+#[Route(path: '/api/v1/me/bestellungen', name: 'api_v1_me_bestellungen_')]
 final readonly class BestellungController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (application/problem+json, type '
@@ -39,7 +39,7 @@ final readonly class BestellungController
     ) {
     }
 
-    #[Route('', name: 'starten', methods: ['POST'])]
+    #[Route(path: '', name: 'starten', methods: ['POST'])]
     #[Security(name: 'Bearer')]
     #[OA\Post(summary: 'Bestellung aus dem eigenen Warenkorb starten und die Waren 60 Minuten sperren')]
     #[OA\Response(
@@ -49,28 +49,28 @@ final readonly class BestellungController
             ref: new Model(type: BestellungResponse::class, groups: [SerializerGruppen::BESTELLUNG]),
         ),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(
-        Response::HTTP_CONFLICT,
-        'Warenkorb leer (type /problems/warenkorb-leer), Waren nicht bestellbar mit Liste waren '
+        status: Response::HTTP_CONFLICT,
+        description: 'Warenkorb leer (type /problems/warenkorb-leer), Waren nicht bestellbar mit Liste waren '
         . '(type /problems/waren-nicht-bestellbar), Warenkorb voll (type /problems/warenkorb-voll) oder '
         . 'gleichzeitige Änderung (type /problems/bestellung-konflikt); es wird nichts gesperrt',
-        self::WAREN_SCHEMA_REF,
+        schemaRef: self::WAREN_SCHEMA_REF,
     )]
-    #[ProblemResponse(Response::HTTP_TOO_MANY_REQUESTS, self::TOO_MANY)]
+    #[ProblemResponse(status: Response::HTTP_TOO_MANY_REQUESTS, description: self::TOO_MANY)]
     public function starten(#[CurrentUser] Customer $customer): Response
     {
         $this->drosselung->start(BestellDrosselung::schluesselFuerCustomer($customer));
 
         return $this->responder->json(
-            BestellungResponse::fromEntity($this->bestellung->starten($customer)),
-            Response::HTTP_CREATED,
-            [SerializerGruppen::BESTELLUNG],
+            body: BestellungResponse::fromEntity($this->bestellung->starten($customer)),
+            status: Response::HTTP_CREATED,
+            gruppen: [SerializerGruppen::BESTELLUNG],
         );
     }
 
     #[Route(
-        '/{id}/abschliessen',
+        path: '/{id}/abschliessen',
         name: 'abschliessen',
         requirements: ['id' => Requirement::UUID],
         methods: ['POST'],
@@ -84,42 +84,42 @@ final readonly class BestellungController
             ref: new Model(type: BestellungResponse::class, groups: [SerializerGruppen::BESTELLUNG]),
         ),
     )]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, self::NICHT_GEFUNDEN)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: self::NICHT_GEFUNDEN)]
     #[ProblemResponse(
-        Response::HTTP_CONFLICT,
-        'Bestellung abgelaufen (type /problems/bestellung-abgelaufen), abgebrochen '
+        status: Response::HTTP_CONFLICT,
+        description: 'Bestellung abgelaufen (type /problems/bestellung-abgelaufen), abgebrochen '
         . '(type /problems/bestellung-abgebrochen), bereits abgeschlossen (type /problems/bestellung-abgeschlossen), '
         . 'Waren nicht mehr bestellbar mit Liste waren (type /problems/waren-nicht-bestellbar) oder '
         . 'gleichzeitige Änderung (type /problems/bestellung-konflikt)',
-        self::WAREN_SCHEMA_REF,
+        schemaRef: self::WAREN_SCHEMA_REF,
     )]
-    #[ProblemResponse(Response::HTTP_TOO_MANY_REQUESTS, self::TOO_MANY)]
+    #[ProblemResponse(status: Response::HTTP_TOO_MANY_REQUESTS, description: self::TOO_MANY)]
     public function abschliessen(#[CurrentUser] Customer $customer, Uuid $id): Response
     {
         $this->drosselung->abschluss(BestellDrosselung::schluesselFuerCustomer($customer));
 
         return $this->responder->json(
-            BestellungResponse::fromEntity($this->bestellung->abschliessen($customer, $id)),
-            Response::HTTP_OK,
-            [SerializerGruppen::BESTELLUNG],
+            body: BestellungResponse::fromEntity($this->bestellung->abschliessen(customer: $customer, id: $id)),
+            status: Response::HTTP_OK,
+            gruppen: [SerializerGruppen::BESTELLUNG],
         );
     }
 
-    #[Route('/{id}', name: 'abbrechen', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
+    #[Route(path: '/{id}', name: 'abbrechen', requirements: ['id' => Requirement::UUID], methods: ['DELETE'])]
     #[Security(name: 'Bearer')]
     #[OA\Delete(summary: 'Bestellung abbrechen und die Sperren freigeben (idempotent)')]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Bestellung abgebrochen oder bereits abgebrochen')]
-    #[ProblemResponse(Response::HTTP_UNAUTHORIZED, self::UNAUTHORIZED)]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, self::NICHT_GEFUNDEN)]
+    #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: self::NICHT_GEFUNDEN)]
     #[ProblemResponse(
-        Response::HTTP_CONFLICT,
-        'Bestellung bereits abgeschlossen (type /problems/bestellung-abgeschlossen) oder gleichzeitige Änderung '
-        . '(type /problems/bestellung-konflikt)',
+        status: Response::HTTP_CONFLICT,
+        description: 'Bestellung bereits abgeschlossen (type /problems/bestellung-abgeschlossen) '
+        . 'oder gleichzeitige Änderung (type /problems/bestellung-konflikt)',
     )]
     public function abbrechen(#[CurrentUser] Customer $customer, Uuid $id): Response
     {
-        $this->bestellung->abbrechen($customer, $id);
+        $this->bestellung->abbrechen(customer: $customer, id: $id);
 
         return $this->responder->noContent();
     }

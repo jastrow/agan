@@ -38,21 +38,21 @@ final readonly class CustomerRegistration
 
         if ($existingCustomer !== null) {
             $existingCustomer->reactivate(
-                $passwordHash,
-                $salutation,
-                $request->firstName,
-                $request->lastName,
-                $birthday,
+                passwordHash: $passwordHash,
+                salutation: $salutation,
+                firstName: $request->firstName,
+                lastName: $request->lastName,
+                birthday: $birthday,
             );
             $customer = $existingCustomer;
         } else {
             $customer = new Customer(
-                $request->email,
-                $passwordHash,
-                $salutation,
-                $request->firstName,
-                $request->lastName,
-                $birthday,
+                email: $request->email,
+                passwordHash: $passwordHash,
+                salutation: $salutation,
+                firstName: $request->firstName,
+                lastName: $request->lastName,
+                birthday: $birthday,
             );
             $this->entityManager->persist($customer);
         }

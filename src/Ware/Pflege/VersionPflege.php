@@ -26,11 +26,16 @@ final readonly class VersionPflege
     public function anlegen(VersionRequest $request): Version
     {
         $fehler = new Feldfehler();
-        $modell = $this->referenzen->aufloesen($this->modellRepository, $request->modellId, 'modellId', $fehler);
+        $modell = $this->referenzen->aufloesen(
+            repository: $this->modellRepository,
+            id: $request->modellId,
+            feld: 'modellId',
+            fehler: $fehler,
+        );
         $fehler->werfenFallsVorhanden();
         \assert($modell !== null);
 
-        $version = new Version($modell, $request->name);
+        $version = new Version(modell: $modell, name: $request->name);
         $this->speicherung->speichern($version);
 
         return $version;
@@ -42,7 +47,12 @@ final readonly class VersionPflege
     public function aendern(Version $version, VersionRequest $request): void
     {
         $fehler = new Feldfehler();
-        $this->referenzen->zuordnungPruefen($request->modellId, $version->getModell()->getId(), 'modellId', $fehler);
+        $this->referenzen->zuordnungPruefen(
+            id: $request->modellId,
+            erwartet: $version->getModell()->getId(),
+            feld: 'modellId',
+            fehler: $fehler,
+        );
         $fehler->werfenFallsVorhanden();
 
         $version->umbenennen($request->name);

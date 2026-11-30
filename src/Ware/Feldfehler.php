@@ -22,7 +22,16 @@ final class Feldfehler
 
     public function hinzufuegen(string $feld, string $meldung): void
     {
-        $this->violations->add(new ConstraintViolation($meldung, $meldung, [], null, $feld, null));
+        $this->violations->add(
+            new ConstraintViolation(
+                message: $meldung,
+                messageTemplate: $meldung,
+                parameters: [],
+                root: null,
+                propertyPath: $feld,
+                invalidValue: null,
+            ),
+        );
     }
 
     /**
@@ -31,7 +40,7 @@ final class Feldfehler
     public function werfenFallsVorhanden(): void
     {
         if (\count($this->violations) > 0) {
-            throw new ValidationFailedException(null, $this->violations);
+            throw new ValidationFailedException(value: null, violations: $this->violations);
         }
     }
 }

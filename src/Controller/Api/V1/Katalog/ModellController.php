@@ -22,7 +22,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Katalog')]
-#[Route('/api/v1/modelle', name: 'api_v1_katalog_modelle_')]
+#[Route(path: '/api/v1/modelle', name: 'api_v1_katalog_modelle_')]
 final readonly class ModellController
 {
     public function __construct(
@@ -31,7 +31,7 @@ final readonly class ModellController
     ) {
     }
 
-    #[Route('', name: 'list', methods: ['GET'])]
+    #[Route(path: '', name: 'list', methods: ['GET'])]
     #[OA\Parameter(
         name: 'hersteller',
         description: 'Filter auf Hersteller-Id',
@@ -44,26 +44,33 @@ final readonly class ModellController
         in: 'query',
         schema: new OA\Schema(type: 'string', format: 'uuid'),
     )]
-    #[SeitenAntwort(KatalogModellResponse::class, 'Modell-Seite', groups: [SerializerGruppen::KATALOG])]
-    #[ProblemResponse(Response::HTTP_UNPROCESSABLE_ENTITY, 'Ungültige Pagination oder ungültiger Filter')]
+    #[SeitenAntwort(
+        itemClass: KatalogModellResponse::class,
+        description: 'Modell-Seite',
+        groups: [SerializerGruppen::KATALOG],
+    )]
+    #[ProblemResponse(
+        status: Response::HTTP_UNPROCESSABLE_ENTITY,
+        description: 'Ungültige Pagination oder ungültiger Filter',
+    )]
     public function list(
         #[MapQueryString] PaginationQuery $pagination = new PaginationQuery(),
         #[MapQueryString] ModellKatalogQuery $filter = new ModellKatalogQuery(),
     ): Response {
         return $this->responder->seite(
-            $this->repository->findeKatalogSeite(
-                $pagination->page,
-                $pagination->limit,
-                $filter->herstellerId(),
-                $filter->warentypId(),
+            seite: $this->repository->findeKatalogSeite(
+                page: $pagination->page,
+                limit: $pagination->limit,
+                hersteller: $filter->herstellerId(),
+                warentyp: $filter->warentypId(),
             ),
-            $pagination,
-            KatalogModellResponse::fromEntity(...),
-            [SerializerGruppen::KATALOG],
+            pagination: $pagination,
+            mapper: KatalogModellResponse::fromEntity(...),
+            gruppen: [SerializerGruppen::KATALOG],
         );
     }
 
-    #[Route('/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(path: '/{id}', name: 'show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'Modell',
@@ -71,11 +78,13 @@ final readonly class ModellController
             ref: new Model(type: KatalogModellResponse::class, groups: [SerializerGruppen::KATALOG]),
         ),
     )]
-    #[ProblemResponse(Response::HTTP_NOT_FOUND, 'Modell unbekannt oder gelöscht')]
+    #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Modell unbekannt oder gelöscht')]
     public function show(Uuid $id): Response
     {
         return $this->responder->json(
-            KatalogModellResponse::fromEntity($this->repository->findAktiv($id) ?? throw new NotFoundHttpException()),
+            body: KatalogModellResponse::fromEntity(
+                $this->repository->findAktiv($id) ?? throw new NotFoundHttpException(),
+            ),
             gruppen: [SerializerGruppen::KATALOG],
         );
     }

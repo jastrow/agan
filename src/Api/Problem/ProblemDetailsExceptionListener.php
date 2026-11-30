@@ -33,7 +33,7 @@ final readonly class ProblemDetailsExceptionListener
 
     public function __invoke(ExceptionEvent $event): void
     {
-        if (preg_match(self::API_PATH_PATTERN, $event->getRequest()->getPathInfo()) !== 1) {
+        if (preg_match(pattern: self::API_PATH_PATTERN, subject: $event->getRequest()->getPathInfo()) !== 1) {
             return;
         }
 
@@ -49,7 +49,7 @@ final readonly class ProblemDetailsExceptionListener
 
         if ($exception instanceof ProblemDetailsErweiterungInterface) {
             return $this->responseFactory->fromProblemType(
-                $exception->getProblemType(),
+                problemType: $exception->getProblemType(),
                 extensions: $exception->getProblemErweiterungen(),
             );
         }
@@ -78,13 +78,16 @@ final readonly class ProblemDetailsExceptionListener
 
         if ($exception instanceof TooManyRequestsHttpException) {
             return $this->responseFactory->fromProblemType(
-                ProblemType::TooManyRequests,
+                problemType: ProblemType::TooManyRequests,
                 headers: $exception->getHeaders(),
             );
         }
 
         if ($exception instanceof HttpExceptionInterface) {
-            return $this->responseFactory->fromStatus($exception->getStatusCode(), $exception->getHeaders());
+            return $this->responseFactory->fromStatus(
+                status: $exception->getStatusCode(),
+                headers: $exception->getHeaders(),
+            );
         }
 
         return $this->responseFactory->fromStatus(Response::HTTP_INTERNAL_SERVER_ERROR);
@@ -97,7 +100,7 @@ final readonly class ProblemDetailsExceptionListener
     {
         return match (true) {
             $exception instanceof WareGesperrt => $this->responseFactory->fromProblemType(
-                ProblemType::WareGesperrt,
+                problemType: ProblemType::WareGesperrt,
                 extensions: ['detail' => $exception->getMessage()],
             ),
             $exception instanceof WareVerkauft => $this->responseFactory->fromProblemType(ProblemType::WareVerkauft),

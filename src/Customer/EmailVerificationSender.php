@@ -31,7 +31,11 @@ final readonly class EmailVerificationSender
 
     public function sendForRegistration(Customer $customer): void
     {
-        $this->send($customer, $customer->getEmail(), EmailVerificationPurpose::Registration);
+        $this->send(
+            customer: $customer,
+            addressToVerify: $customer->getEmail(),
+            purpose: EmailVerificationPurpose::Registration,
+        );
     }
 
     /**
@@ -42,7 +46,11 @@ final readonly class EmailVerificationSender
         $pendingEmail = $customer->getPendingEmail()
             ?? throw new \LogicException('Keine ausstehende E-Mail-Änderung zum Versenden.');
 
-        $this->send($customer, $pendingEmail, EmailVerificationPurpose::EmailChange);
+        $this->send(
+            customer: $customer,
+            addressToVerify: $pendingEmail,
+            purpose: EmailVerificationPurpose::EmailChange,
+        );
     }
 
     /**
@@ -67,13 +75,13 @@ final readonly class EmailVerificationSender
         $customerId = $customer->getId()->toRfc4122();
         $signature = $this->frontendUrlContext->run(
             fn (): VerifyEmailSignatureComponents => $this->verifyEmailHelper->generateSignature(
-                self::VERIFICATION_ROUTE,
-                $customerId,
-                $addressToVerify,
-                ['id' => $customerId, 'purpose' => $purpose->value, 'nonce' => $nonce],
+                routeName: self::VERIFICATION_ROUTE,
+                userId: $customerId,
+                userEmail: $addressToVerify,
+                extraParams: ['id' => $customerId, 'purpose' => $purpose->value, 'nonce' => $nonce],
             ),
         );
 
-        $this->customerMailer->sendEmailVerification($addressToVerify, $signature);
+        $this->customerMailer->sendEmailVerification(recipient: $addressToVerify, signature: $signature);
     }
 }

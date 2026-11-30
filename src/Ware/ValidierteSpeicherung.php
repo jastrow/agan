@@ -28,7 +28,7 @@ final readonly class ValidierteSpeicherung
     {
         $violations = $this->validator->validate($entity);
         if (\count($violations) > 0) {
-            throw new ValidationFailedException($entity, $violations);
+            throw new ValidationFailedException(value: $entity, violations: $violations);
         }
 
         $this->entityManager->persist($entity);
