@@ -5,6 +5,9 @@ services:
     ports:
       - "5432"
 ###< doctrine/doctrine-bundle ###
+    volumes:
+      # Nur Dev: Rolle login/login1234! für Adminer (läuft nur bei neuem Volume automatisch)
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
 
   mailer:
     image: axllent/mailpit:v1.34.0
@@ -14,6 +17,8 @@ services:
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
+      # Web-UI und API nur mit Login (Demo-Wert, kein Secret)
+      MP_UI_AUTH: "login:login1234!"
 
   # DB-Web-UI nur für Dev (PostgreSQL; phpMyAdmin kann kein PostgreSQL). Nur lokal erreichbar.
   # Login: System PostgreSQL, Server database, Zugangsdaten aus POSTGRES_* (Standard app/app/app).
@@ -33,6 +38,9 @@ services:
   selenium:
     image: selenium/standalone-chromium:4.54.0
     shm_size: 2gb
+    environment:
+      # noVNC-Passwort (Demo-Wert, kein Secret; noVNC kennt keinen Benutzernamen)
+      SE_VNC_PASSWORD: "login1234!"
     ports:
       # noVNC (Browser live ansehen) nur lokal
       - "127.0.0.1:${SELENIUM_VNC_PORT:-7900}:7900"

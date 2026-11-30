@@ -79,6 +79,51 @@ final class DemoZugaengeTest extends KernelTestCase
         self::assertSame([DemoZugaenge::CUSTOMER_EMAIL, DemoZugaenge::CUSTOMER2_EMAIL], $emails);
     }
 
+    public function testUmstellungSetztInDevNeueEmailUndPasswort(): void
+    {
+        $_SERVER['APP_ENV'] = 'dev';
+        $migration = DemoZugaenge::umstellung($this->connection());
+        $migration->up(new Schema());
+
+        $sql = $migration->getSql();
+        self::assertCount(2, $sql);
+        $hasher = $this->hasherFactory()->getPasswordHasher(Customer::class);
+        $erwartet = [
+            [DemoZugaenge::CUSTOMER_EMAIL, DemoZugaenge::CUSTOMER_ID],
+            [DemoZugaenge::CUSTOMER2_EMAIL, DemoZugaenge::CUSTOMER2_ID],
+        ];
+        foreach ($sql as $i => $query) {
+            self::assertStringStartsWith('UPDATE customer', $query->getStatement());
+            self::assertStringContainsString('NOT EXISTS', $query->getStatement());
+            $params = $query->getParameters();
+            self::assertSame($erwartet[$i][0], $params[0]);
+            self::assertTrue($hasher->verify((string) $params[1], DemoZugaenge::CUSTOMER_PASSWORD));
+            self::assertSame($erwartet[$i][1], $params[2]);
+        }
+    }
+
+    public function testUmstellungDownStelltAlteEmailWiederHer(): void
+    {
+        $_SERVER['APP_ENV'] = 'dev';
+        $migration = DemoZugaenge::umstellung($this->connection());
+        $migration->down(new Schema());
+
+        $emails = array_map(static fn ($query): mixed => $query->getParameters()[0], $migration->getSql());
+        self::assertSame(['demo@agan.localhost', 'demo2@agan.localhost'], $emails);
+    }
+
+    #[DataProvider('umgebungenOhneDemoProvider')]
+    public function testUmstellungIstAusserhalbVonDevLeer(string $umgebung): void
+    {
+        $_SERVER['APP_ENV'] = $umgebung;
+        $migration = DemoZugaenge::umstellung($this->connection());
+
+        $migration->up(new Schema());
+        $migration->down(new Schema());
+
+        self::assertSame([], $migration->getSql());
+    }
+
     #[DataProvider('umgebungenOhneDemoProvider')]
     public function testMigrationIstAusserhalbVonDevLeer(string $umgebung): void
     {
@@ -110,9 +155,14 @@ final class DemoZugaengeTest extends KernelTestCase
 
     private function migration(): AbstractMigration
     {
+        return DemoZugaenge::migration($this->connection());
+    }
+
+    private function connection(): Connection
+    {
         $connection = self::getContainer()->get('doctrine.dbal.default_connection');
         self::assertInstanceOf(Connection::class, $connection);
 
-        return DemoZugaenge::migration($connection);
+        return $connection;
     }
 }

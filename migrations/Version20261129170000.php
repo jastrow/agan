@@ -12,16 +12,16 @@ use Doctrine\Migrations\AbstractMigration;
  * Demo-Zugänge: zwei bestätigte Demo-Customer, nur bei APP_ENV=dev (nie test, nie prod).
  *
  * - Idempotent per ON CONFLICT DO NOTHING; eine bereits (unbestätigt) registrierte E-Mail bleibt unverändert.
- * - Passwort `Demo-Kunde-2026!` ist ein öffentliches Demo-Passwort, kein echtes Secret.
+ * - Passwort `login1234!` ist ein öffentliches Demo-Passwort, kein echtes Secret.
  */
 final class Version20261129170000 extends AbstractMigration
 {
-    private const string PASSWORT_HASH = '$2y$13$L90fqzk6rQC94iyE8/9b5OOIdsLGSVPJ1OnxjW1VmDt5asM4.vYNO';
+    private const string PASSWORT_HASH = '$2y$13$7w9cU6zrE9O9Mi1/3xUe/eJsnV2ECp8fON0iPrii7ShzVawVw7Xcm';
 
     /** @var list<array{string, string, string, string, string}> ID, E-Mail, Anrede, Vorname, Nachname */
     private const array CUSTOMER = [
-        ['019ad000-0000-7000-8000-000000000901', 'demo@agan.localhost', 'frau', 'Demo', 'Kundin'],
-        ['019ad000-0000-7000-8000-000000000902', 'demo2@agan.localhost', 'herr', 'Demo', 'Kunde'],
+        ['019ad000-0000-7000-8000-000000000901', 'login@agan.localhost', 'frau', 'Demo', 'Kundin'],
+        ['019ad000-0000-7000-8000-000000000902', 'login2@agan.localhost', 'herr', 'Demo', 'Kunde'],
     ];
 
     public function getDescription(): string
