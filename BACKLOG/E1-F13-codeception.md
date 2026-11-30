@@ -2,7 +2,7 @@
 id: E1-F13
 titel: Acceptance-Tests mit Codeception (TechStack-Erweiterung)
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F1
 ---
