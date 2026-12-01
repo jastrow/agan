@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Web\Customer;
 
+use App\Controller\Web\FormularAntwort;
 use App\Customer\CustomerRegistration;
 use App\Customer\EmailVerificationConfirmer;
 use App\Customer\EmailVerificationPurpose;
@@ -26,6 +27,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class RegistrierungController extends AbstractController
 {
+    use FormularAntwort;
+
     public function __construct(
         private readonly CustomerRegistration $customerRegistration,
         private readonly EmailVerificationConfirmer $emailVerificationConfirmer,
@@ -92,6 +95,12 @@ final class RegistrierungController extends AbstractController
             );
         }
 
+        if ($purpose === EmailVerificationPurpose::EmailChange && $this->isGranted('IS_AUTHENTICATED')) {
+            $this->addFlash(type: 'success', message: 'Neue E-Mail-Adresse bestätigt.');
+
+            return $this->redirectToRoute(route: 'web_konto', status: Response::HTTP_SEE_OTHER);
+        }
+
         $this->addFlash(type: 'success', message: match ($purpose) {
             EmailVerificationPurpose::Registration
                 => 'Deine E-Mail-Adresse wurde bestätigt. Du kannst dich jetzt anmelden.',
@@ -154,15 +163,5 @@ final class RegistrierungController extends AbstractController
     private function feldFehler(FormInterface $form, string $feld, string $text): void
     {
         $form->get($feld)->addError(new FormError($text));
-    }
-
-    /**
-     * Turbo verlangt für ein abgelehntes Formular 422.
-     *
-     * @param FormInterface<mixed> $form
-     */
-    private function formAntwort(FormInterface $form): Response
-    {
-        return new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
     }
 }

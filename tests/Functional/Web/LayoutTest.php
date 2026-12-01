@@ -100,6 +100,19 @@ final class LayoutTest extends WebTestCase
         self::assertSelectorNotExists('nav.navbar a[href="/registrierung"]');
     }
 
+    public function testMeinKontoLinkNurFuerAngemeldete(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/');
+        self::assertSelectorNotExists('nav.navbar a[href="/konto"]');
+
+        CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
+        $this->customerEinloggen($client, 'max@example.com');
+        $client->request('GET', '/');
+
+        self::assertSelectorTextContains('nav.navbar a[href="/konto"]', 'Mein Konto');
+    }
+
     public function testAdminLayoutZeigtKeineCustomerLinks(): void
     {
         $client = static::createClient();

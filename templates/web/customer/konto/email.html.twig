@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}E-Mail ändern{% endblock %}
+
+{% block body %}
+    <h1>E-Mail ändern</h1>
+    <p>Wir senden einen Bestätigungslink an die neue Adresse. Bis zur Bestätigung gilt deine bisherige E-Mail-Adresse.</p>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_rest(form) }}
+        <button type="submit" class="btn btn-primary">E-Mail ändern</button>
+        <a href="{{ path('web_konto') }}" class="btn btn-link">Zurück zu Mein Konto</a>
+    {{ form_end(form) }}
+{% endblock %}

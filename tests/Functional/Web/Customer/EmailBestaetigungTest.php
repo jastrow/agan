@@ -32,6 +32,25 @@ final class EmailBestaetigungTest extends WebTestCase
         self::assertSelectorTextContains('#flash-meldungen', 'bestätigt');
     }
 
+    public function testEmailAenderungAngemeldetLeitetAufKonto(): void
+    {
+        $client = self::createClient();
+        CustomerFactory::new()->verified()->create(['email' => 'alt@example.com']);
+        $this->customerEinloggen($client, 'alt@example.com');
+        $client->request('GET', '/konto/email');
+        $client->submitForm('E-Mail ändern', [
+            'email_aendern[email]' => 'neu@example.com',
+            'email_aendern[currentPassword]' => CustomerFactory::PASSWORD,
+        ]);
+        $link = VerificationLinkFromMail::url(self::getMailerMessage());
+
+        $client->request('GET', $link);
+
+        self::assertResponseRedirects('/konto', 303);
+        $client->followRedirect();
+        self::assertSelectorTextContains('#flash-meldungen', 'Neue E-Mail-Adresse bestätigt.');
+    }
+
     public function testManipulierterLinkZeigtUngueltig(): void
     {
         $client = self::createClient();

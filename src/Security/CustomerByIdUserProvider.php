@@ -39,7 +39,14 @@ final readonly class CustomerByIdUserProvider implements UserProviderInterface
             throw new UnsupportedUserException(sprintf('Unsupported user class "%s".', $user::class));
         }
 
-        return $this->loadUserByIdentifier($user->getUserIdentifier());
+        $aktuell = $this->loadUserByIdentifier($user->getUserIdentifier());
+
+        // Gelöschte Customer: Session und REMEMBERME werden ungültig (loadUserByIdentifier bleibt für den Checker).
+        if ($aktuell->isDeleted()) {
+            throw $this->notFound($user->getUserIdentifier());
+        }
+
+        return $aktuell;
     }
 
     public function supportsClass(string $class): bool

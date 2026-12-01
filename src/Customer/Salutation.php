@@ -17,4 +17,13 @@ enum Salutation: string
     {
         return array_map(callback: static fn (self $salutation): string => $salutation->value, array: self::cases());
     }
+
+    public function bezeichnung(): string
+    {
+        return match ($this) {
+            self::Herr => 'Herr',
+            self::Frau => 'Frau',
+            self::Divers => 'Divers',
+        };
+    }
 }

@@ -12,9 +12,9 @@ security:
         customer_by_id:
             id: App\Security\CustomerByIdUserProvider
         # Login: CustomerRepository::loadUserByIdentifier (normalisiert, nur Spalte email, nie pendingEmail)
+        # Eigene Klasse (statt `entity`): refreshUser() wirft für gelöschte Customer, siehe Klassen-Doku
         customer_by_email:
-            entity:
-                class: App\Entity\Customer
+            id: App\Security\CustomerByEmailUserProvider
 
     firewalls:
         dev:

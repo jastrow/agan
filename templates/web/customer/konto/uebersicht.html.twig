@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mein Konto{% endblock %}
+
+{% block body %}
+    <h1>Mein Konto</h1>
+    <dl class="row">
+        <dt class="col-sm-3">Anrede</dt>
+        <dd class="col-sm-9">{{ customer.salutation.bezeichnung }}</dd>
+        <dt class="col-sm-3">Vorname</dt>
+        <dd class="col-sm-9">{{ customer.firstName }}</dd>
+        <dt class="col-sm-3">Nachname</dt>
+        <dd class="col-sm-9">{{ customer.lastName }}</dd>
+        <dt class="col-sm-3">Geburtstag</dt>
+        <dd class="col-sm-9">{{ customer.birthday|date('d.m.Y') }}</dd>
+        <dt class="col-sm-3">E-Mail</dt>
+        <dd class="col-sm-9">
+            {{ customer.email }}
+            {% if customer.pendingEmail is not null %}
+                <div class="text-muted">Ausstehende E-Mail: {{ customer.pendingEmail }} (Bestätigung offen)</div>
+            {% endif %}
+        </dd>
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="{{ path('web_konto_profil') }}">Profil ändern</a>
+        <a class="btn btn-outline-primary" href="{{ path('web_konto_email') }}">E-Mail ändern</a>
+        <a class="btn btn-outline-primary" href="{{ path('web_konto_passwort') }}">Passwort ändern</a>
+        <a class="btn btn-outline-danger" href="{{ path('web_konto_loeschen') }}">Konto löschen</a>
+    </div>
+{% endblock %}

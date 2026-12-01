@@ -43,6 +43,38 @@ final class CustomerByIdUserProviderTest extends KernelTestCase
         $this->provider()->loadUserByIdentifier(Uuid::v4()->toRfc4122());
     }
 
+    public function testRefreshUserWirftFuerGeloeschtenCustomer(): void
+    {
+        self::bootKernel();
+        $customer = CustomerFactory::new()->verified()->create();
+        $customer->markDeleted(new \DateTimeImmutable());
+
+        $this->expectException(UserNotFoundException::class);
+
+        $this->provider()->refreshUser($customer);
+    }
+
+    public function testRefreshUserLiefertAktivenCustomer(): void
+    {
+        self::bootKernel();
+        $customer = CustomerFactory::new()->verified()->create();
+
+        $refreshed = $this->provider()->refreshUser($customer);
+
+        self::assertSame($customer->getId()->toRfc4122(), $refreshed->getId()->toRfc4122());
+    }
+
+    public function testLoadUserByIdentifierLiefertGeloeschtenCustomerWeiterhin(): void
+    {
+        self::bootKernel();
+        $customer = CustomerFactory::new()->verified()->create();
+        $customer->markDeleted(new \DateTimeImmutable());
+
+        $loaded = $this->provider()->loadUserByIdentifier($customer->getId()->toRfc4122());
+
+        self::assertTrue($loaded->isDeleted());
+    }
+
     private function provider(): CustomerByIdUserProvider
     {
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);

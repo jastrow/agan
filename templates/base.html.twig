@@ -24,6 +24,7 @@
                 </ul>
                 {% block navbar_rechts %}
                     {% if is_granted('IS_AUTHENTICATED') %}
+                        <a class="nav-link me-2" href="{{ path('web_konto') }}">Mein Konto</a>
                         <span class="navbar-text me-3">{{ app.user.firstName }} {{ app.user.lastName }}</span>
                         <form method="post" action="{{ path('web_logout') }}" class="d-flex">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">

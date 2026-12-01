@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Web\Customer;
 
+use App\Controller\Web\FormularAntwort;
 use App\Customer\Exception\PasswordResetFailed;
 use App\Customer\Exception\PasswordResetFailureReason;
 use App\Customer\PasswordResetConfirmer;
@@ -21,6 +22,7 @@ use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 
 final class PasswortController extends AbstractController
 {
+    use FormularAntwort;
     use ResetPasswordControllerTrait;
 
     public function __construct(
@@ -52,9 +54,7 @@ final class PasswortController extends AbstractController
         return $this->render(
             view: 'web/customer/passwort_vergessen.html.twig',
             parameters: ['form' => $form],
-            response: new Response(
-                status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK,
-            ),
+            response: $this->formAntwort($form),
         );
     }
 
@@ -102,9 +102,7 @@ final class PasswortController extends AbstractController
         return $this->render(
             view: 'web/customer/passwort_zuruecksetzen.html.twig',
             parameters: ['form' => $form],
-            response: new Response(
-                status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK,
-            ),
+            response: $this->formAntwort($form),
         );
     }
 

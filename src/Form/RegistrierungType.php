@@ -39,11 +39,7 @@ final class RegistrierungType extends AbstractType
             ->add(child: 'salutation', type: EnumType::class, options: [
                 'label' => 'Anrede',
                 'class' => Salutation::class,
-                'choice_label' => static fn (Salutation $salutation): string => match ($salutation) {
-                    Salutation::Herr => 'Herr',
-                    Salutation::Frau => 'Frau',
-                    Salutation::Divers => 'Divers',
-                },
+                'choice_label' => static fn (Salutation $salutation): string => $salutation->bezeichnung(),
                 'placeholder' => 'Bitte wählen',
                 'invalid_message' => 'Bitte eine gültige Anrede wählen.',
             ])

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Konto löschen{% endblock %}
+
+{% block body %}
+    <h1>Konto löschen</h1>
+    <p>Dein Konto wird deaktiviert (Soft Delete): Du kannst dich danach nicht mehr anmelden, alle Sitzungen werden abgemeldet, dein Warenkorb wird geleert und eine laufende Bestellung wird abgebrochen.</p>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_rest(form) }}
+        <button type="submit" class="btn btn-danger">Konto endgültig löschen</button>
+        <a href="{{ path('web_konto') }}" class="btn btn-link">Zurück zu Mein Konto</a>
+    {{ form_end(form) }}
+{% endblock %}
