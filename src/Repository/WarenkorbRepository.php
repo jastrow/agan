@@ -118,6 +118,18 @@ final class WarenkorbRepository extends ServiceEntityRepository
         );
     }
 
+    /** Anzahl der Positionen des Customers (COUNT, legt nichts an, lädt keinen Warenkorb). */
+    public function zaehleFuerCustomer(Customer $customer): int
+    {
+        return (int) $this->getEntityManager()
+            ->createQuery(
+                'SELECT COUNT(p.id) FROM ' . Warenkorbposition::class . ' p WHERE p.warenkorb IN '
+                . '(SELECT k.id FROM ' . Warenkorb::class . ' k WHERE k.customer = :customer)',
+            )
+            ->setParameter(key: 'customer', value: $customer->getId(), type: UuidType::NAME)
+            ->getSingleScalarResult();
+    }
+
     /** Löscht alle Positionen; die Warenkorb-Zeile bleibt bestehen. */
     public function leereFuerCustomer(Customer $customer): int
     {

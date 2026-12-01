@@ -357,6 +357,75 @@ final class CustomerWarenkorbTest extends KernelTestCase
         self::assertSame(1, $this->anzahlWarenkoerbe());
     }
 
+    public function testAnzahlZaehltPositionenOhneWarenkorbAnzulegen(): void
+    {
+        $customer = CustomerFactory::createOne();
+        self::assertSame(0, $this->service()->anzahl($customer));
+        self::assertSame(0, $this->anzahlWarenkoerbe());
+
+        WarenkorbFactory::new()->fuer($customer)
+            ->mitWaren(WareFactory::createOne(), WareFactory::createOne())
+            ->create();
+        WarenkorbFactory::new()->fuer(CustomerFactory::createOne())->mitWaren(WareFactory::createOne())->create();
+
+        self::assertSame(2, $this->service()->anzahl($customer));
+    }
+
+    public function testAnzahlIstNullOhneWarenkorb(): void
+    {
+        self::assertSame(0, $this->service()->anzahl(CustomerFactory::createOne()));
+    }
+
+    public function testWareIdsLiefertIdsInReihenfolge(): void
+    {
+        $customer = CustomerFactory::createOne();
+        $a = WareFactory::createOne();
+        $b = WareFactory::createOne();
+        WarenkorbFactory::new()->fuer($customer)->mitWaren($a, $b)->create();
+        $this->em()->clear();
+
+        $ids = $this->service()->wareIds($customer);
+
+        self::assertCount(2, $ids);
+        self::assertTrue($ids[0]->equals($a->getId()));
+        self::assertTrue($ids[1]->equals($b->getId()));
+        self::assertSame([], $this->service()->wareIds(CustomerFactory::createOne()));
+    }
+
+    public function testEntferneWareEntferntPositionDerWare(): void
+    {
+        $customer = CustomerFactory::createOne();
+        $a = WareFactory::createOne();
+        $b = WareFactory::createOne();
+        WarenkorbFactory::new()->fuer($customer)->mitWaren($a, $b)->create();
+        $this->em()->clear();
+
+        self::assertTrue($this->service()->entferneWare($customer, $a->getId()));
+
+        $this->em()->clear();
+        $ids = $this->service()->wareIds($customer);
+        self::assertCount(1, $ids);
+        self::assertTrue($ids[0]->equals($b->getId()));
+        self::assertSame(1, $this->anzahlPositionen($customer));
+    }
+
+    public function testEntferneWareLiefertFalseFuerWareAusFremdemWarenkorb(): void
+    {
+        $meiner = CustomerFactory::createOne();
+        $fremder = CustomerFactory::createOne();
+        $eigene = WareFactory::createOne();
+        $fremdeWare = WareFactory::createOne();
+        WarenkorbFactory::new()->fuer($meiner)->mitWaren($eigene)->create();
+        WarenkorbFactory::new()->fuer($fremder)->mitWaren($fremdeWare)->create();
+        $this->em()->clear();
+
+        self::assertFalse($this->service()->entferneWare($meiner, $fremdeWare->getId()));
+        self::assertFalse($this->service()->entferneWare(CustomerFactory::createOne(), $eigene->getId()));
+
+        self::assertSame(1, $this->anzahlPositionen($fremder));
+        self::assertSame(1, $this->anzahlPositionen($meiner));
+    }
+
     private function service(): CustomerWarenkorb
     {
         return self::getContainer()->get(CustomerWarenkorb::class);

@@ -132,8 +132,8 @@ Review 2026-11-30, Urteil: freigegeben. Minors unerledigt (User: „notiere die 
 - [ ] Sicherheit: `config/packages/security.yaml` `^/konto` nur `IS_AUTHENTICATED` (remember_me reicht). In F5b sensible Aktionen (Passwort/E-Mail ändern, Konto löschen) per `IS_AUTHENTICATED_FULLY` oder aktuellem Passwort schützen
 - [x] Wartbarkeit: Regel „abgelehntes Formular → 422“ dreifach (`RegistrierungController.php:159-167`, `PasswortController.php:55-57,105-107`) – erledigt in E2-F5b: Trait `App\Controller\Web\FormularAntwort`
 - [ ] Wartbarkeit: Literal `'email'` statt `EmailAlreadyTaken::FIELD` (`RegistrierungController.php:62`, noch offen)
-- [ ] Wartbarkeit: `src/Twig/LayoutFunktionen.php:67-80` Session-Guards aus `flashMeldungen()` kopiert; private `flashBag()` extrahieren
-- [ ] UX: `templates/_warenkorb_ablehnungen.html.twig:7` nennt abgelehnte Ware nicht (Aufgabe: wareId + Grund); Warenname anzeigen (ggf. F5c)
+- [x] Wartbarkeit: `src/Twig/LayoutFunktionen.php:67-80` Session-Guards aus `flashMeldungen()` kopiert; private `flashBag()` extrahieren – erledigt in E2-F5c (private `flashBag()`)
+- [x] UX: `templates/_warenkorb_ablehnungen.html.twig:7` nennt abgelehnte Ware nicht (Aufgabe: wareId + Grund); Warenname anzeigen – erledigt in E2-F5c (jetzt „Hersteller Modell Version“, Fallback „Eine Ware“)
 - [ ] Test: 403/500 nur Template-Render (`FehlerseitenTemplateTest`), kein HTTP-Pfad (403 in F5b nachziehen)
 - [ ] Test: `LoginTest::testLoginMitBestaetigtemCustomerLeitetAufStartseite` Assertion nur im Trait
 - [ ] Test: Drosselungstests „erneut senden“/„Passwort vergessen“ ohne „keine weitere Mail“-Prüfung

@@ -4,5 +4,5 @@
     limit: 'passt nicht mehr in den Warenkorb (Limit erreicht)',
 } %}
 {% for ablehnung in ablehnungen %}
-    {{ include('_flash_meldung.html.twig', {typ: 'warning', meldung: 'Eine Ware aus Ihrem Gast-Warenkorb ' ~ gruende[ablehnung.grund]|default('konnte nicht übernommen werden') ~ ' und wurde nicht übernommen.'}, with_context = false) }}
+    {{ include('_flash_meldung.html.twig', {typ: 'warning', meldung: ablehnung.bezeichnung ~ ' aus Ihrem Gast-Warenkorb ' ~ gruende[ablehnung.grund]|default('konnte nicht übernommen werden') ~ ' und wurde nicht übernommen.'}, with_context = false) }}
 {% endfor %}

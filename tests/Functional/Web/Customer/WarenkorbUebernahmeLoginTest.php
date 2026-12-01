@@ -60,4 +60,59 @@ final class WarenkorbUebernahmeLoginTest extends WebTestCase
         self::assertSelectorTextNotContains('#flash-meldungen', 'nicht_gefunden');
         self::assertSelectorTextNotContains('#flash-meldungen', 'wareId');
     }
+
+    public function testAbgelehnteWareWirdMitBezeichnungGenannt(): void
+    {
+        $client = self::createClient();
+        CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
+        $geloescht = WareFactory::new()->geloescht()->create();
+        $this->gastWarenkorbFuellen($client, [$geloescht]);
+
+        $this->customerEinloggen($client, 'max@example.com');
+        $client->followRedirect();
+
+        $bezeichnung = $geloescht->getHersteller()->getName() . ' ' . $geloescht->getModell()->getName()
+            . ' ' . $geloescht->getVersion()->getName();
+        self::assertSelectorTextContains('#flash-meldungen .alert-warning', $bezeichnung);
+        self::assertSelectorTextNotContains('#flash-meldungen .alert-warning', 'Eine Ware');
+    }
+
+    public function testNachLoginZeigtWarenkorbSeiteUebernommeneWare(): void
+    {
+        $client = self::createClient();
+        CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
+        $ware = WareFactory::createOne();
+        $this->gastWarenkorbFuellen($client, [$ware]);
+
+        $this->customerEinloggen($client, 'max@example.com');
+        $client->request('GET', '/warenkorb');
+
+        self::assertSelectorCount(1, '#position-' . $ware->getId()->toRfc4122());
+    }
+
+    public function testNachLoginZaehltBadgeDatenbankPositionen(): void
+    {
+        $client = self::createClient();
+        CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
+        $this->gastWarenkorbFuellen($client, [WareFactory::createOne(), WareFactory::createOne()]);
+
+        $this->customerEinloggen($client, 'max@example.com');
+        $client->request('GET', '/');
+
+        self::assertSelectorTextSame('#warenkorb-badge .badge', '2');
+    }
+
+    public function testNachLogoutIstWarenkorbWiederLeererGastWarenkorb(): void
+    {
+        $client = self::createClient();
+        CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
+        $this->gastWarenkorbFuellen($client, [WareFactory::createOne()]);
+        $this->customerEinloggen($client, 'max@example.com');
+
+        $crawler = $client->request('GET', '/');
+        $client->submit($crawler->selectButton('Abmelden')->form());
+        $client->request('GET', '/');
+
+        self::assertSelectorTextSame('#warenkorb-badge .badge', '0');
+    }
 }

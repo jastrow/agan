@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Web\Bestellung;
 
-use App\Bestellung\Bestellstatus;
 use App\Bestellung\GastBestellungSitzung;
 use App\Bestellung\Kaeufer;
 use App\Repository\BestellungRepository;
@@ -40,18 +39,7 @@ final readonly class LaufendeGastBestellung
             return new BestellLage(BestellZustand::Keine);
         }
 
-        $jetzt = \DateTimeImmutable::createFromInterface($this->clock->now());
-        $jetzt = $jetzt->setTimestamp($jetzt->getTimestamp());
-
-        $zustand = match ($bestellung->getStatus()) {
-            Bestellstatus::Bestellt => BestellZustand::Abgeschlossen,
-            Bestellstatus::Abgebrochen => BestellZustand::Abgebrochen,
-            Bestellstatus::InBestellung => $bestellung->isAbgelaufen($jetzt)
-                ? BestellZustand::Abgelaufen
-                : BestellZustand::Laeuft,
-        };
-
-        return new BestellLage($zustand, $bestellung);
+        return BestellLage::ausBestellung($bestellung, \DateTimeImmutable::createFromInterface($this->clock->now()));
     }
 
     public function laeuft(): bool

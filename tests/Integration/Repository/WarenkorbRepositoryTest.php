@@ -108,6 +108,18 @@ final class WarenkorbRepositoryTest extends KernelTestCase
         self::assertFalse($this->repository()->gehoertCustomer(Uuid::v7(), $meiner));
     }
 
+    public function testZaehleFuerCustomerZaehltNurEigenePositionen(): void
+    {
+        $meiner = CustomerFactory::createOne();
+        $fremder = CustomerFactory::createOne();
+        WarenkorbFactory::new()->fuer($meiner)->mitWaren(WareFactory::createOne(), WareFactory::createOne())->create();
+        WarenkorbFactory::new()->fuer($fremder)->mitWaren(WareFactory::createOne())->create();
+
+        self::assertSame(2, $this->repository()->zaehleFuerCustomer($meiner));
+        self::assertSame(1, $this->repository()->zaehleFuerCustomer($fremder));
+        self::assertSame(0, $this->repository()->zaehleFuerCustomer(CustomerFactory::createOne()));
+    }
+
     private function repository(): WarenkorbRepository
     {
         $repository = self::getContainer()->get(WarenkorbRepository::class);

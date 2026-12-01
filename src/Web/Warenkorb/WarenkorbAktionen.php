@@ -13,44 +13,36 @@ use App\Warenkorb\Exception\WareNichtGefunden;
 use App\Warenkorb\Exception\WarenkorbVoll;
 use App\Warenkorb\Hinzufuegeergebnis;
 use App\Warenkorb\Ansicht\WarenkorbAnsicht;
-use App\Warenkorb\SessionWarenkorb;
-use App\Warenkorb\UebernahmePosition;
-use App\Web\BestehendeSitzung;
-use App\Web\Bestellung\LaufendeGastBestellung;
+use App\Web\Bestellung\BestellQuelleWahl;
 use App\Web\Seitenwahl;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Aktionen der Weboberfläche auf dem Gast-Warenkorb; fachliche Fehler werden zu Meldungen.
+ * Aktionen der Weboberfläche auf dem aktuellen Warenkorb (je nach Anmeldung); fachliche Fehler werden zu Meldungen.
  */
 final readonly class WarenkorbAktionen
 {
     public function __construct(
-        private SessionWarenkorb $warenkorb,
-        private BestehendeSitzung $sitzung,
+        private WarenkorbQuelleWahl $quelleWahl,
         private WareRepository $wareRepository,
-        private LaufendeGastBestellung $laufendeBestellung,
+        private BestellQuelleWahl $bestellQuelleWahl,
     ) {
     }
 
-    /** Ohne bestehende Session 0 (startet keine Session). */
+    /** Gast ohne bestehende Session: 0 (startet keine Session). */
     public function anzahl(): int
     {
-        if (!$this->sitzung->vorhanden()) {
-            return 0;
-        }
-
-        return \count($this->warenkorb->positionen());
+        return $this->quelleWahl->aktuelle()->anzahl();
     }
 
     public function hinzufuegen(Uuid $wareId): WarenkorbMeldung
     {
-        if ($this->laufendeBestellung->laeuft()) {
+        if ($this->bestellQuelleWahl->aktuelle()->laeuft()) {
             return WarenkorbMeldung::Gesperrt;
         }
 
         try {
-            return match ($this->warenkorb->hinzufuegen($wareId)) {
+            return match ($this->quelleWahl->aktuelle()->hinzufuegen($wareId)) {
                 Hinzufuegeergebnis::Neu => WarenkorbMeldung::Hinzugefuegt,
                 Hinzufuegeergebnis::BereitsVorhanden => WarenkorbMeldung::BereitsVorhanden,
             };
@@ -61,38 +53,30 @@ final readonly class WarenkorbAktionen
         }
     }
 
-    /** Ohne bestehende Session eine leere Ansicht (startet keine Session). */
+    /** Gast ohne bestehende Session: leere Ansicht (startet keine Session). */
     public function anzeigen(): WarenkorbAnsicht
     {
-        if (!$this->sitzung->vorhanden()) {
-            return new WarenkorbAnsicht(positionen: [], summe: 0, anzahl: 0);
-        }
-
-        return $this->warenkorb->anzeigen();
+        return $this->quelleWahl->aktuelle()->anzeigen();
     }
 
     public function entfernen(Uuid $wareId): WarenkorbMeldung
     {
-        if ($this->laufendeBestellung->laeuft()) {
+        if ($this->bestellQuelleWahl->aktuelle()->laeuft()) {
             return WarenkorbMeldung::Gesperrt;
         }
 
-        if (!$this->sitzung->vorhanden()) {
-            return WarenkorbMeldung::NichtImWarenkorb;
-        }
+        $entfernt = $this->quelleWahl->aktuelle()->entfernen($wareId);
 
-        return $this->warenkorb->entfernen($wareId) ? WarenkorbMeldung::Entfernt : WarenkorbMeldung::NichtImWarenkorb;
+        return $entfernt ? WarenkorbMeldung::Entfernt : WarenkorbMeldung::NichtImWarenkorb;
     }
 
     public function leeren(): WarenkorbMeldung
     {
-        if ($this->laufendeBestellung->laeuft()) {
+        if ($this->bestellQuelleWahl->aktuelle()->laeuft()) {
             return WarenkorbMeldung::Gesperrt;
         }
 
-        if ($this->sitzung->vorhanden()) {
-            $this->warenkorb->leeren();
-        }
+        $this->quelleWahl->aktuelle()->leeren();
 
         return WarenkorbMeldung::Geleert;
     }
@@ -104,18 +88,15 @@ final readonly class WarenkorbAktionen
      */
     public function alternativen(Uuid $wareId, Seitenwahl $seitenwahl): ?Seite
     {
-        if (!$this->sitzung->vorhanden()) {
-            return null;
-        }
-
-        if (!$this->liegtImWarenkorb($wareId)) {
+        $quelle = $this->quelleWahl->aktuelle();
+        $imKorb = $quelle->wareIds();
+        if (!$this->liegtImWarenkorb($quelle, $wareId)) {
             return null;
         }
         $ware = $this->wareRepository->findNachIds([$wareId])[$wareId->toRfc4122()] ?? null;
         if ($ware === null) {
             return null;
         }
-        $imKorb = $this->idsImWarenkorb();
 
         // total bleibt laut Backlog bewusst ungefiltert (Seitenzahl der Version, nicht der gefilterten Items).
         $seite = $this->wareRepository->findeKatalogSeite(
@@ -142,14 +123,12 @@ final readonly class WarenkorbAktionen
     /** Legt erst die neue Ware hinzu und entfernt dann die alte; schlägt Ersteres fehl, bleibt die alte Position. */
     public function tauschen(Uuid $alt, Uuid $neu): WarenkorbMeldung
     {
-        if ($this->laufendeBestellung->laeuft()) {
+        if ($this->bestellQuelleWahl->aktuelle()->laeuft()) {
             return WarenkorbMeldung::Gesperrt;
         }
 
-        if (!$this->sitzung->vorhanden()) {
-            return WarenkorbMeldung::NichtImWarenkorb;
-        }
-        if (!$this->liegtImWarenkorb($alt)) {
+        $quelle = $this->quelleWahl->aktuelle();
+        if (!$this->liegtImWarenkorb($quelle, $alt)) {
             return WarenkorbMeldung::NichtImWarenkorb;
         }
 
@@ -164,7 +143,7 @@ final readonly class WarenkorbAktionen
         }
 
         try {
-            if ($this->warenkorb->hinzufuegen($neu) === Hinzufuegeergebnis::BereitsVorhanden) {
+            if ($quelle->hinzufuegen($neu) === Hinzufuegeergebnis::BereitsVorhanden) {
                 return WarenkorbMeldung::BereitsVorhanden;
             }
         } catch (WareNichtGefunden | WareVerkauft) {
@@ -173,7 +152,7 @@ final readonly class WarenkorbAktionen
             return WarenkorbMeldung::TauschenVoll;
         }
 
-        $this->warenkorb->entfernen($alt);
+        $quelle->entfernen($alt);
 
         return WarenkorbMeldung::Getauscht;
     }
@@ -181,24 +160,15 @@ final readonly class WarenkorbAktionen
     /** Die Ware, falls sie im Warenkorb liegt und noch existiert (Bezug für Anzeige). */
     public function ware(Uuid $wareId): ?Ware
     {
-        if (!$this->sitzung->vorhanden() || !$this->liegtImWarenkorb($wareId)) {
+        if (!$this->liegtImWarenkorb($this->quelleWahl->aktuelle(), $wareId)) {
             return null;
         }
 
         return $this->wareRepository->findNachIds([$wareId])[$wareId->toRfc4122()] ?? null;
     }
 
-    /** @return list<string> */
-    private function idsImWarenkorb(): array
+    private function liegtImWarenkorb(WarenkorbQuelle $quelle, Uuid $wareId): bool
     {
-        return array_map(
-            callback: static fn (UebernahmePosition $p): string => $p->wareId->toRfc4122(),
-            array: $this->warenkorb->positionen(),
-        );
-    }
-
-    private function liegtImWarenkorb(Uuid $wareId): bool
-    {
-        return \in_array(needle: $wareId->toRfc4122(), haystack: $this->idsImWarenkorb(), strict: true);
+        return \in_array(needle: $wareId->toRfc4122(), haystack: $quelle->wareIds(), strict: true);
     }
 }

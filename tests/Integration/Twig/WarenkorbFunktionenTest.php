@@ -5,6 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Twig;
 
 use App\Bestellung\GastBestellungSitzung;
+use App\Bestellung\BestellungAbbrechen;
+use App\Bestellung\BestellungAbschliessen;
+use App\Bestellung\BestellungStarten;
+use App\Bestellung\CustomerBestellung;
+use App\Bestellung\SessionBestellung;
+use App\Web\Bestellung\BestellQuelleWahl;
+use App\Web\Bestellung\GastBestellQuelle;
 use App\Repository\WareRepository;
 use App\Tests\Factory\WareFactory;
 use App\Twig\WarenkorbFunktionen;
@@ -12,10 +19,14 @@ use App\Warenkorb\Ansicht\AnsichtBauer;
 use App\Warenkorb\HinzufuegenRegel;
 use App\Warenkorb\SessionWarenkorb;
 use App\Repository\BestellungRepository;
+use App\Warenkorb\CustomerWarenkorb;
 use App\Web\BestehendeSitzung;
 use App\Web\Bestellung\LaufendeGastBestellung;
+use App\Web\Warenkorb\GastWarenkorbQuelle;
 use App\Web\Warenkorb\WarenkorbAktionen;
+use App\Web\Warenkorb\WarenkorbQuelleWahl;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -79,14 +90,39 @@ final class WarenkorbFunktionenTest extends KernelTestCase
             $c->get(ClockInterface::class),
         );
 
+        $security = $this->createStub(Security::class);
+        $security->method('getUser')->willReturn(null);
+
+        $bestellSitzung = new GastBestellungSitzung($stack);
+        $bestellQuelleWahl = new BestellQuelleWahl(
+            $security,
+            new GastBestellQuelle(
+                $laufende,
+                $bestellSitzung,
+                new SessionBestellung(
+                    $bestellSitzung,
+                    $this->korb($stack),
+                    $c->get(BestellungStarten::class),
+                    $c->get(BestellungAbschliessen::class),
+                    $c->get(BestellungAbbrechen::class),
+                ),
+            ),
+            $c->get(CustomerBestellung::class),
+            $c->get(BestellungRepository::class),
+            $c->get(ClockInterface::class),
+        );
+
         return new WarenkorbFunktionen(
             new WarenkorbAktionen(
-                $this->korb($stack),
-                new BestehendeSitzung($stack),
+                new WarenkorbQuelleWahl(
+                    $security,
+                    new GastWarenkorbQuelle($this->korb($stack), new BestehendeSitzung($stack)),
+                    self::getContainer()->get(CustomerWarenkorb::class),
+                ),
                 $c->get(WareRepository::class),
-                $laufende,
+                $bestellQuelleWahl,
             ),
-            $laufende,
+            $bestellQuelleWahl,
         );
     }
 }

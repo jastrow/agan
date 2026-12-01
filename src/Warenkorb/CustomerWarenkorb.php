@@ -85,6 +85,43 @@ final readonly class CustomerWarenkorb
         return true;
     }
 
+    /** Anzahl der Positionen; legt keinen Warenkorb an. */
+    public function anzahl(Customer $customer): int
+    {
+        return $this->warenkorbRepository->zaehleFuerCustomer($customer);
+    }
+
+    /**
+     * Ware-IDs in Reihenfolge des Hinzufügens; legt keinen Warenkorb an.
+     *
+     * @return list<Uuid>
+     */
+    public function wareIds(Customer $customer): array
+    {
+        $ids = [];
+        foreach ($this->warenkorbRepository->findFuerCustomer($customer)?->getPositionen() ?? [] as $position) {
+            $ids[] = $position->getWare()->getId();
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @return bool false, wenn die Ware nicht im Warenkorb des Customers liegt
+     */
+    public function entferneWare(Customer $customer, Uuid $wareId): bool
+    {
+        $warenkorb = $this->warenkorbRepository->findFuerCustomer($customer);
+        if ($warenkorb === null || !$warenkorb->enthaelt($wareId)) {
+            return false;
+        }
+
+        $warenkorb->entferneWaren([$wareId]);
+        $this->entityManager->flush();
+
+        return true;
+    }
+
     public function leeren(Customer $customer): void
     {
         $this->warenkorbRepository->leereFuerCustomer($customer);

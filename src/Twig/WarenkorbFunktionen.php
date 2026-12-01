@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Twig;
 
-use App\Web\Bestellung\LaufendeGastBestellung;
+use App\Web\Bestellung\BestellQuelleWahl;
 use App\Web\Warenkorb\WarenkorbAktionen;
 use Twig\Attribute\AsTwigFunction;
 
@@ -12,7 +12,7 @@ final readonly class WarenkorbFunktionen
 {
     public function __construct(
         private WarenkorbAktionen $aktionen,
-        private LaufendeGastBestellung $laufendeBestellung,
+        private BestellQuelleWahl $bestellQuelleWahl,
     ) {
     }
 
@@ -23,10 +23,10 @@ final readonly class WarenkorbFunktionen
         return $this->aktionen->anzahl();
     }
 
-    /** Läuft eine Bestellung dieser Session? Ohne Session false, ohne eine zu starten. */
+    /** Läuft eine Bestellung des aktuellen Käufers? Gast ohne Session: false, ohne eine zu starten. */
     #[AsTwigFunction('bestellung_laeuft')]
     public function bestellungLaeuft(): bool
     {
-        return $this->laufendeBestellung->laeuft();
+        return $this->bestellQuelleWahl->aktuelle()->laeuft();
     }
 }

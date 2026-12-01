@@ -9,7 +9,7 @@ use App\Web\Bestellung\Bestaetigung;
 use App\Web\Bestellung\BestellAktionen;
 use App\Web\Bestellung\BestellAntwort;
 use App\Web\Bestellung\BestellZustand;
-use App\Web\Bestellung\LaufendeGastBestellung;
+use App\Web\Bestellung\BestellQuelleWahl;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +23,7 @@ final class BestellungController extends AbstractController
     public function __construct(
         private readonly BestellAktionen $aktionen,
         private readonly BestellAntwort $antwort,
-        private readonly LaufendeGastBestellung $laufende,
+        private readonly BestellQuelleWahl $quelleWahl,
         private readonly BestehendeSitzung $sitzung,
     ) {
     }
@@ -31,7 +31,7 @@ final class BestellungController extends AbstractController
     #[Route(path: '', name: 'web_bestellung', methods: ['GET'])]
     public function uebersicht(Request $request): Response
     {
-        $lage = $this->laufende->lage();
+        $lage = $this->quelleWahl->aktuelle()->lage();
         if ($lage->zustand === BestellZustand::Laeuft) {
             return $this->render(view: 'web/bestellung/uebersicht.html.twig', parameters: [
                 'bestellung' => $lage->bestellung,

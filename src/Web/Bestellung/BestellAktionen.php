@@ -12,8 +12,6 @@ use App\Bestellung\Exception\BestellungKonflikt;
 use App\Bestellung\Exception\BestellungNichtGefunden;
 use App\Bestellung\Exception\WarenkorbLeer;
 use App\Bestellung\Exception\WarenNichtBestellbar;
-use App\Bestellung\GastBestellungSitzung;
-use App\Bestellung\SessionBestellung;
 use App\Bestellung\Sperrgrund;
 use App\Repository\WareRepository;
 use App\Warenkorb\Exception\WarenkorbVoll;
@@ -22,25 +20,23 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 /**
- * Aktionen der Weboberfläche auf der Gast-Bestellung; fachliche Fehler werden zu Meldungen.
+ * Aktionen der Weboberfläche auf der Bestellung des aktuellen Käufers (Gast oder Customer);
+ * fachliche Fehler werden zu Meldungen.
  */
 final readonly class BestellAktionen
 {
     public function __construct(
         private BestellDrosselung $drosselung,
-        private LaufendeGastBestellung $laufende,
-        private GastBestellungSitzung $bestellId,
-        private SessionBestellung $bestellung,
+        private BestellQuelleWahl $quelleWahl,
         private WareRepository $wareRepository,
     ) {
     }
 
     public function starten(Request $request): BestellErgebnis
     {
+        $quelle = $this->quelleWahl->aktuelle();
         try {
-            $this->drosselung->start(
-                BestellDrosselung::schluesselFuerIp($request->getClientIp() ?? 'unbekannt'),
-            );
+            $this->drosselung->start($quelle->drosselSchluessel($request));
         } catch (TooManyRequestsHttpException $e) {
             return new BestellErgebnis(
                 route: 'web_warenkorb',
@@ -48,12 +44,12 @@ final readonly class BestellAktionen
             );
         }
 
-        if ($this->laufende->laeuft()) {
+        if ($quelle->laeuft()) {
             return new BestellErgebnis(route: 'web_bestellung');
         }
 
         try {
-            $this->bestellung->starten();
+            $quelle->starten();
         } catch (WarenkorbLeer) {
             return $this->fehler(typ: 'warning', text: 'Der Warenkorb ist leer.');
         } catch (WarenNichtBestellbar $nichtBestellbar) {
@@ -69,19 +65,20 @@ final readonly class BestellAktionen
 
     public function abbrechen(): BestellErgebnis
     {
-        $id = $this->bestellId->id();
+        $quelle = $this->quelleWahl->aktuelle();
+        $id = $quelle->laufendeId();
         if ($id === null) {
             return $this->keineBestellung();
         }
 
         try {
-            $this->bestellung->abbrechen($id);
+            $quelle->abbrechen($id);
         } catch (BestellungNichtGefunden) {
-            $this->bestellId->vergessen();
+            $quelle->vergessen();
 
             return $this->keineBestellung();
         } catch (BestellungBereitsAbgeschlossen) {
-            $this->bestellId->vergessen();
+            $quelle->vergessen();
 
             return new BestellErgebnis(
                 route: 'web_warenkorb',
@@ -102,10 +99,9 @@ final readonly class BestellAktionen
 
     public function abschliessen(Request $request): BestellErgebnis
     {
+        $quelle = $this->quelleWahl->aktuelle();
         try {
-            $this->drosselung->abschluss(
-                BestellDrosselung::schluesselFuerIp($request->getClientIp() ?? 'unbekannt'),
-            );
+            $this->drosselung->abschluss($quelle->drosselSchluessel($request));
         } catch (TooManyRequestsHttpException $e) {
             return new BestellErgebnis(
                 route: 'web_warenkorb',
@@ -113,21 +109,29 @@ final readonly class BestellAktionen
             );
         }
 
-        $id = $this->bestellId->id();
+        $id = $quelle->laufendeId();
         if ($id === null) {
             return $this->keineBestellung();
         }
 
         try {
-            $bestellung = $this->bestellung->abschliessen($id);
+            $bestellung = $quelle->abschliessen($id);
         } catch (BestellungAbgelaufen) {
             return $this->fehler(typ: 'warning', text: 'Die Bestellung ist abgelaufen. Bitte neu bestellen.');
         } catch (BestellungAbgebrochen) {
-            return $this->vergessenMitMeldung(typ: 'warning', text: 'Die Bestellung wurde abgebrochen.');
+            return $this->vergessenMitMeldung(
+                quelle: $quelle,
+                typ: 'warning',
+                text: 'Die Bestellung wurde abgebrochen.',
+            );
         } catch (BestellungBereitsAbgeschlossen) {
-            return $this->vergessenMitMeldung(typ: 'info', text: 'Die Bestellung ist bereits abgeschlossen.');
+            return $this->vergessenMitMeldung(
+                quelle: $quelle,
+                typ: 'info',
+                text: 'Die Bestellung ist bereits abgeschlossen.',
+            );
         } catch (BestellungNichtGefunden) {
-            return $this->vergessenMitMeldung(typ: 'info', text: 'Es läuft keine Bestellung.');
+            return $this->vergessenMitMeldung(quelle: $quelle, typ: 'info', text: 'Es läuft keine Bestellung.');
         } catch (WarenNichtBestellbar $nichtBestellbar) {
             return $this->fehler(typ: 'danger', text: $this->nichtBestellbarText($nichtBestellbar));
         } catch (BestellungKonflikt) {
@@ -143,9 +147,9 @@ final readonly class BestellAktionen
         );
     }
 
-    private function vergessenMitMeldung(string $typ, string $text): BestellErgebnis
+    private function vergessenMitMeldung(BestellQuelle $quelle, string $typ, string $text): BestellErgebnis
     {
-        $this->bestellId->vergessen();
+        $quelle->vergessen();
 
         return $this->fehler(typ: $typ, text: $text);
     }
