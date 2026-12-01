@@ -93,7 +93,8 @@ Review 2026-12-01. Major „REMEMBERME-Test“ nachgearbeitet.
 - [ ] Test: Limit-Test an ArrayAdapter gekoppelt
 - [ ] Test: Grenzfall E-Mail > 254 Zeichen fehlt
 - [ ] Design: `konto/loeschen.html.twig:7` Warnung nur `<p>` statt `alert-danger`; Text „Soft Delete“ (Entwicklersprache) vs. Button „endgültig“
-- [ ] Design: `base.html.twig:27` „Mein Konto“ loser nav-link ohne `ul/li`/`aria-current`
+- [x] Design: `base.html.twig:27` „Mein Konto“ loser nav-link ohne `ul/li` (erledigt 2026-12-01 (Header-Anpassung))
+- [ ] Design: `base.html.twig:27` „Mein Konto“ ohne `aria-current`/aktiven Zustand
 - [ ] Design: `uebersicht.html.twig:18` `text-muted` statt `text-body-secondary`
 - [ ] Hinweis: `KontoController` bündelt Übersicht/Profil/E-Mail, Passwort/Löschen eigene Controller; Aufteilung nicht dokumentiert
 - [ ] Hinweis (kein Befund): angemeldeter Customer B öffnet Bestätigungslink von A → Meldung „Neue E-Mail-Adresse bestätigt“ irritiert

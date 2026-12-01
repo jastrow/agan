@@ -1,8 +1,10 @@
 {% extends 'base.html.twig' %}
 
 {% block navbar_rechts %}
-    <form method="post" action="{{ path('admin_logout') }}" class="d-flex">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
-        <button type="submit" class="btn btn-outline-secondary btn-sm">Abmelden</button>
-    </form>
+    <li class="nav-item">
+        <form method="post" action="{{ path('admin_logout') }}" class="d-flex">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Abmelden</button>
+        </form>
+    </li>
 {% endblock %}

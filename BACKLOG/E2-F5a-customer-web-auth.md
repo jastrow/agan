@@ -141,7 +141,8 @@ Review 2026-11-30, Urteil: freigegeben. Minors unerledigt (User: „notiere die 
 - [ ] Design: Anrede uneinheitlich (Auth-Seiten duzen, Shop/Fehlerseiten siezen); eine Anrede festlegen
 - [ ] Design: `error500.html.twig` ohne Layout/Bootstrap
 - [ ] Design: keine eigene 429-Seite
-- [ ] Design: `base.html.twig` Nav-Links rechts ohne `ul/li`, Name ohne aria-label; Login-Links per `<br>`
+- [x] Design: `base.html.twig` Nav-Links rechts ohne `ul/li`, Name ohne aria-label (erledigt 2026-12-01 (Header-Anpassung))
+- [ ] Design: Login-Links per `<br>`
 - [ ] Test-Hinweis F5b: `/konto` per HTTP inkl. `target_path` nach Zugriffsverweigerung testen
 
 Nits (kein Handlungsbedarf):
