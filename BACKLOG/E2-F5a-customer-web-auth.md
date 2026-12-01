@@ -2,7 +2,7 @@
 id: E2-F5a
 titel: Customer-Web-Auth (Registrierung, Login, Logout, Passwort vergessen)
 epic: E2
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F2
   - E1-F8

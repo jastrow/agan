@@ -2,7 +2,7 @@
 id: E2-F5c
 titel: Customer-Web Warenkorb und Bestellung (inkl. Übernahme beim Login)
 epic: E2
-status: mergerequest
+status: finished
 voraussetzungen:
   - E2-F5a
   - E1-F8

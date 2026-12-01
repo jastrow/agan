@@ -2,7 +2,7 @@
 id: E2-F5b
 titel: Customer-Web „Mein Konto“ (Profil, E-Mail, Passwort, Konto löschen)
 epic: E2
-status: mergerequest
+status: finished
 voraussetzungen:
   - E2-F5a
   - E1-F2
