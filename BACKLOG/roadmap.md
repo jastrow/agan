@@ -26,6 +26,7 @@
 - Postman: importierbare Collection + Environment für alle `/api/v1`-Endpunkte, JWT-Weitergabe per Script, öffentliche Demo-Zugänge (nur dev) → `E1-F12-postman.md`
 - Tests mit Codeception: TechStack-Erweiterung (CLAUDE.md, Rules), Installation, Acceptance-Suite (WebDriver), Integration in `composer test` und `gates.sh` → `E1-F13-codeception.md`
 - Codeception-Nacharbeit: Minor-Befunde aus Review E1-F13 (Kopplungskommentare, Absicherung `AcceptanceDatenbank`, `test:codecept` mit `@test-setup`, Deprecation-Verursacher) → `E1-F14-codeception-nacharbeit.md`
+- Programmcode ins Englische: Umbenennung aller Bezeichner (Code, Tests, Templates, Config, DB, API) mit Prüfung auf sinnvolle Namen, Mapping im Glossar → `E1-F16-code-englisch.md`
 
 **Status:** In Planung
 
