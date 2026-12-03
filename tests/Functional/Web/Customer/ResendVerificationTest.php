@@ -18,29 +18,29 @@ final class ResendVerificationTest extends WebTestCase
     public function testPageIsReachable(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/registrierung/bestaetigung-erneut-senden');
+        $client->request('GET', '/registration/resend-verification');
 
         self::assertResponseStatusCodeSame(200);
-        self::assertSelectorExists('input[name="bestaetigung_erneut_senden[email]"]');
+        self::assertSelectorExists('input[name="resend_verification[email]"]');
         self::assertSelectorExists(
-            'input[name="bestaetigung_erneut_senden[_token]"][data-controller="csrf-protection"]',
+            'input[name="resend_verification[_token]"][data-controller="csrf-protection"]',
         );
     }
 
     public function testUnverifiedEmailReceivesNewMail(): void
     {
         $client = self::createClient();
-        CustomerFactory::new()->create(['email' => 'neu@example.com']);
+        CustomerFactory::new()->create(['email' => 'new@example.com']);
 
-        $this->submitRequest($client, 'neu@example.com');
+        $this->submitRequest($client, 'new@example.com');
 
         self::assertResponseRedirects('/login', 303);
         self::assertEmailCount(1);
         $mail = self::getMailerMessage() ?? self::fail('Keine Mail');
-        self::assertEmailAddressContains($mail, 'To', 'neu@example.com');
+        self::assertEmailAddressContains($mail, 'To', 'new@example.com');
         self::assertNotSame('', VerificationLinkFromMail::url(self::getMailerMessage()));
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', self::MESSAGE);
+        self::assertSelectorTextContains('#flash-messages', self::MESSAGE);
     }
 
     #[DataProvider('noMailCases')]
@@ -49,7 +49,7 @@ final class ResendVerificationTest extends WebTestCase
         $client = self::createClient();
         match ($state) {
             'bestaetigt' => CustomerFactory::new()->verified()->create(['email' => $email]),
-            'geloescht' => CustomerFactory::new()->deleted()->create(['email' => $email]),
+            'deleted' => CustomerFactory::new()->deleted()->create(['email' => $email]),
             default => null,
         };
 
@@ -58,7 +58,7 @@ final class ResendVerificationTest extends WebTestCase
         self::assertResponseRedirects('/login', 303);
         self::assertEmailCount(0);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', self::MESSAGE);
+        self::assertSelectorTextContains('#flash-messages', self::MESSAGE);
     }
 
     /**
@@ -66,9 +66,9 @@ final class ResendVerificationTest extends WebTestCase
      */
     public static function noMailCases(): iterable
     {
-        yield 'unknown' => ['unbekannt@example.com', null];
-        yield 'verified' => ['bestaetigt@example.com', 'bestaetigt'];
-        yield 'deleted' => ['geloescht@example.com', 'geloescht'];
+        yield 'unknown' => ['unknown@example.com', null];
+        yield 'verified' => ['verified@example.com', 'bestaetigt'];
+        yield 'deleted' => ['deleted@example.com', 'deleted'];
     }
 
     public function testInvalidEmailShowsMessageAnd422(): void
@@ -85,20 +85,20 @@ final class ResendVerificationTest extends WebTestCase
     {
         $client = self::createClient();
         $client->disableReboot();
-        CustomerFactory::new()->create(['email' => 'neu@example.com']);
+        CustomerFactory::new()->create(['email' => 'new@example.com']);
 
         for ($i = 0; $i < 3; ++$i) {
-            $this->submitRequest($client, 'neu@example.com');
+            $this->submitRequest($client, 'new@example.com');
             self::assertResponseRedirects('/login', 303);
         }
-        $this->submitRequest($client, 'neu@example.com');
+        $this->submitRequest($client, 'new@example.com');
 
         self::assertResponseStatusCodeSame(429);
     }
 
     private function submitRequest(KernelBrowser $client, string $email): void
     {
-        $client->request('GET', '/registrierung/bestaetigung-erneut-senden');
-        $client->submitForm('Bestätigungsmail senden', ['bestaetigung_erneut_senden[email]' => $email]);
+        $client->request('GET', '/registration/resend-verification');
+        $client->submitForm('Bestätigungsmail senden', ['resend_verification[email]' => $email]);
     }
 }

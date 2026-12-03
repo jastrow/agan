@@ -32,7 +32,7 @@ final class CustomerTest extends TestCase
     {
         $customer = $this->createCustomer('max.muster@example.com');
         $customer->confirmRegistration();
-        $customer->requestEmailChange('offene-aenderung@example.com');
+        $customer->requestEmailChange('pending-change@example.com');
         $customer->markDeleted(new \DateTimeImmutable('2026-03-01 12:00:00'));
         $originalId = $customer->getId()->toRfc4122();
         $newBirthday = new \DateTimeImmutable('1985-12-24');
@@ -69,10 +69,10 @@ final class CustomerTest extends TestCase
         $customer = $this->createCustomer('max.muster@example.com');
         $customer->confirmRegistration();
 
-        $customer->requestEmailChange('  Neue.Adresse@Example.COM ');
+        $customer->requestEmailChange('  New.Address@Example.COM ');
 
         self::assertSame('max.muster@example.com', $customer->getEmail());
-        self::assertSame('neue.adresse@example.com', $customer->getPendingEmail());
+        self::assertSame('new.address@example.com', $customer->getPendingEmail());
         self::assertTrue($customer->isVerified());
     }
 
@@ -80,13 +80,13 @@ final class CustomerTest extends TestCase
     {
         $customer = $this->createCustomer('max.muster@example.com');
         $customer->confirmRegistration();
-        $customer->requestEmailChange('neue.adresse@example.com');
+        $customer->requestEmailChange('new.address@example.com');
         $customer->startEmailVerification();
         $originalId = $customer->getId()->toRfc4122();
 
         $customer->confirmEmailChange();
 
-        self::assertSame('neue.adresse@example.com', $customer->getEmail());
+        self::assertSame('new.address@example.com', $customer->getEmail());
         self::assertNull($customer->getPendingEmail());
         self::assertNull($customer->getVerificationNonce(), 'Bestätigungslink muss danach verbraucht sein.');
         self::assertTrue($customer->isVerified());

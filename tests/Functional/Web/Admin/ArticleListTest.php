@@ -38,7 +38,7 @@ final class ArticleListTest extends WebTestCase
         ]);
         ArticleFactory::new()->deleted()->create(['description' => 'weg']);
 
-        $crawler = $client->request('GET', '/admin/waren');
+        $crawler = $client->request('GET', '/admin/articles');
 
         self::assertResponseStatusCodeSame(200);
         self::assertCount(1, $crawler->filter('table tbody tr'));
@@ -46,7 +46,7 @@ final class ArticleListTest extends WebTestCase
         foreach (['Samsung', 'Galaxy', 'S24', 'Schwarz', 'Gut', '1.234,56 €'] as $part) {
             self::assertStringContainsString($part, $row);
         }
-        self::assertSelectorExists('a[href="/admin/waren/neu"]');
+        self::assertSelectorExists('a[href="/admin/articles/new"]');
     }
 
     public function testOnlyDeletedWithSwitch(): void
@@ -55,14 +55,14 @@ final class ArticleListTest extends WebTestCase
         ArticleFactory::createOne();
         ArticleFactory::new()->deleted()->create();
 
-        $crawler = $client->request('GET', '/admin/waren?geloescht=1');
+        $crawler = $client->request('GET', '/admin/articles?deleted=1');
 
         self::assertCount(1, $crawler->filter('table tbody tr'));
         self::assertSelectorTextContains('table tbody tr', 'Gelöscht');
-        self::assertSelectorExists('a[href="/admin/waren"]');
+        self::assertSelectorExists('a[href="/admin/articles"]');
 
-        $client->request('GET', '/admin/waren');
-        self::assertSelectorExists('a[href="/admin/waren?geloescht=1"]');
+        $client->request('GET', '/admin/articles');
+        self::assertSelectorExists('a[href="/admin/articles?deleted=1"]');
     }
 
     public function testStatusSoldReservedDeleted(): void
@@ -73,7 +73,7 @@ final class ArticleListTest extends WebTestCase
         ArticleFactory::new()->sold()->create();
         ArticleFactory::new()->reserved(null, new \DateTimeImmutable('2026-06-15 10:30:00'))->create();
 
-        $crawler = $client->request('GET', '/admin/waren');
+        $crawler = $client->request('GET', '/admin/articles');
 
         self::assertCount(3, $crawler->filter('table tbody tr'));
         self::assertCount(1, $crawler->filter('.badge:contains("Verkauft")'));
@@ -85,14 +85,14 @@ final class ArticleListTest extends WebTestCase
         $client = $this->admin();
         ArticleFactory::new()->sold()->create();
 
-        $crawler = $client->request('GET', '/admin/waren');
+        $crawler = $client->request('GET', '/admin/articles');
         self::assertCount(1, $crawler->filter('table tbody tr'));
-        self::assertCount(0, $crawler->filter('table tbody tr a[href$="/bearbeiten"]'));
+        self::assertCount(0, $crawler->filter('table tbody tr a[href$="/edit"]'));
         self::assertCount(0, $crawler->filter('table tbody tr form'));
         self::assertCount(0, $crawler->filter('.modal'));
 
-        $crawler = $client->request('GET', '/admin/waren?geloescht=1');
-        self::assertCount(0, $crawler->filter('table tbody tr a[href$="/bearbeiten"]'));
+        $crawler = $client->request('GET', '/admin/articles?deleted=1');
+        self::assertCount(0, $crawler->filter('table tbody tr a[href$="/edit"]'));
     }
 
     public function testFreeArticleHasEditLinkAndDeleteModalWithToken(): void
@@ -101,14 +101,29 @@ final class ArticleListTest extends WebTestCase
         $article = ArticleFactory::createOne();
         $id = $article->getId()->toRfc4122();
 
-        $crawler = $client->request('GET', '/admin/waren');
+        $crawler = $client->request('GET', '/admin/articles');
 
-        self::assertSelectorExists(sprintf('a[href="/admin/waren/%s/bearbeiten"]', $id));
-        $form = $crawler->filter(sprintf('#loeschen-%s form', $id));
+        self::assertSelectorExists(sprintf('a[href="/admin/articles/%s/edit"]', $id));
+        $form = $crawler->filter(sprintf('#delete-%s form', $id));
         self::assertCount(1, $form);
-        self::assertSame(sprintf('/admin/waren/%s/loeschen', $id), $form->attr('action'));
+        self::assertSame(sprintf('/admin/articles/%s/delete', $id), $form->attr('action'));
         self::assertSame('post', strtolower((string) $form->attr('method')));
         self::assertNotSame('', (string) $form->filter('input[name="_csrf_token"]')->attr('value'));
+    }
+
+    public function testDeleteButtonTargetsExistingModal(): void
+    {
+        $client = $this->admin();
+        $article = ArticleFactory::createOne();
+        $id = $article->getId()->toRfc4122();
+
+        $crawler = $client->request('GET', '/admin/articles');
+
+        $target = $crawler->filter('button[data-bs-toggle="modal"]')->attr('data-bs-target');
+        self::assertSame('#delete-' . $id, $target);
+        self::assertSelectorExists($target);
+        self::assertSelectorExists(sprintf('%s[aria-labelledby="delete-title-%s"]', $target, $id));
+        self::assertSelectorExists('#delete-title-' . $id);
     }
 
     public function testPagination(): void
@@ -116,11 +131,11 @@ final class ArticleListTest extends WebTestCase
         $client = $this->admin();
         ArticleFactory::createMany(21);
 
-        $crawler = $client->request('GET', '/admin/waren');
+        $crawler = $client->request('GET', '/admin/articles');
         self::assertCount(20, $crawler->filter('table tbody tr'));
-        self::assertSelectorExists('.pagination a[href="/admin/waren?page=2"]');
+        self::assertSelectorExists('.pagination a[href="/admin/articles?page=2"]');
 
-        $crawler = $client->request('GET', '/admin/waren?page=2');
+        $crawler = $client->request('GET', '/admin/articles?page=2');
         self::assertCount(1, $crawler->filter('table tbody tr'));
     }
 
@@ -129,15 +144,15 @@ final class ArticleListTest extends WebTestCase
         $client = $this->admin();
         ArticleFactory::new()->deleted()->many(21)->create();
 
-        $client->request('GET', '/admin/waren?geloescht=1');
+        $client->request('GET', '/admin/articles?deleted=1');
 
-        self::assertSelectorExists('.pagination a[href="/admin/waren?geloescht=1&page=2"]');
+        self::assertSelectorExists('.pagination a[href="/admin/articles?deleted=1&page=2"]');
     }
 
     public function testNoArticlesShowsNotice(): void
     {
         $client = $this->admin();
-        $client->request('GET', '/admin/waren');
+        $client->request('GET', '/admin/articles');
 
         self::assertSelectorTextContains('main', 'Keine Waren');
     }

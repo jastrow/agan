@@ -19,6 +19,6 @@ trait AdminWebLoginTrait
             '_username' => AdminCredentials::USERNAME,
             '_password' => AdminCredentials::PASSWORD,
         ]);
-        self::assertResponseRedirects('/admin/waren');
+        self::assertResponseRedirects('/admin/articles');
     }
 }

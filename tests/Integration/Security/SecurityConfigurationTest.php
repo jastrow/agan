@@ -70,14 +70,14 @@ final class SecurityConfigurationTest extends KernelTestCase
         $ruleList = $this->accessControlRulesFromConfig();
         $account = array_values(array_filter(
             $ruleList,
-            static fn (mixed $r): bool => \is_array($r) && str_contains((string) $r['path'], '/konto'),
+            static fn (mixed $r): bool => \is_array($r) && str_contains((string) $r['path'], '/account'),
         ));
 
         self::assertCount(1, $account);
         self::assertSame('IS_AUTHENTICATED', ((array) $account[0])['roles']);
         // Must come before the catch-all rule `^/api`; that one stays the last.
         $paths = array_map(static fn (mixed $r): string => (string) ((array) $r)['path'], $ruleList);
-        self::assertLessThan(array_search('^/api', $paths, true), array_search('^/konto(/|$)', $paths, true));
+        self::assertLessThan(array_search('^/api', $paths, true), array_search('^/account(/|$)', $paths, true));
     }
 
     /**

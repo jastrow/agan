@@ -41,13 +41,13 @@ final class FirewallMapTest extends KernelTestCase
         yield 'Admin articles GET' => ['GET', '/api/v1/admin/articles', 'api_admin', true];
         yield 'Web-Admin-Login' => ['GET', '/admin/login', 'admin', true];
         yield 'Web admin root' => ['GET', '/admin', 'admin', true];
-        yield 'Web admin articles' => ['GET', '/admin/waren/x', 'admin', true];
+        yield 'Web admin articles' => ['GET', '/admin/articles/x', 'admin', true];
         yield 'Web admin prefix without slash boundary' => ['GET', '/administration', 'main', true];
         yield 'Web homepage' => ['GET', '/', 'main', true];
         yield 'Web-Login' => ['GET', '/login', 'main', true];
         yield 'Web-Logout' => ['POST', '/logout', 'main', true];
-        yield 'Web account' => ['GET', '/konto', 'main', true];
-        yield 'Web cart' => ['GET', '/warenkorb', 'main', true];
+        yield 'Web account' => ['GET', '/account', 'main', true];
+        yield 'Web cart' => ['GET', '/cart', 'main', true];
     }
 
     #[DataProvider('pathProvider')]

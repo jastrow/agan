@@ -126,7 +126,7 @@ final class ApiAccessTest extends WebTestCase
     ];
 
     private const array INTERNAL_FIELDS = [
-        'kaeufer',
+        'buyer',
         'orderId',
         'reservedUntil',
         'reservedByOrderId',

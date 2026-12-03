@@ -36,7 +36,7 @@ final class RegistrationController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/registrierung', name: 'web_registration', methods: ['GET', 'POST'])]
+    #[Route(path: '/registration', name: 'web_registration', methods: ['GET', 'POST'])]
     #[RateLimit('registration', methods: ['POST'])]
     public function register(Request $request): Response
     {
@@ -64,14 +64,14 @@ final class RegistrationController extends AbstractController
         }
 
         return $this->render(
-            view: 'web/customer/registrierung.html.twig',
+            view: 'web/customer/registration.html.twig',
             parameters: ['form' => $form],
             response: $this->formResponse($form),
         );
     }
 
     /** No defaults/requirements: link parameters (and their signature) are checked by `EmailVerificationConfirmer`. */
-    #[Route(path: '/registrierung/bestaetigen', name: 'web_email_verification', methods: ['GET'])]
+    #[Route(path: '/registration/verify', name: 'web_email_verification', methods: ['GET'])]
     public function verify(Request $request): Response
     {
         $link = new VerificationLink(
@@ -87,7 +87,7 @@ final class RegistrationController extends AbstractController
             $purpose = $this->emailVerificationConfirmer->confirm($link);
         } catch (EmailVerificationFailed $e) {
             return $this->render(
-                view: 'web/customer/bestaetigung_fehlgeschlagen.html.twig',
+                view: 'web/customer/verification_failed.html.twig',
                 parameters: ['text' => $this->errorText($e->reason())],
                 response: new Response(status: Response::HTTP_BAD_REQUEST),
             );
@@ -110,7 +110,7 @@ final class RegistrationController extends AbstractController
     }
 
     #[Route(
-        path: '/registrierung/bestaetigung-erneut-senden',
+        path: '/registration/resend-verification',
         name: 'web_resend_verification',
         methods: ['GET', 'POST'],
     )]
@@ -137,7 +137,7 @@ final class RegistrationController extends AbstractController
         }
 
         return $this->render(
-            view: 'web/customer/bestaetigung_erneut_senden.html.twig',
+            view: 'web/customer/resend_verification.html.twig',
             parameters: ['form' => $form],
             response: $this->formResponse($form),
         );

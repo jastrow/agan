@@ -31,9 +31,9 @@ final class CatalogAccessTest extends WebTestCase
     {
         yield 'admin' => ['admin'];
         yield 'verified customer' => ['verifiziert'];
-        yield 'unverified customer' => ['unbestaetigt'];
+        yield 'unverified customer' => ['unverified'];
         yield 'deleted customer' => ['deleted'];
-        yield 'invalid token' => ['ungueltig'];
+        yield 'invalid token' => ['invalid'];
         yield 'expired token' => ['abgelaufen'];
     }
 
@@ -119,7 +119,7 @@ final class CatalogAccessTest extends WebTestCase
         return $this->bearerHeader(match ($kind) {
             'admin' => $this->adminAccessToken(),
             'verifiziert' => $this->accessTokenFor(CustomerFactory::new()->verified()->create()),
-            'unbestaetigt' => $this->accessTokenFor(CustomerFactory::createOne()),
+            'unverified' => $this->accessTokenFor(CustomerFactory::createOne()),
             'deleted' => $this->accessTokenFor(CustomerFactory::new()->verified()->deleted()->create()),
             'abgelaufen' => $this->expiredToken(),
             default => 'kein.gueltiges.token',

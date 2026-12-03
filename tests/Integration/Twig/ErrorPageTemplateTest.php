@@ -25,7 +25,7 @@ final class ErrorPageTemplateTest extends KernelTestCase
 
     public function test403TemplateHasGermanText(): void
     {
-        self::getContainer()->get(RequestStack::class)->push(Request::create('/admin/waren'));
+        self::getContainer()->get(RequestStack::class)->push(Request::create('/admin/articles'));
         $twig = self::getContainer()->get(Environment::class);
         $html = $twig->render('@Twig/Exception/error403.html.twig', ['status_code' => 403]);
 

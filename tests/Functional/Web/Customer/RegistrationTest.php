@@ -23,7 +23,7 @@ final class RegistrationTest extends WebTestCase
     public function testPageHasGermanLabelsAndCsrfField(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/registrierung');
+        $crawler = $client->request('GET', '/registration');
 
         self::assertResponseStatusCodeSame(200);
         $labels = $crawler->filter('form label')->each(static fn ($node): string => trim($node->text()));
@@ -31,7 +31,7 @@ final class RegistrationTest extends WebTestCase
         foreach ($expected as $label) {
             self::assertContains($label, $labels);
         }
-        self::assertSelectorExists('input[name="registrierung[_token]"][data-controller="csrf-protection"]');
+        self::assertSelectorExists('input[name="registration[_token]"][data-controller="csrf-protection"]');
     }
 
     public function testRegistrationSendsMailAndRedirectsToLogin(): void
@@ -45,7 +45,7 @@ final class RegistrationTest extends WebTestCase
         self::assertEmailCount(1);
         self::assertEmailAddressContains(self::getMailerMessage() ?? self::fail('Keine Mail'), 'To', self::EMAIL);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', 'Bestätigungsmail');
+        self::assertSelectorTextContains('#flash-messages', 'Bestätigungsmail');
     }
 
     public function testRegistrationVerificationLoginCompleteFlow(): void
@@ -57,7 +57,7 @@ final class RegistrationTest extends WebTestCase
         $client->request('GET', $link);
         self::assertResponseRedirects('/login', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', 'bestätigt');
+        self::assertSelectorTextContains('#flash-messages', 'bestätigt');
 
         $this->customerLogin($client, self::EMAIL, self::PASSWORD);
     }
@@ -133,9 +133,9 @@ final class RegistrationTest extends WebTestCase
     public function testWithoutCsrfTokenGermanMessage(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/registrierung');
+        $client->request('GET', '/registration');
 
-        $client->request('POST', '/registrierung', ['registrierung' => [
+        $client->request('POST', '/registration', ['registration' => [
             'email' => self::EMAIL,
             'password' => ['first' => self::PASSWORD, 'second' => self::PASSWORD],
             'salutation' => 'mr',
@@ -152,10 +152,10 @@ final class RegistrationTest extends WebTestCase
     public function testLoggedInIsRedirectedToHomepage(): void
     {
         $client = self::createClient();
-        CustomerFactory::new()->verified()->create(['email' => 'eingeloggt@example.com']);
-        $this->customerLogin($client, 'eingeloggt@example.com');
+        CustomerFactory::new()->verified()->create(['email' => 'logged-in@example.com']);
+        $this->customerLogin($client, 'logged-in@example.com');
 
-        $client->request('GET', '/registrierung');
+        $client->request('GET', '/registration');
 
         self::assertResponseRedirects('/');
     }
@@ -169,7 +169,7 @@ final class RegistrationTest extends WebTestCase
             $this->register($client, ['email' => "nutzer{$i}@example.com"]);
             self::assertResponseRedirects('/login', 303);
         }
-        $this->register($client, ['email' => 'nutzer4@example.com']);
+        $this->register($client, ['email' => 'user4@example.com']);
 
         self::assertResponseStatusCodeSame(429);
         CustomerFactory::repository()->assert()->count(3);
@@ -194,16 +194,16 @@ final class RegistrationTest extends WebTestCase
      */
     private function register(KernelBrowser $client, array $overrides = []): void
     {
-        $client->request('GET', '/registrierung');
+        $client->request('GET', '/registration');
         $client->submitForm('Registrieren', [
             ...[
-                'registrierung[email]' => self::EMAIL,
-                'registrierung[password][first]' => self::PASSWORD,
-                'registrierung[password][second]' => self::PASSWORD,
-                'registrierung[salutation]' => 'mr',
-                'registrierung[firstName]' => 'Max',
-                'registrierung[lastName]' => 'Muster',
-                'registrierung[birthday]' => '1990-05-17',
+                'registration[email]' => self::EMAIL,
+                'registration[password][first]' => self::PASSWORD,
+                'registration[password][second]' => self::PASSWORD,
+                'registration[salutation]' => 'mr',
+                'registration[firstName]' => 'Max',
+                'registration[lastName]' => 'Muster',
+                'registration[birthday]' => '1990-05-17',
             ],
             ...$this->fieldNames($overrides),
         ]);
@@ -220,10 +220,10 @@ final class RegistrationTest extends WebTestCase
         foreach ($values as $field => $value) {
             if (\is_array($value)) {
                 foreach ($value as $subfield => $subvalue) {
-                    $result["registrierung[{$field}][{$subfield}]"] = $subvalue;
+                    $result["registration[{$field}][{$subfield}]"] = $subvalue;
                 }
             } else {
-                $result["registrierung[{$field}]"] = $value;
+                $result["registration[{$field}]"] = $value;
             }
         }
 

@@ -31,7 +31,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
-#[Route(path: '/admin/waren', name: 'admin_articles_')]
+#[Route(path: '/admin/articles', name: 'admin_articles_')]
 final class ArticleController extends AbstractController
 {
     public function __construct(
@@ -47,7 +47,7 @@ final class ArticleController extends AbstractController
     public function list(Request $request): Response
     {
         $pageSelection = PageSelection::fromRequest($request);
-        $deleted = $request->query->getBoolean('geloescht');
+        $deleted = $request->query->getBoolean('deleted');
         $page = $this->articleRepository->findPage(
             page: $pageSelection->page,
             limit: $pageSelection->limit,
@@ -55,7 +55,7 @@ final class ArticleController extends AbstractController
             sold: null,
         );
 
-        return $this->render(view: 'admin/ware/liste.html.twig', parameters: [
+        return $this->render(view: 'admin/article/list.html.twig', parameters: [
             'articles' => $page->items,
             'deleted' => $deleted,
             'page' => $pageSelection->page,
@@ -63,15 +63,15 @@ final class ArticleController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/neu', name: 'new', methods: ['GET', 'POST'])]
+    #[Route(path: '/new', name: 'new', methods: ['GET', 'POST'])]
     public function new(Request $request): Response
     {
-        $versionParam = $request->query->getString('version');
+        $versionParam = $request->query->getString('productVersion');
         $productVersion = Uuid::isValid($versionParam)
             ? $this->versionRepository->findActive(Uuid::fromString($versionParam))
             : null;
         if ($productVersion === null) {
-            return $this->render(view: 'admin/ware/version_waehlen.html.twig', parameters: [
+            return $this->render(view: 'admin/article/select_version.html.twig', parameters: [
                 'versions' => $this->versionChoices(),
                 'unknown' => $versionParam !== '',
             ]);
@@ -84,7 +84,7 @@ final class ArticleController extends AbstractController
             'colors' => $this->colorChoices(null),
             'attributes' => $this->attributes(productVersion: $productVersion, article: null),
             'with_revision' => false,
-            'action' => $this->generateUrl(route: 'admin_articles_new', parameters: ['version' => $versionId]),
+            'action' => $this->generateUrl(route: 'admin_articles_new', parameters: ['productVersion' => $versionId]),
         ]);
         $form->handleRequest($request);
 
@@ -103,7 +103,7 @@ final class ArticleController extends AbstractController
             }
         }
 
-        return $this->render(view: 'admin/ware/formular.html.twig', parameters: [
+        return $this->render(view: 'admin/article/form.html.twig', parameters: [
             'form' => $form,
             'title' => 'Neue Ware',
             'conflict' => false,
@@ -112,7 +112,7 @@ final class ArticleController extends AbstractController
     }
 
     #[Route(
-        path: '/{id}/bearbeiten',
+        path: '/{id}/edit',
         name: 'edit',
         requirements: ['id' => Requirement::UUID],
         methods: ['GET', 'POST'],
@@ -158,7 +158,7 @@ final class ArticleController extends AbstractController
             } catch (MasterDataDeleted $e) {
                 $this->formErrors->mapToForm(form: $form, violations: $e->violations(), input: $input);
             } catch (ArticleReserved $e) {
-                $form->get('preis')->addError(new FormError(\sprintf(
+                $form->get('price')->addError(new FormError(\sprintf(
                     'Die Ware ist durch eine laufende Bestellung reserviert (bis %s Uhr). '
                     . 'Der Preis kann nicht geändert werden.',
                     $e->reservedUntil->format('d.m.Y H:i'),
@@ -173,7 +173,7 @@ final class ArticleController extends AbstractController
             }
         }
 
-        return $this->render(view: 'admin/ware/formular.html.twig', parameters: [
+        return $this->render(view: 'admin/article/form.html.twig', parameters: [
             'form' => $form,
             'title' => 'Ware bearbeiten',
             'conflict' => $conflict,
@@ -181,7 +181,7 @@ final class ArticleController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/{id}/loeschen', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
+    #[Route(path: '/{id}/delete', name: 'delete', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
     public function delete(Uuid $id, Request $request): RedirectResponse
     {
         if (!$this->isCsrfTokenValid(id: 'article_delete', token: $request->getPayload()->getString('_csrf_token'))) {

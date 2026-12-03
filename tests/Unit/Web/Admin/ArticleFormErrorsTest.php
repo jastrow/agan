@@ -37,13 +37,13 @@ final class ArticleFormErrorsTest extends TestCase
 
         new ArticleFormErrors()->mapToForm($form, $violations, $input);
 
-        self::assertSame('Version weg', $this->message($form->get('version')));
-        self::assertSame('Farbe weg', $this->message($form->get('farbeId')));
-        self::assertSame('Zustand weg', $this->message($form->get('zustand')));
-        self::assertSame('Preis weg', $this->message($form->get('preis')));
-        self::assertSame('Text weg', $this->message($form->get('beschreibung')));
-        self::assertSame('Wert falsch', $this->message($form->get('eigenschaftswerte')->get(self::E2)));
-        self::assertSame('Eigenschaft falsch', $this->message($form->get('eigenschaftswerte')->get(self::E1)));
+        self::assertSame('Version weg', $this->message($form->get('productVersion')));
+        self::assertSame('Farbe weg', $this->message($form->get('colorId')));
+        self::assertSame('Zustand weg', $this->message($form->get('condition')));
+        self::assertSame('Preis weg', $this->message($form->get('price')));
+        self::assertSame('Text weg', $this->message($form->get('description')));
+        self::assertSame('Wert falsch', $this->message($form->get('attributeValues')->get(self::E2)));
+        self::assertSame('Eigenschaft falsch', $this->message($form->get('attributeValues')->get(self::E1)));
         self::assertCount(0, $form->getErrors());
     }
 
@@ -54,7 +54,7 @@ final class ArticleFormErrorsTest extends TestCase
         $violations = $this->violations(['attributeValues' => 'Sammelfehler']);
         new ArticleFormErrors()->mapToForm($form, $violations, $this->input());
 
-        self::assertSame('Sammelfehler', $this->message($form->get('eigenschaftswerte')));
+        self::assertSame('Sammelfehler', $this->message($form->get('attributeValues')));
     }
 
     public function testUnknownPathGoesToRoot(): void
@@ -74,7 +74,7 @@ final class ArticleFormErrorsTest extends TestCase
         $violations = $this->violations(['attributeValues[7].value' => 'Fern']);
         new ArticleFormErrors()->mapToForm($form, $violations, $this->input());
 
-        self::assertSame('Fern', $this->message($form->get('eigenschaftswerte')));
+        self::assertSame('Fern', $this->message($form->get('attributeValues')));
     }
 
     private function input(): ArticleInput
@@ -91,10 +91,10 @@ final class ArticleFormErrorsTest extends TestCase
     private function formData(): FormInterface
     {
         $builder = Forms::createFormFactory()->createBuilder(FormType::class);
-        foreach (['version', 'farbeId', 'zustand', 'preis', 'beschreibung'] as $field) {
+        foreach (['productVersion', 'colorId', 'condition', 'price', 'description'] as $field) {
             $builder->add($field, TextType::class);
         }
-        $values = $builder->create('eigenschaftswerte', FormType::class, [
+        $values = $builder->create('attributeValues', FormType::class, [
             'compound' => true,
             'error_bubbling' => false,
         ]);

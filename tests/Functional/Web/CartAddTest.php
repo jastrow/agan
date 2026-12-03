@@ -28,9 +28,26 @@ final class CartAddTest extends WebTestCase
 
         self::assertResponseRedirects('http://localhost/', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Die Ware liegt jetzt im Warenkorb.');
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '1');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Die Ware liegt jetzt im Warenkorb.');
+        self::assertSelectorTextSame('#cart-badge .badge', '1');
         self::assertSame([$article->getId()->toRfc4122()], $this->guestCartArticleIds($client));
+    }
+
+    public function testTurboStreamTargetsExistAsIdsOnShopPage(): void
+    {
+        $client = static::createClient();
+        $article = ArticleFactory::createOne();
+
+        $this->addViaList($client, $article, self::TURBO);
+
+        $content = (string) $client->getResponse()->getContent();
+        preg_match_all('/<turbo-stream [^>]*target="([^"]+)"/', $content, $matches);
+        self::assertGreaterThanOrEqual(2, count($matches[1]));
+
+        $client->request('GET', '/');
+        foreach ($matches[1] as $target) {
+            self::assertSelectorExists('#' . $target);
+        }
     }
 
     public function testAddWithTurboStreamReplacesBadgeAndFlash(): void
@@ -46,16 +63,16 @@ final class CartAddTest extends WebTestCase
             (string) $client->getResponse()->headers->get('Content-Type'),
         );
         $content = (string) $client->getResponse()->getContent();
-        self::assertStringContainsString('<turbo-stream action="replace" target="warenkorb-badge">', $content);
-        self::assertStringContainsString('<turbo-stream action="replace" target="flash-meldungen">', $content);
-        self::assertStringContainsString('id="warenkorb-badge"', $content);
+        self::assertStringContainsString('<turbo-stream action="replace" target="cart-badge">', $content);
+        self::assertStringContainsString('<turbo-stream action="replace" target="flash-messages">', $content);
+        self::assertStringContainsString('id="cart-badge"', $content);
         self::assertStringContainsString('Die Ware liegt jetzt im Warenkorb.', $content);
-        self::assertStringNotContainsString('warenkorb-inhalt', $content);
+        self::assertStringNotContainsString('cart-content', $content);
 
         // Message was not additionally remembered as flash
         $client->request('GET', '/');
-        self::assertSelectorNotExists('#flash-meldungen .alert');
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '1');
+        self::assertSelectorNotExists('#flash-messages .alert');
+        self::assertSelectorTextSame('#cart-badge .badge', '1');
     }
 
     public function testDuplicateAddReportsAlreadyPresent(): void
@@ -67,8 +84,8 @@ final class CartAddTest extends WebTestCase
         $this->addViaList($client, $article);
 
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-info', 'Die Ware liegt bereits im Warenkorb.');
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '1');
+        self::assertSelectorTextContains('#flash-messages .alert-info', 'Die Ware liegt bereits im Warenkorb.');
+        self::assertSelectorTextSame('#cart-badge .badge', '1');
         self::assertCount(1, $this->guestCartArticleIds($client));
     }
 
@@ -84,8 +101,8 @@ final class CartAddTest extends WebTestCase
 
         self::assertResponseRedirects('http://localhost/', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'Die Ware ist nicht mehr verfügbar.');
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '0');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', 'Die Ware ist nicht mehr verfügbar.');
+        self::assertSelectorTextSame('#cart-badge .badge', '0');
     }
 
     public function testUnknownArticleReportsUnavailable(): void
@@ -93,14 +110,14 @@ final class CartAddTest extends WebTestCase
         $client = static::createClient();
         $token = $this->tokenFromList($client);
 
-        $url = '/warenkorb/hinzufuegen/' . Uuid::v7()->toRfc4122();
+        $url = '/cart/add/' . Uuid::v7()->toRfc4122();
         $client->request('POST', $url, ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
 
         self::assertResponseRedirects('http://localhost/', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'Die Ware ist nicht mehr verfügbar.');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', 'Die Ware ist nicht mehr verfügbar.');
     }
 
     public function testFullCartReportsFullWithoutChanging(): void
@@ -113,10 +130,10 @@ final class CartAddTest extends WebTestCase
 
         $client->followRedirect();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-warning',
+            '#flash-messages .alert-warning',
             'Der Warenkorb ist voll (maximal 50 Positionen).',
         );
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '50');
+        self::assertSelectorTextSame('#cart-badge .badge', '50');
         self::assertCount(50, $this->guestCartArticleIds($client));
     }
 
@@ -184,10 +201,10 @@ final class CartAddTest extends WebTestCase
     {
         $client = static::createClient();
         $article = ArticleFactory::createOne();
-        $url = '/waren/' . $article->getId()->toRfc4122();
+        $url = '/articles/' . $article->getId()->toRfc4122();
         $crawler = $client->request('GET', $url);
 
-        $client->submit($crawler->filter('#ware-detail form')->form());
+        $client->submit($crawler->filter('#article-detail form')->form());
 
         self::assertResponseRedirects('http://localhost' . $url, 303);
     }
@@ -211,7 +228,7 @@ final class CartAddTest extends WebTestCase
 
     private function articleForm(Crawler $crawler, Article $article): Form
     {
-        return $crawler->filter(sprintf('#ware-%s form', $article->getId()->toRfc4122()))->form();
+        return $crawler->filter(sprintf('#article-%s form', $article->getId()->toRfc4122()))->form();
     }
 
     private function tokenFromList(KernelBrowser $client): string
@@ -224,6 +241,6 @@ final class CartAddTest extends WebTestCase
 
     private function url(Article $article): string
     {
-        return '/warenkorb/hinzufuegen/' . $article->getId()->toRfc4122();
+        return '/cart/add/' . $article->getId()->toRfc4122();
     }
 }

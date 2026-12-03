@@ -29,7 +29,7 @@ final class ArticleCatalogApiTest extends WebTestCase
     use ProblemDetailsAssertionsTrait;
 
     private const array INTERNAL_FIELDS = [
-        'kaeufer',
+        'buyer',
         'orderId',
         'reservedUntil',
         'reservedByOrderId',
@@ -132,7 +132,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $client->request('GET', '/api/v1/articles/' . $this->id($reserved));
         $detail = $this->decodeJsonResponse($client);
 
-        foreach (['reservedUntil', 'reservedByOrderId', 'orderId', 'lockedBy', 'bestellung'] as $field) {
+        foreach (['reservedUntil', 'reservedByOrderId', 'orderId', 'lockedBy', 'order'] as $field) {
             self::assertStringNotContainsString('"' . $field . '"', $listResponse);
             self::assertArrayNotHasKey($field, $detail);
         }

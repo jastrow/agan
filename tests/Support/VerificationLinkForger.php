@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\UriSigner;
 final readonly class VerificationLinkForger
 {
     private const string SIGNATURE_PARAMETER = 'signature';
-    private const string VERIFICATION_URL = 'http://localhost/registrierung/bestaetigen';
+    private const string VERIFICATION_URL = 'http://localhost/registration/verify';
 
     public function __construct(private string $secret)
     {

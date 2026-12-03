@@ -22,21 +22,21 @@ final class ShopListTest extends WebTestCase
         $client->request('GET', '/');
 
         self::assertResponseStatusCodeSame(200);
-        self::assertSelectorExists('#ware-' . $id);
-        self::assertSelectorTextContains('#ware-' . $id, $article->getManufacturer()->getName());
-        self::assertSelectorTextContains('#ware-' . $id, $article->getProductModel()->getName());
-        self::assertSelectorTextContains('#ware-' . $id, $article->getProductVersion()->getName());
-        self::assertSelectorTextContains('#ware-' . $id, $article->getColor()->getName());
-        self::assertSelectorTextContains('#ware-' . $id, $article->getCondition()->label());
-        self::assertSelectorTextContains('#ware-' . $id, '1.234,56 €');
-        self::assertSelectorExists(sprintf('#ware-%s a[href="/waren/%s"]', $id, $id));
+        self::assertSelectorExists('#article-' . $id);
+        self::assertSelectorTextContains('#article-' . $id, $article->getManufacturer()->getName());
+        self::assertSelectorTextContains('#article-' . $id, $article->getProductModel()->getName());
+        self::assertSelectorTextContains('#article-' . $id, $article->getProductVersion()->getName());
+        self::assertSelectorTextContains('#article-' . $id, $article->getColor()->getName());
+        self::assertSelectorTextContains('#article-' . $id, $article->getCondition()->label());
+        self::assertSelectorTextContains('#article-' . $id, '1.234,56 €');
+        self::assertSelectorExists(sprintf('#article-%s a[href="/articles/%s"]', $id, $id));
         self::assertSelectorExists(
-            sprintf('#ware-%s form[action="/warenkorb/hinzufuegen/%s"][method="post"]', $id, $id),
+            sprintf('#article-%s form[action="/cart/add/%s"][method="post"]', $id, $id),
         );
         self::assertSelectorExists(
-            sprintf('#ware-%s input[name="_csrf_token"][data-controller="csrf-protection"]', $id),
+            sprintf('#article-%s input[name="_csrf_token"][data-controller="csrf-protection"]', $id),
         );
-        self::assertSelectorTextContains('#ware-' . $id, 'In den Warenkorb');
+        self::assertSelectorTextContains('#article-' . $id, 'In den Warenkorb');
     }
 
     public function testListSetsNoSessionCookie(): void
@@ -58,9 +58,9 @@ final class ShopListTest extends WebTestCase
 
         $client->request('GET', '/');
 
-        self::assertSelectorExists('#ware-' . $visible->getId()->toRfc4122());
-        self::assertSelectorNotExists('#ware-' . $sold->getId()->toRfc4122());
-        self::assertSelectorNotExists('#ware-' . $deleted->getId()->toRfc4122());
+        self::assertSelectorExists('#article-' . $visible->getId()->toRfc4122());
+        self::assertSelectorNotExists('#article-' . $sold->getId()->toRfc4122());
+        self::assertSelectorNotExists('#article-' . $deleted->getId()->toRfc4122());
     }
 
     public function testReservedArticleShowsReserved(): void
@@ -72,8 +72,8 @@ final class ShopListTest extends WebTestCase
 
         $client->request('GET', '/');
 
-        self::assertSelectorTextContains('#ware-' . $reserved->getId()->toRfc4122(), 'reserviert');
-        self::assertSelectorTextNotContains('#ware-' . $free->getId()->toRfc4122(), 'reserviert');
+        self::assertSelectorTextContains('#article-' . $reserved->getId()->toRfc4122(), 'reserviert');
+        self::assertSelectorTextNotContains('#article-' . $free->getId()->toRfc4122(), 'reserviert');
     }
 
     public function testEmptyListShowsNotice(): void
@@ -95,7 +95,7 @@ final class ShopListTest extends WebTestCase
         $client->request('GET', '/');
 
         self::assertSame(
-            ['ware-' . $newArticle->getId()->toRfc4122(), 'ware-' . $oldArticle->getId()->toRfc4122()],
+            ['article-' . $newArticle->getId()->toRfc4122(), 'article-' . $oldArticle->getId()->toRfc4122()],
             $this->articleIds($client->getCrawler()),
         );
     }
@@ -109,13 +109,13 @@ final class ShopListTest extends WebTestCase
 
         $client->request('GET', '/?sort=price_asc');
         self::assertSame(
-            array_map(static fn ($w): string => 'ware-' . $w->getId()->toRfc4122(), [$cheap, $medium, $expensive]),
+            array_map(static fn ($w): string => 'article-' . $w->getId()->toRfc4122(), [$cheap, $medium, $expensive]),
             $this->articleIds($client->getCrawler()),
         );
 
         $client->request('GET', '/?sort=price_desc');
         self::assertSame(
-            array_map(static fn ($w): string => 'ware-' . $w->getId()->toRfc4122(), [$expensive, $medium, $cheap]),
+            array_map(static fn ($w): string => 'article-' . $w->getId()->toRfc4122(), [$expensive, $medium, $cheap]),
             $this->articleIds($client->getCrawler()),
         );
     }
@@ -136,10 +136,10 @@ final class ShopListTest extends WebTestCase
 
         $client->request('GET', '/?sort=price_asc');
 
-        self::assertSelectorCount(3, '#shop-sortierung a');
-        self::assertSelectorExists('#shop-sortierung a.active[href*="price_asc"]');
-        self::assertSelectorExists('#shop-sortierung a[href*="price_desc"]');
-        self::assertSelectorTextContains('#shop-sortierung', 'Neueste');
+        self::assertSelectorCount(3, '#shop-sorting a');
+        self::assertSelectorExists('#shop-sorting a.active[href*="price_asc"]');
+        self::assertSelectorExists('#shop-sorting a[href*="price_desc"]');
+        self::assertSelectorTextContains('#shop-sorting', 'Neueste');
     }
 
     public function testPaginationKeepsSorting(): void
@@ -158,7 +158,7 @@ final class ShopListTest extends WebTestCase
         self::assertStringContainsString('sort=price_asc', (string) $link->attr('href'));
 
         $crawler = $client->click($link->link());
-        self::assertSame(['ware-' . $mostExpensive->getId()->toRfc4122()], $this->articleIds($crawler));
+        self::assertSame(['article-' . $mostExpensive->getId()->toRfc4122()], $this->articleIds($crawler));
     }
 
     public function testActiveSortingAndPaginationAreMarkedForScreenReaders(): void
@@ -168,8 +168,8 @@ final class ShopListTest extends WebTestCase
 
         $client->request('GET', '/?sort=price_asc');
 
-        self::assertSelectorCount(1, '#shop-sortierung a[aria-current="page"]');
-        self::assertSelectorExists('#shop-sortierung a.active[aria-current="page"][href*="price_asc"]');
+        self::assertSelectorCount(1, '#shop-sorting a[aria-current="page"]');
+        self::assertSelectorExists('#shop-sorting a.active[aria-current="page"][href*="price_asc"]');
         self::assertSelectorExists('.pagination .active a[aria-current="page"]');
         self::assertSelectorExists('.pagination .disabled a[aria-disabled="true"][tabindex="-1"]');
     }
@@ -184,7 +184,11 @@ final class ShopListTest extends WebTestCase
         $client->request('GET', '/');
 
         self::assertSelectorExists(
-            sprintf('#ware-%s form button[aria-label="In den Warenkorb: %s"]', $article->getId()->toRfc4122(), $name),
+            sprintf(
+                '#article-%s form button[aria-label="In den Warenkorb: %s"]',
+                $article->getId()->toRfc4122(),
+                $name,
+            ),
         );
     }
 
@@ -193,7 +197,7 @@ final class ShopListTest extends WebTestCase
      */
     private function articleIds(Crawler $crawler): array
     {
-        return $crawler->filter('[id^="ware-"]')->each(
+        return $crawler->filter('[id^="article-"]')->each(
             static fn ($n): string => (string) $n->attr('id'),
         );
     }

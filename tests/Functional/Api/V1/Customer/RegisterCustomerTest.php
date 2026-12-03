@@ -64,7 +64,7 @@ final class RegisterCustomerTest extends WebTestCase
         self::assertNotNull($mail);
         self::assertEmailAddressContains($mail, 'To', self::EMAIL);
         self::assertStringStartsWith(
-            'http://localhost/registrierung/bestaetigen?',
+            'http://localhost/registration/verify?',
             VerificationLinkFromMail::url($mail),
         );
     }
@@ -228,14 +228,14 @@ final class RegisterCustomerTest extends WebTestCase
         $client = self::createClient();
 
         $client->jsonRequest('POST', self::URI, self::validPayload([
-            'email' => 'fast.volljaehrig@example.com',
+            'email' => 'almost.adult@example.com',
             'birthday' => '2008-06-16',
         ]));
 
         $this->assertValidationProblem($client, 'birthday');
 
         $client->jsonRequest('POST', self::URI, self::validPayload([
-            'email' => 'heute.volljaehrig@example.com',
+            'email' => 'today.adult@example.com',
             'birthday' => '2008-06-15',
         ]));
 
@@ -315,14 +315,14 @@ final class RegisterCustomerTest extends WebTestCase
     public function testEmailOnlyPendingAtOtherCustomerIsAccepted(): void
     {
         $client = self::createClient();
-        CustomerFactory::new()->verified()->withPendingEmail(self::EMAIL)->create(['email' => 'andere@example.com']);
+        CustomerFactory::new()->verified()->withPendingEmail(self::EMAIL)->create(['email' => 'other@example.com']);
 
         $client->jsonRequest('POST', self::URI, self::validPayload());
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
         CustomerFactory::repository()->assert()->count(2);
         self::assertSame(self::EMAIL, $this->storedCustomerRow(self::EMAIL)['email']);
-        self::assertSame(self::EMAIL, $this->storedCustomerRow('andere@example.com')['pending_email']);
+        self::assertSame(self::EMAIL, $this->storedCustomerRow('other@example.com')['pending_email']);
         self::assertEmailCount(1);
         self::assertEmailAddressContains(self::getMailerMessage() ?? self::fail('Keine Mail'), 'To', self::EMAIL);
     }
@@ -332,7 +332,7 @@ final class RegisterCustomerTest extends WebTestCase
         $client = self::createClient();
         $deletedCustomer = CustomerFactory::new()
             ->verified()
-            ->withPendingEmail('offene-aenderung@example.com')
+            ->withPendingEmail('pending-change@example.com')
             ->deleted()
             ->create([
                 'email' => self::EMAIL,
@@ -367,7 +367,7 @@ final class RegisterCustomerTest extends WebTestCase
         self::assertNotNull($mail);
         self::assertEmailAddressContains($mail, 'To', self::EMAIL);
         self::assertStringStartsWith(
-            'http://localhost/registrierung/bestaetigen?',
+            'http://localhost/registration/verify?',
             VerificationLinkFromMail::url($mail),
         );
     }
@@ -378,12 +378,12 @@ final class RegisterCustomerTest extends WebTestCase
         // Rate limiter state lives in the kernel's ArrayAdapter; a reboot would discard it.
         $client->disableReboot();
 
-        foreach (['erste', 'zweite', 'dritte'] as $prefix) {
+        foreach (['first', 'second', 'third'] as $prefix) {
             $client->jsonRequest('POST', self::URI, self::validPayload(['email' => $prefix . '@example.com']));
             self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
         }
 
-        $client->jsonRequest('POST', self::URI, self::validPayload(['email' => 'vierte@example.com']));
+        $client->jsonRequest('POST', self::URI, self::validPayload(['email' => 'fourth@example.com']));
 
         self::assertResponseStatusCodeSame(Response::HTTP_TOO_MANY_REQUESTS);
         self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
@@ -393,7 +393,7 @@ final class RegisterCustomerTest extends WebTestCase
         self::assertSame(429, $problem['status'] ?? null);
         $this->assertRetryAfterSeconds($client, self::RATE_LIMIT_INTERVAL_SECONDS);
         CustomerFactory::repository()->assert()->count(3);
-        CustomerFactory::repository()->assert()->notExists(['email' => 'vierte@example.com']);
+        CustomerFactory::repository()->assert()->notExists(['email' => 'fourth@example.com']);
     }
 
     /**

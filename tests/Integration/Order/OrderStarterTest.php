@@ -90,7 +90,7 @@ final class OrderStarterTest extends KernelTestCase
 
         try {
             $this->startOrderWith(Buyer::customer($customer));
-            self::fail('WarenkorbLeer erwartet.');
+            self::fail('CartEmpty erwartet.');
         } catch (CartEmpty) {
             self::assertSame(0, $this->orderCount());
         }
@@ -128,7 +128,7 @@ final class OrderStarterTest extends KernelTestCase
                 new OrderItemInput($free->getId(), 1000),
                 new OrderItemInput($problemId, 1000),
             );
-            self::fail('WarenNichtBestellbar erwartet.');
+            self::fail('ArticlesNotOrderable erwartet.');
         } catch (ArticlesNotOrderable $e) {
             self::assertCount(1, $e->getArticles());
             self::assertTrue($e->getArticles()[0]['articleId']->equals($problemId));
@@ -190,7 +190,7 @@ final class OrderStarterTest extends KernelTestCase
 
         try {
             $this->startOrderWith(Buyer::guest(null), ...$this->inputs(...$articles));
-            self::fail('WarenkorbVoll erwartet.');
+            self::fail('CartFull erwartet.');
         } catch (CartFull) {
             self::assertSame(0, $this->orderCount());
             self::assertNull($this->articleRow($articles[0])['reserved_by_id']);
@@ -222,7 +222,7 @@ final class OrderStarterTest extends KernelTestCase
 
         try {
             $this->startOrderWith(Buyer::customer($customer), ...$this->inputs($a, $other));
-            self::fail('WarenNichtBestellbar erwartet.');
+            self::fail('ArticlesNotOrderable erwartet.');
         } catch (ArticlesNotOrderable) {
             self::assertSame(OrderStatus::InProgress, $oldOrder->getStatus());
             self::assertSame($oldOrder->getId()->toRfc4122(), $this->articleRow($a)['reserved_by_id']);
@@ -249,7 +249,7 @@ final class OrderStarterTest extends KernelTestCase
 
         try {
             $this->startOrderWith(Buyer::guest($customerOrder->getId()), ...$this->inputs($a));
-            self::fail('WarenNichtBestellbar erwartet.');
+            self::fail('ArticlesNotOrderable erwartet.');
         } catch (ArticlesNotOrderable) {
             self::assertSame(OrderStatus::InProgress, $customerOrder->getStatus());
         }

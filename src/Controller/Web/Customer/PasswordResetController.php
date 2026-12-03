@@ -31,7 +31,7 @@ final class PasswordResetController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/passwort-vergessen', name: 'web_forgot_password', methods: ['GET', 'POST'])]
+    #[Route(path: '/forgot-password', name: 'web_forgot_password', methods: ['GET', 'POST'])]
     #[RateLimit('password_reset_request', methods: ['POST'])]
     public function forget(Request $request): Response
     {
@@ -52,7 +52,7 @@ final class PasswordResetController extends AbstractController
         }
 
         return $this->render(
-            view: 'web/customer/passwort_vergessen.html.twig',
+            view: 'web/customer/forgot_password.html.twig',
             parameters: ['form' => $form],
             response: $this->formResponse($form),
         );
@@ -62,7 +62,7 @@ final class PasswordResetController extends AbstractController
      * Name and path are the mail link (`PasswordResetRequester`); no defaults/requirements.
      * The token from the link moves into the session, the URL is then served without the token.
      */
-    #[Route(path: '/passwort-zuruecksetzen', name: 'web_password_reset', methods: ['GET', 'POST'])]
+    #[Route(path: '/reset-password', name: 'web_password_reset', methods: ['GET', 'POST'])]
     public function reset(Request $request): Response
     {
         $tokenFromUrl = $request->query->get('token');
@@ -100,7 +100,7 @@ final class PasswordResetController extends AbstractController
         }
 
         return $this->render(
-            view: 'web/customer/passwort_zuruecksetzen.html.twig',
+            view: 'web/customer/reset_password.html.twig',
             parameters: ['form' => $form],
             response: $this->formResponse($form),
         );
@@ -109,7 +109,7 @@ final class PasswordResetController extends AbstractController
     private function failed(PasswordResetFailureReason $reason): Response
     {
         return $this->render(
-            view: 'web/customer/passwort_zuruecksetzen_fehlgeschlagen.html.twig',
+            view: 'web/customer/reset_password_failed.html.twig',
             parameters: ['text' => match ($reason) {
                 PasswordResetFailureReason::InvalidToken => 'Der Link zum Zurücksetzen ist ungültig.',
                 PasswordResetFailureReason::ExpiredToken => 'Der Link zum Zurücksetzen ist abgelaufen.',

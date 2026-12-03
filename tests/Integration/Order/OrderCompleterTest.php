@@ -96,7 +96,7 @@ final class OrderCompleterTest extends KernelTestCase
 
         try {
             $this->completer()->complete(Buyer::customer($customer), $order->getId());
-            self::fail('BestellungAbgelaufen erwartet.');
+            self::fail('OrderExpired erwartet.');
         } catch (OrderExpired) {
             self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertFalse($this->articleRow($article)['sold']);
@@ -159,7 +159,7 @@ final class OrderCompleterTest extends KernelTestCase
 
         try {
             $this->completer()->complete(Buyer::customer($otherCustomer), $order->getId());
-            self::fail('BestellungNichtGefunden erwartet.');
+            self::fail('OrderNotFound erwartet.');
         } catch (OrderNotFound) {
             self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertFalse($this->articleRow($article)['sold']);
@@ -173,7 +173,7 @@ final class OrderCompleterTest extends KernelTestCase
 
         try {
             $this->completer()->complete(Buyer::customer(CustomerFactory::createOne()), $order->getId());
-            self::fail('BestellungNichtGefunden erwartet.');
+            self::fail('OrderNotFound erwartet.');
         } catch (OrderNotFound) {
             self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertFalse($this->articleRow($article)['sold']);
@@ -198,7 +198,7 @@ final class OrderCompleterTest extends KernelTestCase
 
         try {
             $this->completer()->complete(Buyer::customer($customer), $order->getId());
-            self::fail('WarenNichtBestellbar erwartet.');
+            self::fail('ArticlesNotOrderable erwartet.');
         } catch (ArticlesNotOrderable $e) {
             self::assertCount(1, $e->getArticles());
             self::assertTrue($e->getArticles()[0]['articleId']->equals($b->getId()));
@@ -220,7 +220,7 @@ final class OrderCompleterTest extends KernelTestCase
 
         try {
             $this->completer()->complete(Buyer::guest($order->getId()), $order->getId());
-            self::fail('WarenNichtBestellbar erwartet.');
+            self::fail('ArticlesNotOrderable erwartet.');
         } catch (ArticlesNotOrderable $e) {
             self::assertSame(UnavailabilityReason::Reserved, $e->getArticles()[0]['reason']);
             self::assertFalse($this->articleRow($article)['sold']);

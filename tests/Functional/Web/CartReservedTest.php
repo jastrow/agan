@@ -27,10 +27,10 @@ final class CartReservedTest extends WebTestCase
     /** @return iterable<string, array{string}> */
     public static function changes(): iterable
     {
-        yield 'hinzufuegen' => ['hinzufuegen'];
-        yield 'entfernen' => ['entfernen'];
-        yield 'leeren' => ['leeren'];
-        yield 'tauschen' => ['tauschen'];
+        yield 'add' => ['add'];
+        yield 'remove' => ['remove'];
+        yield 'clear' => ['clear'];
+        yield 'swap' => ['swap'];
     }
 
     #[DataProvider('changes')]
@@ -45,9 +45,9 @@ final class CartReservedTest extends WebTestCase
 
         $this->action($client, $action, $inCart->getId()->toRfc4122(), $newArticle->getId()->toRfc4122(), $token);
 
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        self::assertResponseRedirects('http://localhost/order', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', self::TEXT);
+        self::assertSelectorTextContains('#flash-messages .alert-warning', self::TEXT);
         self::assertSame([$inCart->getId()->toRfc4122()], $this->guestCartArticleIds($client));
     }
 
@@ -58,14 +58,14 @@ final class CartReservedTest extends WebTestCase
         $token = $this->startOrder($client);
         $newArticle = ArticleFactory::createOne();
 
-        $path = '/warenkorb/hinzufuegen/' . $newArticle->getId()->toRfc4122();
+        $path = '/cart/add/' . $newArticle->getId()->toRfc4122();
         $client->request('POST', $path, ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
             'HTTP_ACCEPT' => 'text/vnd.turbo-stream.html, text/html',
             'HTTP_REFERER' => 'http://localhost/',
         ]);
 
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        self::assertResponseRedirects('http://localhost/order', 303);
         self::assertCount(1, $this->guestCartArticleIds($client));
     }
 
@@ -74,7 +74,7 @@ final class CartReservedTest extends WebTestCase
         $client = static::createClient();
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
         $token = $this->startOrder($client);
-        $client->request('POST', '/bestellung/abbrechen', ['_csrf_token' => $token], server: [
+        $client->request('POST', '/order/cancel', ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
         $client->followRedirect();
@@ -82,7 +82,7 @@ final class CartReservedTest extends WebTestCase
 
         $this->action(
             $client,
-            'hinzufuegen',
+            'add',
             $newArticle->getId()->toRfc4122(),
             $newArticle->getId()->toRfc4122(),
             $token,
@@ -90,7 +90,7 @@ final class CartReservedTest extends WebTestCase
 
         self::assertResponseRedirects();
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Die Ware liegt jetzt im Warenkorb.');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Die Ware liegt jetzt im Warenkorb.');
         self::assertCount(2, $this->guestCartArticleIds($client));
     }
 
@@ -104,7 +104,7 @@ final class CartReservedTest extends WebTestCase
         self::mockTime('2026-06-15 11:00:00');
         $this->action(
             $client,
-            'hinzufuegen',
+            'add',
             $newArticle->getId()->toRfc4122(),
             $newArticle->getId()->toRfc4122(),
             $token,
@@ -112,7 +112,7 @@ final class CartReservedTest extends WebTestCase
 
         self::assertResponseRedirects();
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Die Ware liegt jetzt im Warenkorb.');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Die Ware liegt jetzt im Warenkorb.');
         self::assertCount(2, $this->guestCartArticleIds($client));
     }
 
@@ -122,12 +122,12 @@ final class CartReservedTest extends WebTestCase
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
         $this->startOrder($client);
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
-        self::assertSelectorNotExists('form.entfernen');
-        self::assertSelectorNotExists('form.leeren');
+        self::assertSelectorNotExists('form.remove');
+        self::assertSelectorNotExists('form.clear');
         self::assertSelectorNotExists('turbo-frame');
-        self::assertSelectorExists('#warenkorb-inhalt a[href="/bestellung"]');
+        self::assertSelectorExists('#cart-content a[href="/order"]');
     }
 
     public function testAlternativesShowNoSwapButtonsWhenReserved(): void
@@ -137,13 +137,13 @@ final class CartReservedTest extends WebTestCase
         $inCart = ArticleFactory::createOne(['productVersion' => $productVersion]);
         ArticleFactory::createOne(['productVersion' => $productVersion]);
         $this->fillGuestCart($client, [$inCart]);
-        $client->request('GET', '/warenkorb/alternativen/' . $inCart->getId()->toRfc4122());
-        self::assertSelectorExists('form[action^="/warenkorb/tauschen/"]');
+        $client->request('GET', '/cart/alternatives/' . $inCart->getId()->toRfc4122());
+        self::assertSelectorExists('form[action^="/cart/swap/"]');
         $this->startOrder($client);
 
-        $client->request('GET', '/warenkorb/alternativen/' . $inCart->getId()->toRfc4122());
+        $client->request('GET', '/cart/alternatives/' . $inCart->getId()->toRfc4122());
 
-        self::assertSelectorNotExists('form[action^="/warenkorb/tauschen/"]');
+        self::assertSelectorNotExists('form[action^="/cart/swap/"]');
     }
 
     public function testShopListAndDetailShowDisabledButtonWithNoticeWhenReserved(): void
@@ -153,10 +153,10 @@ final class CartReservedTest extends WebTestCase
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
         $this->startOrder($client);
 
-        foreach (['/', '/waren/' . $article->getId()->toRfc4122()] as $path) {
+        foreach (['/', '/articles/' . $article->getId()->toRfc4122()] as $path) {
             $client->request('GET', $path);
 
-            self::assertSelectorNotExists('form[action^="/warenkorb/hinzufuegen/"]');
+            self::assertSelectorNotExists('form[action^="/cart/add/"]');
             self::assertSelectorExists('button[disabled][aria-label^="In den Warenkorb"]');
             self::assertSelectorTextContains('main', 'gesperrt');
         }
@@ -169,17 +169,17 @@ final class CartReservedTest extends WebTestCase
 
         $client->request('GET', '/');
 
-        self::assertSelectorExists('form[action^="/warenkorb/hinzufuegen/"]');
+        self::assertSelectorExists('form[action^="/cart/add/"]');
         self::assertSelectorNotExists('button[disabled]');
     }
 
     /** Starts the order and returns a CSRF token from the overview. */
     private function startOrder(KernelBrowser $client): string
     {
-        $crawler = $client->request('GET', '/warenkorb');
-        $client->submit($crawler->filter('form.bestellen')->form());
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
-        $crawler = $client->request('GET', '/bestellung');
+        $crawler = $client->request('GET', '/cart');
+        $client->submit($crawler->filter('form.order')->form());
+        self::assertResponseRedirects('http://localhost/order', 303);
+        $crawler = $client->request('GET', '/order');
 
         return (string) $crawler->filter('input[name="_csrf_token"]')->first()->attr('value');
     }
@@ -192,10 +192,10 @@ final class CartReservedTest extends WebTestCase
         string $token,
     ): void {
         $path = match ($action) {
-            'hinzufuegen' => '/warenkorb/hinzufuegen/' . $newArticle,
-            'entfernen' => '/warenkorb/entfernen/' . $article,
-            'leeren' => '/warenkorb/leeren',
-            default => '/warenkorb/tauschen/' . $article . '/' . $newArticle,
+            'add' => '/cart/add/' . $newArticle,
+            'remove' => '/cart/remove/' . $article,
+            'clear' => '/cart/clear',
+            default => '/cart/swap/' . $article . '/' . $newArticle,
         };
         $client->request('POST', $path, ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',

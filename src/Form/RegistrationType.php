@@ -23,12 +23,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class RegistrationType extends AbstractType
 {
-    /** HTML names and IDs of the fields (e.g. `registrierung[email]`) stay stable. */
-    public function getBlockPrefix(): string
-    {
-        return 'registrierung';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder

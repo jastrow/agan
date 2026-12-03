@@ -55,10 +55,10 @@ final class CartMergeLoginTest extends WebTestCase
         $this->customerLogin($client, 'max@example.com');
         $client->followRedirect();
 
-        self::assertSelectorCount(1, '#flash-meldungen .alert-warning');
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'nicht mehr verfügbar');
-        self::assertSelectorTextNotContains('#flash-meldungen', 'not_found');
-        self::assertSelectorTextNotContains('#flash-meldungen', 'articleId');
+        self::assertSelectorCount(1, '#flash-messages .alert-warning');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', 'nicht mehr verfügbar');
+        self::assertSelectorTextNotContains('#flash-messages', 'not_found');
+        self::assertSelectorTextNotContains('#flash-messages', 'articleId');
     }
 
     public function testRejectedArticleIsNamedWithDescription(): void
@@ -73,8 +73,8 @@ final class CartMergeLoginTest extends WebTestCase
 
         $label = $deleted->getManufacturer()->getName() . ' ' . $deleted->getProductModel()->getName()
             . ' ' . $deleted->getProductVersion()->getName();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', $label);
-        self::assertSelectorTextNotContains('#flash-meldungen .alert-warning', 'Eine Ware');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', $label);
+        self::assertSelectorTextNotContains('#flash-messages .alert-warning', 'Eine Ware');
     }
 
     public function testAfterLoginCartPageShowsMergedArticle(): void
@@ -85,9 +85,9 @@ final class CartMergeLoginTest extends WebTestCase
         $this->fillGuestCart($client, [$article]);
 
         $this->customerLogin($client, 'max@example.com');
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
-        self::assertSelectorCount(1, '#position-' . $article->getId()->toRfc4122());
+        self::assertSelectorCount(1, '#item-' . $article->getId()->toRfc4122());
     }
 
     public function testAfterLoginBadgeCountsDatabaseItems(): void
@@ -99,7 +99,7 @@ final class CartMergeLoginTest extends WebTestCase
         $this->customerLogin($client, 'max@example.com');
         $client->request('GET', '/');
 
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '2');
+        self::assertSelectorTextSame('#cart-badge .badge', '2');
     }
 
     public function testAfterLogoutCartIsEmptyGuestCartAgain(): void
@@ -113,6 +113,6 @@ final class CartMergeLoginTest extends WebTestCase
         $client->submit($crawler->selectButton('Abmelden')->form());
         $client->request('GET', '/');
 
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '0');
+        self::assertSelectorTextSame('#cart-badge .badge', '0');
     }
 }

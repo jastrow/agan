@@ -26,23 +26,25 @@ final class ArticleCreateTest extends WebTestCase
         $client = $this->admin();
         ArticleTestData::smartphone();
 
-        $client->request('GET', '/admin/waren/neu');
+        $client->request('GET', '/admin/articles/new');
 
         self::assertResponseStatusCodeSame(200);
-        self::assertSelectorExists('form[method="get"] select[name="version"]');
-        self::assertSelectorTextContains('select[name="version"]', 'Samsung Galaxy S24');
+        self::assertSelectorExists('form[method="get"] select[name="productVersion"]');
+        self::assertSelectorTextContains('select[name="productVersion"]', 'Samsung Galaxy S24');
         self::assertSelectorNotExists('textarea');
+        self::assertSelectorExists('label[for="productVersion"]');
+        self::assertSelectorExists('select#productVersion[name="productVersion"]');
     }
 
     public function testUnknownVersionShowsNoticeAndVersionSelection(): void
     {
         $client = $this->admin();
 
-        $client->request('GET', '/admin/waren/neu?version=0198a000-0000-7000-8000-000000000001');
+        $client->request('GET', '/admin/articles/new?productVersion=0198a000-0000-7000-8000-000000000001');
 
         self::assertResponseStatusCodeSame(200);
         self::assertSelectorTextContains('main', 'Version unbekannt oder gelöscht.');
-        self::assertSelectorExists('select[name="version"]');
+        self::assertSelectorExists('select[name="productVersion"]');
     }
 
     public function testWithVersionShowsAttributeFields(): void
@@ -58,20 +60,20 @@ final class ArticleCreateTest extends WebTestCase
         $crawler = $client->request('GET', $this->newUrl($data));
 
         self::assertResponseStatusCodeSame(200);
-        $storage = 'ware[eigenschaftswerte][' . $data->storage->getId()->toRfc4122() . ']';
+        $storage = 'article[attributeValues][' . $data->storage->getId()->toRfc4122() . ']';
         self::assertSelectorExists(sprintf('input[name="%s"]', $storage));
         $storageId = $data->storage->getId()->toRfc4122();
-        self::assertSelectorTextContains('label[for="ware_eigenschaftswerte_' . $storageId . '"]', 'Speicher (GB)');
-        self::assertSelectorExists('select[name="ware[farbeId]"]');
-        self::assertSelectorExists('select[name="ware[zustand]"]');
-        self::assertSelectorExists('input[name="ware[preis]"]');
-        self::assertSelectorExists('textarea[name="ware[beschreibung]"]');
+        self::assertSelectorTextContains('label[for="article_attributeValues_' . $storageId . '"]', 'Speicher (GB)');
+        self::assertSelectorExists('select[name="article[colorId]"]');
+        self::assertSelectorExists('select[name="article[condition]"]');
+        self::assertSelectorExists('input[name="article[price]"]');
+        self::assertSelectorExists('textarea[name="article[description]"]');
         self::assertCount(0, $crawler->filter('input[name*="' . $otherAttribute->getId()->toRfc4122() . '"]'));
         self::assertCount(0, $crawler->filter('input[name*="' . $gone->getId()->toRfc4122() . '"]'));
         $noticeId = $data->note->getId()->toRfc4122();
-        self::assertSelectorExists('input[name="ware[eigenschaftswerte][' . $noticeId . ']"]');
-        self::assertSelectorExists('select[name="ware[version]"][disabled]');
-        self::assertSelectorNotExists('input[name="ware[revision]"]');
+        self::assertSelectorExists('input[name="article[attributeValues][' . $noticeId . ']"]');
+        self::assertSelectorExists('select[name="article[productVersion]"][disabled]');
+        self::assertSelectorNotExists('input[name="article[revision]"]');
     }
 
     public function testCreateStoresPriceInCents(): void
@@ -82,17 +84,17 @@ final class ArticleCreateTest extends WebTestCase
 
         $crawler = $client->request('GET', $this->newUrl($data));
         $form = $crawler->selectButton('Speichern')->form([
-            'ware[farbeId]' => $color->getId()->toRfc4122(),
-            'ware[zustand]' => 'new',
-            'ware[preis]' => '19.99',
-            'ware[beschreibung]' => '  Neu im Karton  ',
-            'ware[eigenschaftswerte][' . $data->storage->getId()->toRfc4122() . ']' => '128',
+            'article[colorId]' => $color->getId()->toRfc4122(),
+            'article[condition]' => 'new',
+            'article[price]' => '19.99',
+            'article[description]' => '  Neu im Karton  ',
+            'article[attributeValues][' . $data->storage->getId()->toRfc4122() . ']' => '128',
         ]);
         $client->submit($form);
 
-        self::assertResponseRedirects('/admin/waren', 303);
+        self::assertResponseRedirects('/admin/articles', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Ware angelegt.');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Ware angelegt.');
         $article = $this->repository()->findPage(1, 20, false, null)->items[0];
         self::assertSame(1999, $article->getPrice());
         self::assertSame(
@@ -112,14 +114,14 @@ final class ArticleCreateTest extends WebTestCase
 
         $crawler = $client->request('GET', $this->newUrl($data));
         $client->submit($crawler->selectButton('Speichern')->form([
-            'ware[farbeId]' => $color->getId()->toRfc4122(),
-            'ware[zustand]' => 'good',
-            'ware[preis]' => '10',
-            'ware[beschreibung]' => 'Text',
+            'article[colorId]' => $color->getId()->toRfc4122(),
+            'article[condition]' => 'good',
+            'article[price]' => '10',
+            'article[description]' => 'Text',
         ]));
 
         self::assertResponseStatusCodeSame(422);
-        $field = 'ware_eigenschaftswerte_' . $data->storage->getId()->toRfc4122();
+        $field = 'article_attributeValues_' . $data->storage->getId()->toRfc4122();
         self::assertSelectorExists('#' . $field . '.is-invalid');
         self::assertSelectorTextContains('.invalid-feedback', 'Wert fehlt');
         self::assertSame(0, $this->repository()->findPage(1, 20, false, null)->total);
@@ -132,11 +134,11 @@ final class ArticleCreateTest extends WebTestCase
 
         $crawler = $client->request('GET', $this->newUrl($data));
         $values = $crawler->selectButton('Speichern')->form()->getPhpValues();
-        $values['ware']['preis'] = '-5';
-        $values['ware']['beschreibung'] = '   ';
-        $values['ware']['eigenschaftswerte'][$data->storage->getId()->toRfc4122()] = '128';
+        $values['article']['price'] = '-5';
+        $values['article']['description'] = '   ';
+        $values['article']['attributeValues'][$data->storage->getId()->toRfc4122()] = '128';
         $client->request('POST', $this->newUrl($data), $values, server: [
-            'HTTP_REFERER' => 'http://localhost/admin/waren/neu',
+            'HTTP_REFERER' => 'http://localhost/admin/articles/new',
         ]);
 
         self::assertResponseStatusCodeSame(422);
@@ -151,7 +153,7 @@ final class ArticleCreateTest extends WebTestCase
     public function testNewWithoutLoginRedirectsToLogin(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/admin/waren/neu');
+        $client->request('GET', '/admin/articles/new');
 
         self::assertResponseRedirects('/admin/login');
     }
@@ -163,14 +165,14 @@ final class ArticleCreateTest extends WebTestCase
         $productVersion->markDeleted(new \DateTimeImmutable('2026-01-01'));
         save($productVersion);
 
-        $client->request('GET', '/admin/waren/neu?version=' . $productVersion->getId()->toRfc4122());
+        $client->request('GET', '/admin/articles/new?productVersion=' . $productVersion->getId()->toRfc4122());
 
         self::assertSelectorTextContains('main', 'Version unbekannt oder gelöscht.');
     }
 
     private function newUrl(ArticleTestData $data): string
     {
-        return '/admin/waren/neu?version=' . $data->productVersion->getId()->toRfc4122();
+        return '/admin/articles/new?productVersion=' . $data->productVersion->getId()->toRfc4122();
     }
 
     private function repository(): ArticleRepository

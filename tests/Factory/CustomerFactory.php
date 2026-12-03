@@ -41,7 +41,7 @@ final class CustomerFactory extends PersistentObjectFactory
         return $this->with(['deletedAt' => $deletedAt]);
     }
 
-    public function withPendingEmail(string $pendingEmail = 'neue-adresse@example.com'): static
+    public function withPendingEmail(string $pendingEmail = 'new-address@example.com'): static
     {
         return $this->with(['pendingEmail' => $pendingEmail]);
     }

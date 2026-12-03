@@ -16,6 +16,6 @@
             </li>
         {% endfor %}
     </ul>
-    <div id="bestellung-summe" class="fs-5 mb-3">Summe: <strong>{{ confirmation.total|price }}</strong></div>
+    <div id="order-total" class="fs-5 mb-3">Summe: <strong>{{ confirmation.total|price }}</strong></div>
     <a href="{{ path('web_shop') }}" class="btn btn-outline-primary">Weiter zum Shop</a>
 {% endblock %}

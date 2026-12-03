@@ -25,27 +25,27 @@ final class AccountEmailTest extends WebTestCase
         $this->createCustomer();
         $this->customerLogin($client, 'max@example.com');
 
-        $this->changeEmail($client, 'Neu@Example.com');
+        $this->changeEmail($client, 'New@Example.com');
 
         self::assertResponseStatusCodeSame(303);
-        self::assertResponseRedirects('/konto');
+        self::assertResponseRedirects('/account');
         self::assertEmailCount(1);
         $mail = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $mail);
-        self::assertSame('neu@example.com', $mail->getTo()[0]->getAddress());
+        self::assertSame('new@example.com', $mail->getTo()[0]->getAddress());
         $client->followRedirect();
         self::assertSelectorTextContains(
-            '#flash-meldungen',
-            'Wir haben einen Bestätigungslink an neu@example.com gesendet.',
+            '#flash-messages',
+            'Wir haben einen Bestätigungslink an new@example.com gesendet.',
         );
         self::assertSelectorTextContains(
-            '#flash-meldungen',
+            '#flash-messages',
             'Bis zur Bestätigung gilt deine bisherige E-Mail-Adresse.',
         );
-        self::assertSelectorTextContains('main', 'Ausstehende E-Mail: neu@example.com');
+        self::assertSelectorTextContains('main', 'Ausstehende E-Mail: new@example.com');
         $customer = $this->customer();
         self::assertSame('max@example.com', $customer->getEmail());
-        self::assertSame('neu@example.com', $customer->getPendingEmail());
+        self::assertSame('new@example.com', $customer->getPendingEmail());
     }
 
     public function testOldEmailRemainsValidUntilVerification(): void
@@ -53,11 +53,11 @@ final class AccountEmailTest extends WebTestCase
         $client = self::createClient();
         $this->createCustomer();
         $this->customerLogin($client, 'max@example.com');
-        $this->changeEmail($client, 'neu@example.com');
+        $this->changeEmail($client, 'new@example.com');
         $client->restart();
 
         $this->customerLogin($client, 'max@example.com');
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
         self::assertSelectorTextContains('main', 'max@example.com');
     }
@@ -67,16 +67,16 @@ final class AccountEmailTest extends WebTestCase
         $client = self::createClient();
         $this->createCustomer();
         $this->customerLogin($client, 'max@example.com');
-        $this->changeEmail($client, 'neu@example.com');
+        $this->changeEmail($client, 'new@example.com');
         $link = VerificationLinkFromMail::url(self::getMailerMessage());
 
         $client->request('GET', $link);
 
-        self::assertResponseRedirects('/konto', 303);
+        self::assertResponseRedirects('/account', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('main', 'neu@example.com');
+        self::assertSelectorTextContains('main', 'new@example.com');
         self::assertSelectorTextNotContains('main', 'Ausstehende E-Mail');
-        self::assertSame('neu@example.com', $this->customer()->getEmail());
+        self::assertSame('new@example.com', $this->customer()->getEmail());
     }
 
     public function testWrongCurrentPasswordIsRejectedWithoutMail(): void
@@ -85,7 +85,7 @@ final class AccountEmailTest extends WebTestCase
         $this->createCustomer();
         $this->customerLogin($client, 'max@example.com');
 
-        $this->changeEmail($client, 'neu@example.com', 'falsch');
+        $this->changeEmail($client, 'new@example.com', 'falsch');
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'Aktuelles Passwort ist falsch');
@@ -99,7 +99,7 @@ final class AccountEmailTest extends WebTestCase
         $this->createCustomer();
         $this->customerLogin($client, 'max@example.com');
 
-        $this->changeEmail($client, 'neu@example.com', '');
+        $this->changeEmail($client, 'new@example.com', '');
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'Aktuelles Passwort fehlt');
@@ -110,10 +110,10 @@ final class AccountEmailTest extends WebTestCase
     {
         $client = self::createClient();
         $this->createCustomer();
-        CustomerFactory::new()->verified()->create(['email' => 'vergeben@example.com']);
+        CustomerFactory::new()->verified()->create(['email' => 'taken@example.com']);
         $this->customerLogin($client, 'max@example.com');
 
-        $this->changeEmail($client, 'vergeben@example.com');
+        $this->changeEmail($client, 'taken@example.com');
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'Diese E-Mail-Adresse ist bereits vergeben.');
@@ -126,10 +126,10 @@ final class AccountEmailTest extends WebTestCase
         $this->createCustomer();
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto/email');
+        $client->request('GET', '/account/email');
         $client->submitForm('E-Mail ändern', [
-            'email_aendern[email]' => 'keine-email',
-            'email_aendern[currentPassword]' => CustomerFactory::PASSWORD,
+            'change_email[email]' => 'keine-email',
+            'change_email[currentPassword]' => CustomerFactory::PASSWORD,
         ]);
 
         self::assertResponseStatusCodeSame(422);
@@ -163,7 +163,7 @@ final class AccountEmailTest extends WebTestCase
         $this->createCustomer();
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto/email');
+        $client->request('GET', '/account/email');
 
         self::assertResponseStatusCodeSame(200);
         self::assertSelectorTextContains('main', 'Höchstens 3 Änderungen pro Stunde.');
@@ -188,10 +188,10 @@ final class AccountEmailTest extends WebTestCase
         string $email,
         string $password = CustomerFactory::PASSWORD,
     ): void {
-        $client->request('GET', '/konto/email');
+        $client->request('GET', '/account/email');
         $client->submitForm('E-Mail ändern', [
-            'email_aendern[email]' => $email,
-            'email_aendern[currentPassword]' => $password,
+            'change_email[email]' => $email,
+            'change_email[currentPassword]' => $password,
         ]);
     }
 

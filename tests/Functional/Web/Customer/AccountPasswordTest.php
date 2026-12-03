@@ -29,10 +29,10 @@ final class AccountPasswordTest extends WebTestCase
         $this->changePassword($client);
 
         self::assertResponseStatusCodeSame(303);
-        self::assertResponseRedirects('/konto');
+        self::assertResponseRedirects('/account');
         $client->followRedirect();
         self::assertResponseStatusCodeSame(200);
-        self::assertSelectorTextContains('#flash-meldungen', 'Passwort geändert.');
+        self::assertSelectorTextContains('#flash-messages', 'Passwort geändert.');
     }
 
     public function testAfterwardsLoginOnlyWithNewPassword(): void
@@ -112,7 +112,7 @@ final class AccountPasswordTest extends WebTestCase
         $this->customerLogin($client, 'max@example.com');
         $oldHash = $this->customer()->getPassword();
 
-        $client->request('POST', '/konto/passwort', ['passwort_aendern' => [
+        $client->request('POST', '/account/password', ['change_password' => [
             'currentPassword' => CustomerFactory::PASSWORD,
             'newPassword' => ['first' => self::NEW_PASSWORD, 'second' => self::NEW_PASSWORD],
         ]]);
@@ -136,7 +136,7 @@ final class AccountPasswordTest extends WebTestCase
         foreach ($firstSession as $cookie) {
             $client->getCookieJar()->set($cookie);
         }
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
         self::assertResponseRedirects('http://localhost/login');
     }
@@ -180,11 +180,11 @@ final class AccountPasswordTest extends WebTestCase
         string $newPassword = self::NEW_PASSWORD,
         ?string $repeat = null,
     ): void {
-        $client->request('GET', '/konto/passwort');
+        $client->request('GET', '/account/password');
         $client->submitForm('Passwort ändern', [
-            'passwort_aendern[currentPassword]' => $current,
-            'passwort_aendern[newPassword][first]' => $newPassword,
-            'passwort_aendern[newPassword][second]' => $repeat ?? $newPassword,
+            'change_password[currentPassword]' => $current,
+            'change_password[newPassword][first]' => $newPassword,
+            'change_password[newPassword][second]' => $repeat ?? $newPassword,
         ]);
     }
 

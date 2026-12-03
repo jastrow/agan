@@ -32,8 +32,8 @@ final class LoginTest extends WebTestCase
         $client = self::createClient();
         $client->request('GET', '/login');
 
-        self::assertSelectorExists('main a[href="/registrierung"]');
-        self::assertSelectorExists('main a[href="/registrierung/bestaetigung-erneut-senden"]');
+        self::assertSelectorExists('main a[href="/registration"]');
+        self::assertSelectorExists('main a[href="/registration/resend-verification"]');
     }
 
     public function testLoginWithVerifiedCustomerRedirectsToHomepage(): void
@@ -49,15 +49,15 @@ final class LoginTest extends WebTestCase
         $client = self::createClient();
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
 
-        $crawler = $client->request('GET', '/warenkorb');
+        $crawler = $client->request('GET', '/cart');
         $link = $crawler->filter('nav a[href^="/login"]');
         self::assertCount(1, $link);
-        self::assertSame('/login?ziel=/warenkorb', $link->attr('href'));
+        self::assertSame('/login?target=/cart', $link->attr('href'));
 
         $client->click($link->link());
         $client->submitForm('Anmelden', ['_username' => 'max@example.com', '_password' => CustomerFactory::PASSWORD]);
 
-        self::assertResponseRedirects('/warenkorb');
+        self::assertResponseRedirects('/cart');
     }
 
     public function testForeignTargetLeadsToHomepage(): void
@@ -68,7 +68,7 @@ final class LoginTest extends WebTestCase
         $this->submitCustomerLogin(
             $client,
             'max@example.com',
-            loginPath: '/login?ziel=' . urlencode('//evil.example/'),
+            loginPath: '/login?target=' . urlencode('//evil.example/'),
         );
 
         self::assertResponseRedirects('/');
@@ -91,7 +91,7 @@ final class LoginTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $this->submitCustomerLogin($client, 'niemand@example.com');
+        $this->submitCustomerLogin($client, 'nobody@example.com');
 
         $client->followRedirect();
         self::assertSelectorTextContains('.alert-danger', self::MESSAGE);
@@ -100,9 +100,9 @@ final class LoginTest extends WebTestCase
     public function testUnverifiedCustomerRejectedWithSameMessage(): void
     {
         $client = self::createClient();
-        CustomerFactory::createOne(['email' => 'neu@example.com']);
+        CustomerFactory::createOne(['email' => 'new@example.com']);
 
-        $this->submitCustomerLogin($client, 'neu@example.com');
+        $this->submitCustomerLogin($client, 'new@example.com');
 
         self::assertResponseRedirects('/login');
         $client->followRedirect();
@@ -112,9 +112,9 @@ final class LoginTest extends WebTestCase
     public function testDeletedCustomerRejected(): void
     {
         $client = self::createClient();
-        CustomerFactory::new()->verified()->deleted()->create(['email' => 'weg@example.com']);
+        CustomerFactory::new()->verified()->deleted()->create(['email' => 'gone@example.com']);
 
-        $this->submitCustomerLogin($client, 'weg@example.com');
+        $this->submitCustomerLogin($client, 'gone@example.com');
 
         self::assertResponseRedirects('/login');
         $client->followRedirect();

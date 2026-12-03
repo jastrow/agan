@@ -31,27 +31,27 @@ final class ArticleEditTest extends WebTestCase
         $article = ArticleFactory::new(['productVersion' => $data->productVersion, 'price' => 1000])
             ->withAttributeValue($data->storage, 64)
             ->create();
-        $storage = 'ware[eigenschaftswerte][' . $data->storage->getId()->toRfc4122() . ']';
+        $storage = 'article[attributeValues][' . $data->storage->getId()->toRfc4122() . ']';
 
         $crawler = $client->request('GET', $this->url($article));
 
         self::assertResponseStatusCodeSame(200);
-        self::assertSelectorExists('select[name="ware[version]"][disabled]');
-        self::assertSelectorTextContains('select[name="ware[version]"]', 'Samsung Galaxy S24');
+        self::assertSelectorExists('select[name="article[productVersion]"][disabled]');
+        self::assertSelectorTextContains('select[name="article[productVersion]"]', 'Samsung Galaxy S24');
         $form = $crawler->selectButton('Speichern')->form();
         $values = $form->getValues();
         self::assertSame('64', $values[$storage]);
-        self::assertSame('10.00', $values['ware[preis]']);
+        self::assertSame('10.00', $values['article[price]']);
 
         $client->submit($form, [
-            'ware[farbeId]' => $blue->getId()->toRfc4122(),
-            'ware[preis]' => '12.50',
+            'article[colorId]' => $blue->getId()->toRfc4122(),
+            'article[price]' => '12.50',
             $storage => '256',
         ]);
 
-        self::assertResponseRedirects('/admin/waren', 303);
+        self::assertResponseRedirects('/admin/articles', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Ware gespeichert.');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Ware gespeichert.');
         $this->entityManager()->clear();
         $reloaded = $this->entityManager()->find(Article::class, $article->getId());
         self::assertNotNull($reloaded);
@@ -76,9 +76,9 @@ final class ArticleEditTest extends WebTestCase
 
         $crawler = $client->request('GET', $this->url($article));
 
-        self::assertSelectorTextContains('select[name="ware[farbeId]"]', 'Alt');
-        $client->submit($crawler->selectButton('Speichern')->form(['ware[beschreibung]' => 'Geändert']));
-        self::assertResponseRedirects('/admin/waren', 303);
+        self::assertSelectorTextContains('select[name="article[colorId]"]', 'Alt');
+        $client->submit($crawler->selectButton('Speichern')->form(['article[description]' => 'Geändert']));
+        self::assertResponseRedirects('/admin/articles', 303);
     }
 
     public function testReservedArticlePriceChangeRejected422(): void
@@ -90,7 +90,7 @@ final class ArticleEditTest extends WebTestCase
             ->create();
 
         $crawler = $client->request('GET', $this->url($article));
-        $client->submit($crawler->selectButton('Speichern')->form(['ware[preis]' => '20.00']));
+        $client->submit($crawler->selectButton('Speichern')->form(['article[price]' => '20.00']));
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('.invalid-feedback', 'reserviert');
@@ -108,9 +108,9 @@ final class ArticleEditTest extends WebTestCase
             ->create();
 
         $crawler = $client->request('GET', $this->url($article));
-        $client->submit($crawler->selectButton('Speichern')->form(['ware[beschreibung]' => 'Neu']));
+        $client->submit($crawler->selectButton('Speichern')->form(['article[description]' => 'Neu']));
 
-        self::assertResponseRedirects('/admin/waren', 303);
+        self::assertResponseRedirects('/admin/articles', 303);
     }
 
     public function testSoldArticleNotChangeable(): void
@@ -120,10 +120,10 @@ final class ArticleEditTest extends WebTestCase
 
         $client->request('GET', $this->url($article));
 
-        self::assertResponseRedirects('/admin/waren', 303);
+        self::assertResponseRedirects('/admin/articles', 303);
         $client->followRedirect();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-warning',
+            '#flash-messages .alert-warning',
             'Verkaufte Waren können nicht geändert werden.',
         );
     }
@@ -134,7 +134,7 @@ final class ArticleEditTest extends WebTestCase
         $article = ArticleFactory::new(['description' => 'Original'])->create();
 
         $crawler = $client->request('GET', $this->url($article));
-        $form = $crawler->selectButton('Speichern')->form(['ware[beschreibung]' => 'Meine Änderung']);
+        $form = $crawler->selectButton('Speichern')->form(['article[description]' => 'Meine Änderung']);
         // Meanwhile change by someone else.
         $this->entityManager()->getConnection()->executeStatement(
             'UPDATE article SET revision = revision + 1, description = :b WHERE id = :id',
@@ -165,9 +165,9 @@ final class ArticleEditTest extends WebTestCase
     {
         $client = $this->admin();
 
-        $client->request('GET', '/admin/waren/0198a000-0000-7000-8000-000000000001/bearbeiten');
+        $client->request('GET', '/admin/articles/0198a000-0000-7000-8000-000000000001/edit');
         self::assertResponseStatusCodeSame(404);
-        $client->request('GET', '/admin/waren/keine-uuid/bearbeiten');
+        $client->request('GET', '/admin/articles/keine-uuid/edit');
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -178,19 +178,19 @@ final class ArticleEditTest extends WebTestCase
 
         $crawler = $client->request('GET', $this->url($article));
         $client->submit($crawler->selectButton('Speichern')->form([
-            'ware[beschreibung]' => '',
-            'ware[preis]' => '2000000',
+            'article[description]' => '',
+            'article[price]' => '2000000',
         ]));
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'Beschreibung fehlt');
         self::assertSelectorTextContains('main', 'Der Preis darf höchstens 1.000.000 € betragen.');
-        self::assertSelectorExists('input[name="ware[revision]"]');
+        self::assertSelectorExists('input[name="article[revision]"]');
     }
 
     private function url(Article $article): string
     {
-        return '/admin/waren/' . $article->getId()->toRfc4122() . '/bearbeiten';
+        return '/admin/articles/' . $article->getId()->toRfc4122() . '/edit';
     }
 
     private function entityManager(): EntityManagerInterface

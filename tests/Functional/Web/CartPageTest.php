@@ -17,11 +17,11 @@ final class CartPageTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('#warenkorb-inhalt', 'Der Warenkorb ist leer.');
-        self::assertSelectorExists('#warenkorb-inhalt a[href="/"]');
+        self::assertSelectorTextContains('#cart-content', 'Der Warenkorb ist leer.');
+        self::assertSelectorExists('#cart-content a[href="/"]');
         self::assertCount(0, $client->getResponse()->headers->getCookies());
     }
 
@@ -32,14 +32,14 @@ final class CartPageTest extends WebTestCase
         $b = ArticleFactory::createOne(['price' => 25050]);
         $this->fillGuestCart($client, [$a, $b]);
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('#position-' . $a->getId()->toRfc4122());
-        self::assertSelectorTextContains('#position-' . $a->getId()->toRfc4122(), $a->getProductVersion()->getName());
-        self::assertSelectorTextContains('#position-' . $b->getId()->toRfc4122(), $b->getProductModel()->getName());
-        self::assertSelectorTextContains('#warenkorb-summe', '350,50');
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '2');
+        self::assertSelectorExists('#item-' . $a->getId()->toRfc4122());
+        self::assertSelectorTextContains('#item-' . $a->getId()->toRfc4122(), $a->getProductVersion()->getName());
+        self::assertSelectorTextContains('#item-' . $b->getId()->toRfc4122(), $b->getProductModel()->getName());
+        self::assertSelectorTextContains('#cart-total', '350,50');
+        self::assertSelectorTextSame('#cart-badge .badge', '2');
     }
 
     public function testPriceDeviationShowsCurrentPrice(): void
@@ -48,12 +48,12 @@ final class CartPageTest extends WebTestCase
         $article = ArticleFactory::createOne(['price' => 20000]);
         $this->fillGuestCart($client, [$article], [$article->getId()->toRfc4122() => 15000]);
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
-        $item = '#position-' . $article->getId()->toRfc4122();
+        $item = '#item-' . $article->getId()->toRfc4122();
         self::assertSelectorTextContains($item, 'Aktueller Preis: 200,00');
         self::assertSelectorTextContains($item . ' .fw-bold', '150,00');
-        self::assertSelectorTextContains('#warenkorb-summe', '150,00');
+        self::assertSelectorTextContains('#cart-total', '150,00');
     }
 
     public function testReservedArticleIsReserved(): void
@@ -62,9 +62,9 @@ final class CartPageTest extends WebTestCase
         $article = ArticleFactory::new()->reserved()->create();
         $this->fillGuestCart($client, [$article]);
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
-        self::assertSelectorTextContains('#position-' . $article->getId()->toRfc4122(), 'reserviert');
+        self::assertSelectorTextContains('#item-' . $article->getId()->toRfc4122(), 'reserviert');
     }
 
     public function testSoldArticleUnavailableAndNotInSum(): void
@@ -74,13 +74,13 @@ final class CartPageTest extends WebTestCase
         $sold = ArticleFactory::new()->sold()->create(['price' => 50000]);
         $this->fillGuestCart($client, [$free, $sold]);
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
-        $item = '#position-' . $sold->getId()->toRfc4122();
+        $item = '#item-' . $sold->getId()->toRfc4122();
         self::assertSelectorTextContains($item, 'nicht mehr verfügbar');
         self::assertSelectorNotExists($item . ' turbo-frame');
-        self::assertSelectorTextContains('#warenkorb-summe', '100,00');
-        self::assertSelectorTextNotContains('#warenkorb-summe', '600,00');
+        self::assertSelectorTextContains('#cart-total', '100,00');
+        self::assertSelectorTextNotContains('#cart-total', '600,00');
     }
 
     public function testUnknownArticleWithoutError(): void
@@ -91,10 +91,10 @@ final class CartPageTest extends WebTestCase
         $this->fillGuestCart($client, [$article]);
         $this->addUnknownArticleToGuestCart($client, $unknown);
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('#position-' . $unknown->toRfc4122(), 'Unbekannte Ware');
+        self::assertSelectorTextContains('#item-' . $unknown->toRfc4122(), 'Unbekannte Ware');
     }
 
     public function testButtonsHaveContextAndClearAsksForConfirmation(): void
@@ -105,12 +105,12 @@ final class CartPageTest extends WebTestCase
         $name = $article->getManufacturer()->getName() . ' ' . $article->getProductModel()->getName() . ' '
             . $article->getProductVersion()->getName() . ' ' . $article->getColor()->getName();
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
-        $item = '#position-' . $article->getId()->toRfc4122();
-        self::assertSelectorExists(sprintf('%s form.entfernen button[aria-label="Entfernen: %s"]', $item, $name));
+        $item = '#item-' . $article->getId()->toRfc4122();
+        self::assertSelectorExists(sprintf('%s form.remove button[aria-label="Entfernen: %s"]', $item, $name));
         self::assertSelectorExists(sprintf('%s turbo-frame a[aria-label="Variante tauschen: %s"]', $item, $name));
-        self::assertSelectorExists('form.leeren[data-turbo-confirm="Warenkorb wirklich leeren?"]');
+        self::assertSelectorExists('form.clear[data-turbo-confirm="Warenkorb wirklich leeren?"]');
     }
 
     public function testNoCheckout(): void
@@ -118,7 +118,7 @@ final class CartPageTest extends WebTestCase
         $client = static::createClient();
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
         self::assertStringNotContainsStringIgnoringCase('Zur Kasse', (string) $client->getResponse()->getContent());
     }
@@ -127,28 +127,28 @@ final class CartPageTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/warenkorb');
-        self::assertSelectorNotExists('form.bestellen');
+        $client->request('GET', '/cart');
+        self::assertSelectorNotExists('form.order');
 
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
-        self::assertSelectorExists('form.bestellen[action="/bestellung/starten"] button');
-        self::assertSelectorTextContains('#warenkorb-inhalt', 'Nur Demo');
-        self::assertSelectorTextContains('#warenkorb-inhalt', '60 Minuten');
+        self::assertSelectorExists('form.order[action="/order/start"] button');
+        self::assertSelectorTextContains('#cart-content', 'Nur Demo');
+        self::assertSelectorTextContains('#cart-content', '60 Minuten');
     }
 
     public function testOrderInProgressShowsLinkInsteadOfButton(): void
     {
         $client = static::createClient();
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
-        $crawler = $client->request('GET', '/warenkorb');
-        $client->submit($crawler->filter('form.bestellen')->form());
+        $crawler = $client->request('GET', '/cart');
+        $client->submit($crawler->filter('form.order')->form());
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
-        self::assertSelectorNotExists('form.bestellen');
-        self::assertSelectorExists('#warenkorb-inhalt a[href="/bestellung"]');
-        self::assertSelectorTextContains('#warenkorb-inhalt', 'Zur laufenden Bestellung');
+        self::assertSelectorNotExists('form.order');
+        self::assertSelectorExists('#cart-content a[href="/order"]');
+        self::assertSelectorTextContains('#cart-content', 'Zur laufenden Bestellung');
     }
 }

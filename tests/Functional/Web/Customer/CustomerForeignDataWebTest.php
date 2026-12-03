@@ -39,11 +39,11 @@ final class CustomerForeignDataWebTest extends WebTestCase
         $article = ArticleFactory::createOne();
         $this->fillDbCart($otherCustomer, [$article]);
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('#position-' . $article->getId()->toRfc4122());
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '0');
+        self::assertSelectorNotExists('#item-' . $article->getId()->toRfc4122());
+        self::assertSelectorTextSame('#cart-badge .badge', '0');
     }
 
     public function testCustomerRemoveDoesNotAffectForeignCart(): void
@@ -56,14 +56,14 @@ final class CustomerForeignDataWebTest extends WebTestCase
 
         $client->request(
             'POST',
-            '/warenkorb/entfernen/' . $article->getId()->toRfc4122(),
+            '/cart/remove/' . $article->getId()->toRfc4122(),
             ['_csrf_token' => $token],
             server: self::ORIGIN,
         );
 
         self::assertResponseRedirects('http://localhost/', 303); // back to the page of the token (referer)
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'Die Ware liegt nicht im Warenkorb.');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', 'Die Ware liegt nicht im Warenkorb.');
         self::assertSame([$article->getId()->toRfc4122()], $this->dbIds($otherCustomer));
     }
 
@@ -73,11 +73,11 @@ final class CustomerForeignDataWebTest extends WebTestCase
         [$otherCustomer, $article] = $this->foreignOrderInProgress();
         $token = $this->token($client);
 
-        $client->request('POST', '/bestellung/abbrechen', ['_csrf_token' => $token], server: self::ORIGIN);
+        $client->request('POST', '/order/cancel', ['_csrf_token' => $token], server: self::ORIGIN);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-info', 'Es läuft keine Bestellung.');
+        self::assertSelectorTextContains('#flash-messages .alert-info', 'Es läuft keine Bestellung.');
         self::assertSame(OrderStatus::InProgress, $this->orders()[0]->getStatus());
         self::assertNotNull($this->lockedBy($article));
         self::assertSame([$article->getId()->toRfc4122()], $this->dbIds($otherCustomer));
@@ -89,11 +89,11 @@ final class CustomerForeignDataWebTest extends WebTestCase
         [, $article] = $this->foreignOrderInProgress();
         $token = $this->token($client);
 
-        $client->request('POST', '/bestellung/abschliessen', ['_csrf_token' => $token], server: self::ORIGIN);
+        $client->request('POST', '/order/complete', ['_csrf_token' => $token], server: self::ORIGIN);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-info', 'Es läuft keine Bestellung.');
+        self::assertSelectorTextContains('#flash-messages .alert-info', 'Es läuft keine Bestellung.');
         self::assertSame(OrderStatus::InProgress, $this->orders()[0]->getStatus());
         self::assertFalse((bool) $this->articleRow($article)['sold']);
     }
@@ -103,15 +103,15 @@ final class CustomerForeignDataWebTest extends WebTestCase
         $client = self::createClient();
         [, $article] = $this->foreignOrderInProgress();
 
-        $client->request('GET', '/bestellung');
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        $client->request('GET', '/order');
+        self::assertResponseRedirects('http://localhost/cart', 303);
 
         $crawler = $client->request('GET', '/');
         self::assertSelectorTextNotContains('main', 'Der Warenkorb ist gesperrt, solange eine Bestellung läuft.');
         $token = (string) $crawler->filter('input[name="_csrf_token"]')->first()->attr('value');
-        $client->request('POST', '/bestellung/abbrechen', ['_csrf_token' => $token], server: self::ORIGIN);
+        $client->request('POST', '/order/cancel', ['_csrf_token' => $token], server: self::ORIGIN);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         self::assertSame(OrderStatus::InProgress, $this->orders()[0]->getStatus());
         self::assertNotNull($this->lockedBy($article));
     }
@@ -121,11 +121,11 @@ final class CustomerForeignDataWebTest extends WebTestCase
         [$client] = $this->loggedIn();
         OrderFactory::new()->create();
 
-        $client->request('GET', '/bestellung');
+        $client->request('GET', '/order');
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-info', 'Es läuft keine Bestellung.');
+        self::assertSelectorTextContains('#flash-messages .alert-info', 'Es läuft keine Bestellung.');
     }
 
     /** @return array{0: KernelBrowser, 1: Customer} */

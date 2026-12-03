@@ -30,7 +30,7 @@ final class AdminLoginTest extends WebTestCase
         $client = self::createClient();
         $this->logIn($client, AdminCredentials::PASSWORD);
 
-        self::assertResponseRedirects('/admin/waren');
+        self::assertResponseRedirects('/admin/articles');
         $client->followRedirect();
         self::assertResponseStatusCodeSame(200);
     }
@@ -65,7 +65,7 @@ final class AdminLoginTest extends WebTestCase
         self::assertResponseRedirects('/admin/login');
         $client->followRedirect();
         self::assertSelectorTextContains('.alert-danger', 'Das Formular ist abgelaufen. Bitte erneut anmelden.');
-        $client->request('GET', '/admin/waren');
+        $client->request('GET', '/admin/articles');
         self::assertResponseRedirects('/admin/login');
     }
 
@@ -84,7 +84,7 @@ final class AdminLoginTest extends WebTestCase
         self::assertSelectorTextContains('.alert-danger', 'Zu viele fehlgeschlagene Anmeldeversuche. Bitte in');
         self::assertSelectorTextContains('.alert-danger', 'Minuten erneut versuchen.');
 
-        $client->request('GET', '/admin/waren');
+        $client->request('GET', '/admin/articles');
         self::assertResponseRedirects('/admin/login');
     }
 
@@ -97,7 +97,7 @@ final class AdminLoginTest extends WebTestCase
         $client->submitForm('Abmelden');
         self::assertResponseRedirects('/admin/login');
 
-        $client->request('GET', '/admin/waren');
+        $client->request('GET', '/admin/articles');
         self::assertResponseRedirects('/admin/login');
     }
 

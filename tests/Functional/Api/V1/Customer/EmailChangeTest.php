@@ -29,10 +29,10 @@ final class EmailChangeTest extends WebTestCase
     private const string VERIFY_URI = '/api/v1/customers/verify-email';
     private const string REFRESH_URI = '/api/v1/auth/token/refresh';
     private const string OLD_EMAIL = 'max.muster@example.com';
-    private const string NEW_EMAIL = 'neue.adresse@example.com';
-    private const string OTHER_NEW_EMAIL = 'zweite.adresse@example.com';
+    private const string NEW_EMAIL = 'new.address@example.com';
+    private const string OTHER_NEW_EMAIL = 'second.address@example.com';
     private const string WRONG_PASSWORD = 'Falsches-Passwort-2026!';
-    private const string VERIFICATION_URL_PREFIX = 'http://localhost/registrierung/bestaetigen?';
+    private const string VERIFICATION_URL_PREFIX = 'http://localhost/registration/verify?';
     private const array LINK_FIELDS = ['id', 'purpose', 'nonce', 'expires', 'token', 'signature'];
     private const int LINK_LIFETIME_SECONDS = 86400;
     private const int CLOCK_TOLERANCE_SECONDS = 60;
@@ -46,7 +46,7 @@ final class EmailChangeTest extends WebTestCase
         $client->jsonRequest(
             'PATCH',
             self::PROFILE_URI,
-            ['email' => '  Neue.Adresse@Example.COM ', 'currentPassword' => CustomerFactory::PASSWORD],
+            ['email' => '  New.Address@Example.COM ', 'currentPassword' => CustomerFactory::PASSWORD],
             $this->bearerHeaderFor($customer),
         );
 
@@ -131,7 +131,7 @@ final class EmailChangeTest extends WebTestCase
         yield 'deleted' => [self::NEW_EMAIL, static function (): void {
             CustomerFactory::new()->verified()->deleted()->create(['email' => self::NEW_EMAIL]);
         }];
-        yield 'active, different spelling' => ['  Neue.ADRESSE@Example.com ', static function (): void {
+        yield 'active, different spelling' => ['  New.ADDRESS@Example.com ', static function (): void {
             CustomerFactory::new()->verified()->create(['email' => self::NEW_EMAIL]);
         }];
     }
@@ -192,7 +192,7 @@ final class EmailChangeTest extends WebTestCase
         CustomerFactory::new()
             ->verified()
             ->withPendingEmail(self::NEW_EMAIL)
-            ->create(['email' => 'andere@example.com']);
+            ->create(['email' => 'other@example.com']);
         $customer = $this->createCustomer();
 
         $client->jsonRequest(
@@ -291,7 +291,7 @@ final class EmailChangeTest extends WebTestCase
         $customer = $this->createCustomer();
         $authorization = $this->bearerHeaderFor($customer);
 
-        foreach (['erste', 'zweite', 'dritte'] as $prefix) {
+        foreach (['first', 'second', 'third'] as $prefix) {
             $client->jsonRequest(
                 'PATCH',
                 self::PROFILE_URI,
@@ -305,14 +305,14 @@ final class EmailChangeTest extends WebTestCase
         $client->jsonRequest(
             'PATCH',
             self::PROFILE_URI,
-            ['email' => 'vierte@example.com', 'currentPassword' => CustomerFactory::PASSWORD, 'firstName' => 'Moritz'],
+            ['email' => 'fourth@example.com', 'currentPassword' => CustomerFactory::PASSWORD, 'firstName' => 'Moritz'],
             $authorization,
         );
 
         $this->assertProblem($client, Response::HTTP_TOO_MANY_REQUESTS, '/problems/too-many-requests');
         $this->assertRetryAfterSeconds($client, self::EMAIL_CHANGE_INTERVAL_SECONDS);
         self::assertSame($rowBefore, $this->storedCustomerRow($customer));
-        self::assertSame('dritte@example.com', $rowBefore['pending_email']);
+        self::assertSame('third@example.com', $rowBefore['pending_email']);
         self::assertEmailCount(0);
     }
 
@@ -322,10 +322,10 @@ final class EmailChangeTest extends WebTestCase
         // Rate limiter state lives in the kernel's ArrayAdapter; a reboot would discard it.
         $client->disableReboot();
         $customer = $this->createCustomer();
-        $otherCustomer = CustomerFactory::new()->verified()->create(['email' => 'andere@example.com']);
+        $otherCustomer = CustomerFactory::new()->verified()->create(['email' => 'other@example.com']);
         $authorization = $this->bearerHeaderFor($customer);
 
-        foreach (['erste', 'zweite', 'dritte'] as $prefix) {
+        foreach (['first', 'second', 'third'] as $prefix) {
             $client->jsonRequest(
                 'PATCH',
                 self::PROFILE_URI,

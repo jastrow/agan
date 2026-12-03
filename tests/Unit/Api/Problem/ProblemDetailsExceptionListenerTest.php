@@ -126,7 +126,7 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
 
     public function testExceptionOutsideApiIsLeftUntouched(): void
     {
-        $event = $this->dispatch('/registrierung/bestaetigen', new \RuntimeException('Fehler'));
+        $event = $this->dispatch('/registration/verify', new \RuntimeException('Fehler'));
 
         self::assertNull($event->getResponse());
     }

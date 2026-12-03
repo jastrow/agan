@@ -119,7 +119,7 @@ final class CustomerCartTest extends KernelTestCase
 
         try {
             $this->service()->add($customer, $further->getId());
-            self::fail('WarenkorbVoll erwartet.');
+            self::fail('CartFull erwartet.');
         } catch (CartFull) {
             self::assertSame(50, $this->itemCount($customer));
         }
@@ -193,7 +193,7 @@ final class CustomerCartTest extends KernelTestCase
         foreach ([$sold->getId(), Uuid::v7()] as $articleId) {
             try {
                 $this->service()->add($customer, $articleId);
-                self::fail('Ablehnung erwartet.');
+                self::fail('Rejection erwartet.');
             } catch (ArticleSold | ArticleNotFound) {
                 self::assertTrue($this->em()->isOpen());
             }
@@ -210,7 +210,7 @@ final class CustomerCartTest extends KernelTestCase
 
         try {
             $this->service()->add($customer, ArticleFactory::createOne()->getId());
-            self::fail('WarenkorbVoll erwartet.');
+            self::fail('CartFull erwartet.');
         } catch (CartFull) {
             self::assertTrue($this->em()->isOpen());
         }

@@ -12,7 +12,7 @@ use Codeception\Module;
  */
 final class Mailpit extends Module
 {
-    private const string LINK_PATTERN = '~https?://[^\s"<>]+/registrierung/bestaetigen\?[^\s"<>]+~';
+    private const string LINK_PATTERN = '~https?://[^\s"<>]+/registration/verify\?[^\s"<>]+~';
 
     /** @var list<string> */
     protected array $requiredFields = ['url', 'username', 'password'];

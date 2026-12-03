@@ -24,7 +24,7 @@ final class VerifyEmailTest extends WebTestCase
     private const string RESEND_URI = '/api/v1/customers/verify-email/resend';
     private const string REGISTER_URI = '/api/v1/customers';
     private const string EMAIL = 'max.muster@example.com';
-    private const string VERIFICATION_URL_PREFIX = 'http://localhost/registrierung/bestaetigen?';
+    private const string VERIFICATION_URL_PREFIX = 'http://localhost/registration/verify?';
     private const array LINK_FIELDS = ['id', 'purpose', 'nonce', 'expires', 'token', 'signature'];
     private const int LINK_LIFETIME_SECONDS = 86400;
     private const int CLOCK_TOLERANCE_SECONDS = 5;
@@ -122,7 +122,7 @@ final class VerifyEmailTest extends WebTestCase
         $client = self::createClient();
         $link = $this->registerAndReadLink($client);
         $linkForOtherAddress = $this->linkForger()->resign($link, [
-            'token' => $this->linkForger()->tokenFor($link['id'], 'andere-adresse@example.com'),
+            'token' => $this->linkForger()->tokenFor($link['id'], 'other-address@example.com'),
         ]);
 
         $client->jsonRequest('POST', self::VERIFY_URI, $this->onlyLinkFields($linkForOtherAddress));
@@ -170,11 +170,11 @@ final class VerifyEmailTest extends WebTestCase
                 'nonce' => str_repeat('a', 32),
                 'expires' => '4102444800',
                 'token' => 'dG9rZW4=',
-                'signature' => 'ungueltig',
+                'signature' => 'invalid',
             ],
             Response::HTTP_BAD_REQUEST,
         ];
-        yield 'resend' => [self::RESEND_URI, ['email' => 'unbekannt@example.com'], Response::HTTP_ACCEPTED];
+        yield 'resend' => [self::RESEND_URI, ['email' => 'unknown@example.com'], Response::HTTP_ACCEPTED];
     }
 
     /**
@@ -213,7 +213,7 @@ final class VerifyEmailTest extends WebTestCase
         }
 
         yield 'id not a UUID' => ['id', [...$validLooking, 'id' => 'keine-uuid']];
-        yield 'purpose unknown' => ['purpose', [...$validLooking, 'purpose' => 'unbekannt']];
+        yield 'purpose unknown' => ['purpose', [...$validLooking, 'purpose' => 'unknown']];
     }
 
     /**
@@ -254,18 +254,18 @@ final class VerifyEmailTest extends WebTestCase
      */
     public static function resendWithoutMailProvider(): iterable
     {
-        yield 'unknown email' => ['unbekannt@example.com', static function (): void {
+        yield 'unknown email' => ['unknown@example.com', static function (): void {
         }];
-        yield 'verified' => ['bestaetigt@example.com', static function (): void {
-            CustomerFactory::new()->verified()->create(['email' => 'bestaetigt@example.com']);
+        yield 'verified' => ['verified@example.com', static function (): void {
+            CustomerFactory::new()->verified()->create(['email' => 'verified@example.com']);
         }];
-        yield 'deleted' => ['geloescht@example.com', static function (): void {
-            CustomerFactory::new()->deleted()->create(['email' => 'geloescht@example.com']);
+        yield 'deleted' => ['deleted@example.com', static function (): void {
+            CustomerFactory::new()->deleted()->create(['email' => 'deleted@example.com']);
         }];
-        yield 'only pending email of another' => ['ausstehend@example.com', static function (): void {
+        yield 'only pending email of another' => ['pending@example.com', static function (): void {
             CustomerFactory::new()
-                ->withPendingEmail('ausstehend@example.com')
-                ->create(['email' => 'besitzer@example.com']);
+                ->withPendingEmail('pending@example.com')
+                ->create(['email' => 'owner@example.com']);
         }];
     }
 
@@ -278,10 +278,10 @@ final class VerifyEmailTest extends WebTestCase
         callable $arrange,
     ): void {
         $client = self::createClient();
-        CustomerFactory::createOne(['email' => 'unbestaetigt@example.com']);
+        CustomerFactory::createOne(['email' => 'unverified@example.com']);
         $arrange();
 
-        $client->jsonRequest('POST', self::RESEND_URI, ['email' => 'unbestaetigt@example.com']);
+        $client->jsonRequest('POST', self::RESEND_URI, ['email' => 'unverified@example.com']);
         self::assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
         self::assertEmailCount(1);
         $successResponse = $client->getResponse();

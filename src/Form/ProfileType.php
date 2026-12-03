@@ -20,12 +20,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class ProfileType extends AbstractType
 {
-    /** HTML names and IDs of the fields (e.g. `profil[email]`) stay stable. */
-    public function getBlockPrefix(): string
-    {
-        return 'profil';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder

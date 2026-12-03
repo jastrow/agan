@@ -30,20 +30,20 @@ final class OrderConflictTest extends WebTestCase
         $client->disableReboot();
         $article = ArticleFactory::createOne();
         $this->fillGuestCart($client, [$article]);
-        $crawler = $client->request('GET', '/warenkorb');
+        $crawler = $client->request('GET', '/cart');
         $token = (string) $crawler->filter('input[name="_csrf_token"]')->first()->attr('value');
         $conflict = FlushConflict::register(self::getContainer()->get(EntityManagerInterface::class));
         $conflict->arm();
 
-        $client->request('POST', '/bestellung/starten', ['_csrf_token' => $token], server: [
+        $client->request('POST', '/order/start', ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->enableReboot();
         $client->followRedirect();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-warning',
+            '#flash-messages .alert-warning',
             'Parallel bestellt, bitte erneut versuchen.',
         );
         self::assertNull($this->articleRow($article)['reserved_by_id']);
@@ -56,23 +56,23 @@ final class OrderConflictTest extends WebTestCase
         $client->disableReboot();
         $article = ArticleFactory::createOne();
         $this->fillGuestCart($client, [$article]);
-        $crawler = $client->request('GET', '/warenkorb');
-        $client->submit($crawler->filter('form.bestellen')->form());
-        $token = (string) $client->request('GET', '/bestellung')
-            ->filter('form[action="/bestellung/abschliessen"] input[name="_csrf_token"]')->attr('value');
+        $crawler = $client->request('GET', '/cart');
+        $client->submit($crawler->filter('form.order')->form());
+        $token = (string) $client->request('GET', '/order')
+            ->filter('form[action="/order/complete"] input[name="_csrf_token"]')->attr('value');
         $conflict = FlushConflict::register(self::getContainer()->get(EntityManagerInterface::class));
         $conflict->arm();
 
-        $client->request('POST', '/bestellung/abschliessen', ['_csrf_token' => $token], server: [
+        $client->request('POST', '/order/complete', ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
 
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        self::assertResponseRedirects('http://localhost/order', 303);
         $client->enableReboot();
         $client->followRedirect();
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-warning',
+            '#flash-messages .alert-warning',
             'Parallel bestellt, bitte erneut versuchen.',
         );
         $row = $this->articleRow($article);
@@ -86,23 +86,23 @@ final class OrderConflictTest extends WebTestCase
         $client->disableReboot();
         $article = ArticleFactory::createOne();
         $this->fillGuestCart($client, [$article]);
-        $crawler = $client->request('GET', '/warenkorb');
-        $client->submit($crawler->filter('form.bestellen')->form());
-        $token = (string) $client->request('GET', '/bestellung')
-            ->filter('form[action="/bestellung/abbrechen"] input[name="_csrf_token"]')->attr('value');
+        $crawler = $client->request('GET', '/cart');
+        $client->submit($crawler->filter('form.order')->form());
+        $token = (string) $client->request('GET', '/order')
+            ->filter('form[action="/order/cancel"] input[name="_csrf_token"]')->attr('value');
         $conflict = FlushConflict::register(self::getContainer()->get(EntityManagerInterface::class));
         $conflict->arm();
 
-        $client->request('POST', '/bestellung/abbrechen', ['_csrf_token' => $token], server: [
+        $client->request('POST', '/order/cancel', ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
 
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        self::assertResponseRedirects('http://localhost/order', 303);
         $client->enableReboot();
         $client->followRedirect();
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-warning',
+            '#flash-messages .alert-warning',
             'Parallel bestellt, bitte erneut versuchen.',
         );
         self::assertNotNull($this->articleRow($article)['reserved_by_id']);

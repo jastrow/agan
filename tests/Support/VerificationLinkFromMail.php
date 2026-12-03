@@ -10,7 +10,7 @@ use Symfony\Component\Mime\RawMessage;
 /** Reads the confirmation link from the text of a confirmation mail. */
 final class VerificationLinkFromMail
 {
-    private const string LINK_PATTERN = '~https?://\S+/registrierung/bestaetigen\?\S+~';
+    private const string LINK_PATTERN = '~https?://\S+/registration/verify\?\S+~';
 
     public static function url(?RawMessage $message): string
     {

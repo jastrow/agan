@@ -16,25 +16,25 @@ final class CustomerRepositoryTest extends KernelTestCase
 {
     public function testIsEmailTakenIgnoresPendingEmailOfOtherCustomers(): void
     {
-        CustomerFactory::new()->verified()->withPendingEmail('reserviert@example.com')->create([
-            'email' => 'bestand@example.com',
+        CustomerFactory::new()->verified()->withPendingEmail('reserved@example.com')->create([
+            'email' => 'existing@example.com',
         ]);
 
         $repository = $this->repository();
 
-        self::assertFalse($repository->isEmailTaken('reserviert@example.com'));
-        self::assertTrue($repository->isEmailTaken('bestand@example.com'));
-        self::assertTrue($repository->isEmailTaken('  Bestand@EXAMPLE.com '));
+        self::assertFalse($repository->isEmailTaken('reserved@example.com'));
+        self::assertTrue($repository->isEmailTaken('existing@example.com'));
+        self::assertTrue($repository->isEmailTaken('  Existing@EXAMPLE.com '));
     }
 
     public function testIsEmailTakenIncludesDeletedCustomers(): void
     {
-        CustomerFactory::new()->verified()->deleted()->create(['email' => 'geloescht@example.com']);
+        CustomerFactory::new()->verified()->deleted()->create(['email' => 'deleted@example.com']);
 
         $repository = $this->repository();
 
-        self::assertTrue($repository->isEmailTaken('geloescht@example.com'));
-        self::assertFalse($repository->isEmailTaken('unbekannt@example.com'));
+        self::assertTrue($repository->isEmailTaken('deleted@example.com'));
+        self::assertFalse($repository->isEmailTaken('unknown@example.com'));
     }
 
     public function testEmailUniqueConstraintRejectsDuplicate(): void
@@ -42,9 +42,9 @@ final class CustomerRepositoryTest extends KernelTestCase
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
 
-        $entityManager->persist($this->newCustomer('doppelt@example.com'));
+        $entityManager->persist($this->newCustomer('duplicate@example.com'));
         $entityManager->flush();
-        $entityManager->persist($this->newCustomer('Doppelt@Example.com'));
+        $entityManager->persist($this->newCustomer('Duplicate@Example.com'));
 
         $this->expectException(UniqueConstraintViolationException::class);
 
@@ -53,16 +53,16 @@ final class CustomerRepositoryTest extends KernelTestCase
 
     public function testLoadUserByIdentifierNormalizesAndIgnoresPendingEmail(): void
     {
-        $customer = CustomerFactory::new()->verified()->withPendingEmail('ausstehend@example.com')->create([
-            'email' => 'aktuell@example.com',
+        $customer = CustomerFactory::new()->verified()->withPendingEmail('pending@example.com')->create([
+            'email' => 'current@example.com',
         ]);
 
         $repository = $this->repository();
 
-        $loadedCustomer = $repository->loadUserByIdentifier('  Aktuell@EXAMPLE.com ');
+        $loadedCustomer = $repository->loadUserByIdentifier('  Current@EXAMPLE.com ');
         self::assertInstanceOf(Customer::class, $loadedCustomer);
         self::assertTrue($customer->getId()->equals($loadedCustomer->getId()));
-        self::assertNull($repository->loadUserByIdentifier('ausstehend@example.com'));
+        self::assertNull($repository->loadUserByIdentifier('pending@example.com'));
     }
 
     private function repository(): CustomerRepository

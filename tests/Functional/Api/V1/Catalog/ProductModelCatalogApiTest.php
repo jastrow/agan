@@ -85,8 +85,8 @@ final class ProductModelCatalogApiTest extends WebTestCase
             'manufacturer' => $manufacturer,
             'productType' => $productType,
         ]);
-        ProductModelFactory::createOne(['name' => 'NurHersteller', 'manufacturer' => $manufacturer]);
-        ProductModelFactory::createOne(['name' => 'NurWarentyp', 'productType' => $productType]);
+        ProductModelFactory::createOne(['name' => 'ManufacturerOnly', 'manufacturer' => $manufacturer]);
+        ProductModelFactory::createOne(['name' => 'ProductTypeOnly', 'productType' => $productType]);
 
         $client->request(
             'GET',

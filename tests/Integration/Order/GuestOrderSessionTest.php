@@ -90,7 +90,7 @@ final class GuestOrderSessionTest extends KernelTestCase
         ) {
             try {
                 $action();
-                self::fail('BestellungNichtGefunden erwartet');
+                self::fail('OrderNotFound erwartet');
             } catch (OrderNotFound) {
                 $this->addToAssertionCount(1);
             }

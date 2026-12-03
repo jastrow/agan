@@ -1,0 +1,12 @@
+<div id="flash-messages" class="container">
+    {% if singleMessage is defined and singleMessage is not null %}
+        {{ include('_flash_message.html.twig', {type: singleMessage.type, message: singleMessage.text}, with_context = false) }}
+    {% else %}
+        {% for type, messages in flash_messages() %}
+            {% for message in messages %}
+                {{ include('_flash_message.html.twig', {type: type, message: message}, with_context = false) }}
+            {% endfor %}
+        {% endfor %}
+        {{ include('_cart_rejections.html.twig', {rejections: cart_rejections()}, with_context = false) }}
+    {% endif %}
+</div>

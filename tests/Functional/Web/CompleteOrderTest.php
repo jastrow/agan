@@ -38,7 +38,7 @@ final class CompleteOrderTest extends WebTestCase
 
         $this->complete($client);
 
-        self::assertResponseRedirects('http://localhost/bestellung/bestaetigung', 303);
+        self::assertResponseRedirects('http://localhost/order/confirmation', 303);
         self::assertEmailCount(0);
         self::assertSame(OrderStatus::Completed, $this->orders()[0]->getStatus());
         foreach ([$a, $b, $c] as $article) {
@@ -50,8 +50,8 @@ final class CompleteOrderTest extends WebTestCase
         }
         self::assertSame([], $this->guestCartArticleIds($client));
 
-        $client->request('GET', '/bestellung');
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        $client->request('GET', '/order');
+        self::assertResponseRedirects('http://localhost/cart', 303);
     }
 
     public function testConfirmationShowsSumAndItemsOnce(): void
@@ -68,10 +68,10 @@ final class CompleteOrderTest extends WebTestCase
         self::assertSelectorTextContains('h1', 'Bestellung abgeschlossen');
         self::assertSelectorTextContains('main', 'keine Zahlung');
         self::assertSelectorTextContains('main', $article->getProductModel()->getName());
-        self::assertSelectorExists('#bestellung-summe');
-        self::assertSelectorNotExists('#flash-meldungen .alert');
+        self::assertSelectorExists('#order-total');
+        self::assertSelectorNotExists('#flash-messages .alert');
 
-        $client->request('GET', '/bestellung/bestaetigung');
+        $client->request('GET', '/order/confirmation');
         self::assertResponseRedirects('http://localhost/', 303);
     }
 
@@ -79,7 +79,7 @@ final class CompleteOrderTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/bestellung/bestaetigung');
+        $client->request('GET', '/order/confirmation');
 
         self::assertResponseRedirects('http://localhost/', 303);
     }
@@ -95,9 +95,9 @@ final class CompleteOrderTest extends WebTestCase
         self::mockTime('2026-06-15 11:01:00');
         $this->complete($client);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'Die Bestellung ist abgelaufen.');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', 'Die Bestellung ist abgelaufen.');
         self::assertFalse((bool) $this->articleRow($article->getId()->toRfc4122())['sold']);
         self::assertSame(OrderStatus::InProgress, $this->orders()[0]->getStatus());
     }
@@ -108,7 +108,7 @@ final class CompleteOrderTest extends WebTestCase
         $article = ArticleFactory::createOne();
         $this->fillGuestCart($client, [$article]);
         $this->startOrder($client);
-        $crawler = $client->request('GET', '/bestellung');
+        $crawler = $client->request('GET', '/order');
         $token = (string) $crawler->filter('input[name="_csrf_token"]')->first()->attr('value');
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
@@ -117,13 +117,13 @@ final class CompleteOrderTest extends WebTestCase
         $order->cancel(\DateTimeImmutable::createFromInterface($now));
         $em->flush();
 
-        $client->request('POST', '/bestellung/abschliessen', ['_csrf_token' => $token], server: [
+        $client->request('POST', '/order/complete', ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert', 'Die Bestellung wurde abgebrochen.');
+        self::assertSelectorTextContains('#flash-messages .alert', 'Die Bestellung wurde abgebrochen.');
         self::assertFalse((bool) $this->articleRow($article->getId()->toRfc4122())['sold']);
     }
 
@@ -136,9 +136,9 @@ final class CompleteOrderTest extends WebTestCase
 
         $this->complete($client);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-info', 'Es läuft keine Bestellung.');
+        self::assertSelectorTextContains('#flash-messages .alert-info', 'Es läuft keine Bestellung.');
     }
 
     public function testOverviewContainsCompletionForm(): void
@@ -147,10 +147,10 @@ final class CompleteOrderTest extends WebTestCase
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
         $this->startOrder($client);
 
-        $client->request('GET', '/bestellung');
+        $client->request('GET', '/order');
 
-        self::assertSelectorExists('form[action="/bestellung/abschliessen"] button[type="submit"]');
-        self::assertSelectorTextContains('form[action="/bestellung/abschliessen"]', 'Verbindlich bestellen');
+        self::assertSelectorExists('form[action="/order/complete"] button[type="submit"]');
+        self::assertSelectorTextContains('form[action="/order/complete"]', 'Verbindlich bestellen');
     }
 
     public function testWithoutCsrfTokenIs403(): void
@@ -160,7 +160,7 @@ final class CompleteOrderTest extends WebTestCase
         $this->fillGuestCart($client, [$article]);
         $this->startOrder($client);
 
-        $client->request('POST', '/bestellung/abschliessen', ['_csrf_token' => 'falsch'], server: [
+        $client->request('POST', '/order/complete', ['_csrf_token' => 'falsch'], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
 
@@ -187,20 +187,20 @@ final class CompleteOrderTest extends WebTestCase
 
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
         $this->startOrder($client);
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        self::assertResponseRedirects('http://localhost/order', 303);
     }
 
     private function csrfToken(KernelBrowser $client): string
     {
-        $crawler = $client->request('GET', '/bestellung');
+        $crawler = $client->request('GET', '/order');
 
         return (string) $crawler->filter('input[name="_csrf_token"]')->first()->attr('value');
     }
 
     private function startOrder(KernelBrowser $client): void
     {
-        $crawler = $client->request('GET', '/warenkorb');
-        $client->submit($crawler->filter('form.bestellen')->form());
+        $crawler = $client->request('GET', '/cart');
+        $client->submit($crawler->filter('form.order')->form());
     }
 
     private function complete(KernelBrowser $client): void
@@ -208,7 +208,7 @@ final class CompleteOrderTest extends WebTestCase
         // The overview exists only with a running order; the token is stable per session.
         $this->token ??= $this->csrfToken($client);
         $token = $this->token;
-        $client->request('POST', '/bestellung/abschliessen', ['_csrf_token' => $token], server: [
+        $client->request('POST', '/order/complete', ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
     }

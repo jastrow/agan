@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Uid\Uuid;
 
-#[Route('/warenkorb')]
+#[Route('/cart')]
 final class CartController extends AbstractController
 {
     public function __construct(
@@ -29,13 +29,13 @@ final class CartController extends AbstractController
     public function show(): Response
     {
         return $this->render(
-            view: 'web/warenkorb/seite.html.twig',
+            view: 'web/cart/page.html.twig',
             parameters: ['view' => $this->actions->show()],
         );
     }
 
     #[Route(
-        path: '/hinzufuegen/{id}',
+        path: '/add/{id}',
         name: 'web_cart_add',
         requirements: ['id' => Requirement::UUID],
         methods: ['POST'],
@@ -52,7 +52,7 @@ final class CartController extends AbstractController
     }
 
     #[Route(
-        path: '/entfernen/{id}',
+        path: '/remove/{id}',
         name: 'web_cart_remove',
         requirements: ['id' => Requirement::UUID],
         methods: ['POST'],
@@ -70,7 +70,7 @@ final class CartController extends AbstractController
         );
     }
 
-    #[Route(path: '/leeren', name: 'web_cart_clear', methods: ['POST'])]
+    #[Route(path: '/clear', name: 'web_cart_clear', methods: ['POST'])]
     public function clear(Request $request): Response
     {
         $this->assertCsrf($request);
@@ -83,7 +83,7 @@ final class CartController extends AbstractController
     }
 
     #[Route(
-        path: '/alternativen/{id}',
+        path: '/alternatives/{id}',
         name: 'web_cart_alternatives',
         requirements: ['id' => Requirement::UUID],
         methods: ['GET'],
@@ -97,7 +97,7 @@ final class CartController extends AbstractController
             throw new NotFoundHttpException('Ware liegt nicht im Warenkorb.');
         }
 
-        return $this->render(view: 'web/warenkorb/alternativen.html.twig', parameters: [
+        return $this->render(view: 'web/cart/alternatives.html.twig', parameters: [
             'id' => $id->toRfc4122(),
             'article' => $article,
             'articles' => $page->items,
@@ -107,18 +107,18 @@ final class CartController extends AbstractController
     }
 
     #[Route(
-        path: '/tauschen/{alt}/{neu}',
+        path: '/swap/{current}/{replacement}',
         name: 'web_cart_swap',
-        requirements: ['alt' => Requirement::UUID, 'neu' => Requirement::UUID],
+        requirements: ['current' => Requirement::UUID, 'replacement' => Requirement::UUID],
         methods: ['POST'],
     )]
-    public function swap(Uuid $alt, Uuid $neu, Request $request): Response
+    public function swap(Uuid $current, Uuid $replacement, Request $request): Response
     {
         $this->assertCsrf($request);
 
         return $this->responder->asRedirect(
             request: $request,
-            message: $this->actions->swap(current: $alt, replacement: $neu),
+            message: $this->actions->swap(current: $current, replacement: $replacement),
             route: 'web_cart',
         );
     }

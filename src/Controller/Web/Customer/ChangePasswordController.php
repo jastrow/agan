@@ -27,7 +27,7 @@ final class ChangePasswordController extends AbstractController
     {
     }
 
-    #[Route(path: '/konto/passwort', name: 'web_account_password', methods: ['GET', 'POST'])]
+    #[Route(path: '/account/password', name: 'web_account_password', methods: ['GET', 'POST'])]
     public function password(Request $request, #[CurrentUser] Customer $customer): Response
     {
         $form = $this->createForm(type: ChangePasswordType::class, data: new ChangePasswordFormData());
@@ -43,7 +43,7 @@ final class ChangePasswordController extends AbstractController
         }
 
         return $this->render(
-            view: 'web/customer/konto/passwort.html.twig',
+            view: 'web/customer/account/password.html.twig',
             parameters: ['form' => $form],
             response: $this->formResponse($form),
         );

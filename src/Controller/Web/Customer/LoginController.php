@@ -29,7 +29,7 @@ final class LoginController extends AbstractController
             return $this->redirectToRoute('web_shop');
         }
 
-        $target = LoginTarget::validate($request->query->getString('ziel'));
+        $target = LoginTarget::validate($request->query->getString('target'));
         if (null !== $target) {
             $this->saveTargetPath(session: $request->getSession(), firewallName: self::FIREWALL, uri: $target);
         }

@@ -33,13 +33,13 @@ final class AccountController extends AbstractController
     {
     }
 
-    #[Route(path: '/konto', name: 'web_account', methods: ['GET'])]
+    #[Route(path: '/account', name: 'web_account', methods: ['GET'])]
     public function overview(#[CurrentUser] Customer $customer): Response
     {
-        return $this->render(view: 'web/customer/konto/uebersicht.html.twig', parameters: ['customer' => $customer]);
+        return $this->render(view: 'web/customer/account/overview.html.twig', parameters: ['customer' => $customer]);
     }
 
-    #[Route(path: '/konto/profil', name: 'web_account_profile', methods: ['GET', 'POST'])]
+    #[Route(path: '/account/profile', name: 'web_account_profile', methods: ['GET', 'POST'])]
     public function profile(Request $request, #[CurrentUser] Customer $customer): Response
     {
         $form = $this->createForm(type: ProfileType::class, data: ProfileFormData::fromCustomer($customer));
@@ -53,13 +53,13 @@ final class AccountController extends AbstractController
         }
 
         return $this->render(
-            view: 'web/customer/konto/profil.html.twig',
+            view: 'web/customer/account/profile.html.twig',
             parameters: ['form' => $form],
             response: $this->formResponse($form),
         );
     }
 
-    #[Route(path: '/konto/email', name: 'web_account_email', methods: ['GET', 'POST'])]
+    #[Route(path: '/account/email', name: 'web_account_email', methods: ['GET', 'POST'])]
     public function email(Request $request, #[CurrentUser] Customer $customer): Response
     {
         $form = $this->createForm(type: ChangeEmailType::class, data: new ChangeEmailFormData());
@@ -88,7 +88,7 @@ final class AccountController extends AbstractController
         }
 
         return $this->render(
-            view: 'web/customer/konto/email.html.twig',
+            view: 'web/customer/account/email.html.twig',
             parameters: ['form' => $form],
             response: $this->formResponse($form),
         );

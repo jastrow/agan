@@ -31,9 +31,9 @@ final class GuestOrderLoginCancelTest extends WebTestCase
         $customer = CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
         $article = ArticleFactory::createOne();
         $this->fillGuestCart($client, [$article]);
-        $crawler = $client->request('GET', '/warenkorb');
-        $client->submit($crawler->filter('form.bestellen')->form());
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        $crawler = $client->request('GET', '/cart');
+        $client->submit($crawler->filter('form.order')->form());
+        self::assertResponseRedirects('http://localhost/order', 303);
         self::assertNotNull($this->lockedBy($article->getId()->toRfc4122()));
 
         $this->customerLogin($client, 'max@example.com');
@@ -43,16 +43,16 @@ final class GuestOrderLoginCancelTest extends WebTestCase
         self::assertSame(OrderStatus::Canceled, $orders[0]->getStatus());
         self::assertNull($this->lockedBy($article->getId()->toRfc4122()));
 
-        $client->request('GET', '/bestellung');
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        $client->request('GET', '/order');
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $crawler = $client->followRedirect();
-        self::assertSelectorExists('#position-' . $article->getId()->toRfc4122());
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '1');
+        self::assertSelectorExists('#item-' . $article->getId()->toRfc4122());
+        self::assertSelectorTextSame('#cart-badge .badge', '1');
         self::assertSelectorNotExists('.alert-warning');
 
-        $client->submit($crawler->filter('form.bestellen')->form());
+        $client->submit($crawler->filter('form.order')->form());
 
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        self::assertResponseRedirects('http://localhost/order', 303);
         $orders = $this->orders();
         self::assertCount(2, $orders);
         $newOrders = array_values(array_filter(

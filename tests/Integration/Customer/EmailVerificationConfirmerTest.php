@@ -25,7 +25,7 @@ final class EmailVerificationConfirmerTest extends KernelTestCase
     public function testUnknownPurposeIsInvalidLink(): void
     {
         $this->expectLinkFailure(
-            $this->link(['purpose' => 'unbekannt']),
+            $this->link(['purpose' => 'unknown']),
             EmailVerificationFailureReason::InvalidLink,
         );
     }
@@ -53,7 +53,7 @@ final class EmailVerificationConfirmerTest extends KernelTestCase
     private function register(): void
     {
         self::getContainer()->get(CustomerRegistration::class)->register(new RegistrationInput(
-            'neu@example.com',
+            'new@example.com',
             'Sicheres-Passwort-2026!',
             Salutation::from('ms'),
             'Anna',

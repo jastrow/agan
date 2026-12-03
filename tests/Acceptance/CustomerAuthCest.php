@@ -51,15 +51,15 @@ final class CustomerAuthCest
 
     private function register(AcceptanceTester $I, string $email): void
     {
-        $I->amOnPage('/registrierung');
-        $I->fillField('registrierung[email]', $email);
-        $I->fillField('registrierung[password][first]', self::PASSWORD);
-        $I->fillField('registrierung[password][second]', self::PASSWORD);
-        $I->selectOption('registrierung[salutation]', 'mr');
-        $I->fillField('registrierung[firstName]', 'Max');
-        $I->fillField('registrierung[lastName]', 'Muster');
+        $I->amOnPage('/registration');
+        $I->fillField('registration[email]', $email);
+        $I->fillField('registration[password][first]', self::PASSWORD);
+        $I->fillField('registration[password][second]', self::PASSWORD);
+        $I->selectOption('registration[salutation]', 'mr');
+        $I->fillField('registration[firstName]', 'Max');
+        $I->fillField('registration[lastName]', 'Muster');
         // Date field: keyboard input depends on the browser locale, so set the value directly
-        $I->executeJS("document.getElementById('registrierung_birthday').value = '1990-05-17';");
+        $I->executeJS("document.getElementById('registration_birthday').value = '1990-05-17';");
         $I->click('Registrieren', 'form');
         // Turbo submits the form asynchronously
         $I->waitForElement('#_username', 10);

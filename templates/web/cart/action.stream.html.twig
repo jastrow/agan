@@ -1,0 +1,13 @@
+<turbo-stream action="replace" target="cart-badge">
+    <template>{{ include('web/_cart_badge.html.twig', {count: cart_count()}, with_context = false) }}</template>
+</turbo-stream>
+<turbo-stream action="replace" target="flash-messages">
+    <template>
+        {{ include('_flash_area.html.twig', {singleMessage: message}, with_context = false) }}
+    </template>
+</turbo-stream>
+{% if content is not null %}
+<turbo-stream action="replace" target="cart-content">
+    <template>{{ include('web/cart/_content.html.twig', {view: content}, with_context = false) }}</template>
+</turbo-stream>
+{% endif %}

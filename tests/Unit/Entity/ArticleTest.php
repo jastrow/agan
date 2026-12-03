@@ -106,7 +106,7 @@ final class ArticleTest extends TestCase
      */
     public static function deletedReferences(): iterable
     {
-        foreach (['Hersteller', 'Warentyp', 'Modell', 'Version', 'Farbe'] as $name) {
+        foreach (['Manufacturer', 'ProductType', 'ProductModel', 'ProductVersion', 'Color'] as $name) {
             yield $name => [$name];
         }
     }
@@ -120,10 +120,10 @@ final class ArticleTest extends TestCase
         $productVersion = new ProductVersion($productModel, '13');
         $color = new Color('Schwarz');
         $reference = match ($deletedName) {
-            'Hersteller' => $manufacturer,
-            'Warentyp' => $productType,
-            'Modell' => $productModel,
-            'Version' => $productVersion,
+            'Manufacturer' => $manufacturer,
+            'ProductType' => $productType,
+            'ProductModel' => $productModel,
+            'ProductVersion' => $productVersion,
             default => $color,
         };
         $reference->markDeleted(new \DateTimeImmutable(self::T0));

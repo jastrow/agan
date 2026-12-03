@@ -20,11 +20,11 @@ Ports lassen sich über `.env.local` ändern (`HTTP_PORT`, `ADMINER_PORT`, `MAIL
 | Was | URL | Hinweis |
 |---|---|---|
 | Shop (Startseite, Warenliste) | http://localhost:8080/ | Gast, Session-Warenkorb |
-| Ware (Detail) | http://localhost:8080/waren/{id} | |
-| Warenkorb | http://localhost:8080/warenkorb | |
-| Bestellung | http://localhost:8080/bestellung | Gast-Bestellung (Demo) |
+| Artikel (Detail) | http://localhost:8080/articles/{id} | |
+| Warenkorb | http://localhost:8080/cart | |
+| Bestellung | http://localhost:8080/order | Gast-Bestellung (Demo) |
 | Admin-Login | http://localhost:8080/admin/login | `login` / `login1234!` |
-| Admin: Waren | http://localhost:8080/admin/waren | Liste, Neu, Bearbeiten, Löschen |
+| Admin: Waren | http://localhost:8080/admin/articles | Liste, Neu, Bearbeiten, Löschen |
 | OpenAPI / Swagger-UI | http://localhost:8080/api/doc | |
 | OpenAPI als JSON | http://localhost:8080/api/doc.json | z. B. für Import in Tools |
 | API-Basis | http://localhost:8080/api/v1 | REST, JWT (Bearer) |
@@ -34,7 +34,7 @@ Ports lassen sich über `.env.local` ändern (`HTTP_PORT`, `ADMINER_PORT`, `MAIL
 | Selenium noVNC | http://localhost:7900 | Passwort `login1234!` (kein Benutzername); Browser der Acceptance-Tests live ansehen |
 | PostgreSQL direkt | `localhost:<port>` | Port: `docker compose port database 5432` |
 
-Seiten aus Mail-Links: `/registrierung/bestaetigen` (E-Mail bestätigen), `/passwort-zuruecksetzen` (Passwort-Reset).
+Seiten aus Mail-Links: `/registration/verify` (E-Mail bestätigen), `/reset-password` (Passwort-Reset).
 
 ### API-Endpunkte (Überblick)
 

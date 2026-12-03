@@ -12,9 +12,9 @@ final class ReturnTargetTest extends TestCase
 {
     public function testRefererOfSameOriginIsAccepted(): void
     {
-        $request = $this->request('http://localhost/waren/abc?x=1');
+        $request = $this->request('http://localhost/articles/abc?x=1');
 
-        self::assertSame('http://localhost/waren/abc?x=1', ReturnTarget::target($request, 'http://localhost/'));
+        self::assertSame('http://localhost/articles/abc?x=1', ReturnTarget::target($request, 'http://localhost/'));
     }
 
     public function testRefererWithPortOfSameOriginIsAccepted(): void
@@ -53,6 +53,6 @@ final class ReturnTargetTest extends TestCase
             $server['HTTP_REFERER'] = $referer;
         }
 
-        return Request::create($host . '/warenkorb/hinzufuegen/x', 'POST', server: $server);
+        return Request::create($host . '/cart/add/x', 'POST', server: $server);
     }
 }

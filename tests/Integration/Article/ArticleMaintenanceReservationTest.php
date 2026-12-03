@@ -28,7 +28,7 @@ final class ArticleMaintenanceReservationTest extends KernelTestCase
 
         try {
             $this->maintenance()->update($article, $this->request($article, 2000), $article->getRevision());
-            self::fail('WareGesperrt erwartet.');
+            self::fail('ArticleReserved erwartet.');
         } catch (ArticleReserved) {
             self::assertSame(1000, $article->getPrice());
             self::assertSame(1, $article->getRevision());
@@ -86,7 +86,7 @@ final class ArticleMaintenanceReservationTest extends KernelTestCase
 
         try {
             $this->maintenance()->update($article, $this->request($article, 2000), $article->getRevision());
-            self::fail('WareVerkauft erwartet.');
+            self::fail('ArticleSold erwartet.');
         } catch (ArticleSold) {
         }
 

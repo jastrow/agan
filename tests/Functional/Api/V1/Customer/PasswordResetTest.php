@@ -30,7 +30,7 @@ final class PasswordResetTest extends WebTestCase
     private const string REFRESH_URI = '/api/v1/auth/token/refresh';
     private const string EMAIL = 'max.muster@example.com';
     private const string NEW_PASSWORD = 'Neues-Starkes-Kennwort-2027?';
-    private const string RESET_URL_PREFIX = 'http://localhost/passwort-zuruecksetzen?token=';
+    private const string RESET_URL_PREFIX = 'http://localhost/reset-password?token=';
     private const int THROTTLE_SECONDS = 300;
     private const int TOKEN_LIFETIME_SECONDS = 3600;
 
@@ -84,19 +84,19 @@ final class PasswordResetTest extends WebTestCase
      */
     public static function requestWithoutMailProvider(): iterable
     {
-        yield 'unknown email' => ['unbekannt@example.com', static function (): void {
+        yield 'unknown email' => ['unknown@example.com', static function (): void {
         }];
-        yield 'unverified' => ['unbestaetigt@example.com', static function (): void {
-            CustomerFactory::createOne(['email' => 'unbestaetigt@example.com']);
+        yield 'unverified' => ['unverified@example.com', static function (): void {
+            CustomerFactory::createOne(['email' => 'unverified@example.com']);
         }];
-        yield 'deleted' => ['geloescht@example.com', static function (): void {
-            CustomerFactory::new()->verified()->deleted()->create(['email' => 'geloescht@example.com']);
+        yield 'deleted' => ['deleted@example.com', static function (): void {
+            CustomerFactory::new()->verified()->deleted()->create(['email' => 'deleted@example.com']);
         }];
-        yield 'only pending email of another' => ['ausstehend@example.com', static function (): void {
+        yield 'only pending email of another' => ['pending@example.com', static function (): void {
             CustomerFactory::new()
                 ->verified()
-                ->withPendingEmail('ausstehend@example.com')
-                ->create(['email' => 'besitzer@example.com']);
+                ->withPendingEmail('pending@example.com')
+                ->create(['email' => 'owner@example.com']);
         }];
     }
 
@@ -180,7 +180,7 @@ final class PasswordResetTest extends WebTestCase
         $client->disableReboot();
 
         for ($attempt = 1; $attempt <= 3; ++$attempt) {
-            $client->jsonRequest('POST', self::REQUEST_URI, ['email' => 'unbekannt@example.com']);
+            $client->jsonRequest('POST', self::REQUEST_URI, ['email' => 'unknown@example.com']);
             self::assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
         }
 
@@ -219,7 +219,7 @@ final class PasswordResetTest extends WebTestCase
      */
     public static function publicEndpointProvider(): iterable
     {
-        yield 'Request reset' => [self::REQUEST_URI, ['email' => 'unbekannt@example.com'], Response::HTTP_ACCEPTED];
+        yield 'Request reset' => [self::REQUEST_URI, ['email' => 'unknown@example.com'], Response::HTTP_ACCEPTED];
         yield 'Confirm reset' => [
             self::CONFIRM_URI,
             ['token' => str_repeat('a', 40), 'newPassword' => self::NEW_PASSWORD],

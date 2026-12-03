@@ -83,15 +83,15 @@ final class LoginTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $this->assertLoginRejectedLikeWrongPassword($client, 'unbekannt@example.com');
+        $this->assertLoginRejectedLikeWrongPassword($client, 'unknown@example.com');
     }
 
     public function testLoginWithPendingEmailReturnsSame401(): void
     {
         $client = self::createClient();
-        CustomerFactory::new()->verified()->withPendingEmail('neu@example.com')->create(['email' => self::EMAIL]);
+        CustomerFactory::new()->verified()->withPendingEmail('new@example.com')->create(['email' => self::EMAIL]);
 
-        $this->assertLoginRejectedLikeWrongPassword($client, 'neu@example.com');
+        $this->assertLoginRejectedLikeWrongPassword($client, 'new@example.com');
     }
 
     public function testJwtSubjectIsCustomerUuid(): void
@@ -276,9 +276,9 @@ final class LoginTest extends WebTestCase
     {
         $client = self::createClient();
         CustomerFactory::new()->verified()->create(['email' => self::EMAIL]);
-        CustomerFactory::new()->verified()->create(['email' => 'andere@example.com']);
+        CustomerFactory::new()->verified()->create(['email' => 'other@example.com']);
         $ownTokens = $this->loginViaApi($client, self::EMAIL);
-        $foreignRefreshToken = $this->loginViaApi($client, 'andere@example.com')['refreshToken'];
+        $foreignRefreshToken = $this->loginViaApi($client, 'other@example.com')['refreshToken'];
 
         $client->jsonRequest(
             'POST',
@@ -371,9 +371,9 @@ final class LoginTest extends WebTestCase
 
     private function assertLoginRejectedLikeWrongPassword(KernelBrowser $client, string $email): void
     {
-        CustomerFactory::new()->verified()->create(['email' => 'referenz@example.com']);
+        CustomerFactory::new()->verified()->create(['email' => 'reference@example.com']);
         $client->jsonRequest('POST', self::LOGIN_URI, [
-            'email' => 'referenz@example.com',
+            'email' => 'reference@example.com',
             'password' => self::WRONG_PASSWORD,
         ]);
         $this->assertProblem($client, Response::HTTP_UNAUTHORIZED, '/problems/login-failed');

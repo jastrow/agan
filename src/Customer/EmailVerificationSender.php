@@ -13,7 +13,7 @@ use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
 /**
- * Sends confirmation links to the frontend page /registrierung/bestaetigen.
+ * Sends confirmation links to the frontend page /registration/verify.
  * Every send creates a new nonce; older links thereby become invalid.
  */
 final readonly class EmailVerificationSender

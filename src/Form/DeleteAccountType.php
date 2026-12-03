@@ -16,12 +16,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class DeleteAccountType extends AbstractType
 {
-    /** HTML names and IDs of the fields (e.g. `konto_loeschen[email]`) stay stable. */
-    public function getBlockPrefix(): string
-    {
-        return 'konto_loeschen';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -29,8 +23,7 @@ final class DeleteAccountType extends AbstractType
                 'label' => 'Aktuelles Passwort',
                 'attr' => ['autocomplete' => 'current-password'],
             ])
-            ->add(child: 'bestaetigung', type: CheckboxType::class, options: [
-                'property_path' => 'confirmed',
+            ->add(child: 'confirmed', type: CheckboxType::class, options: [
                 'label' => 'Ich will mein Konto löschen',
                 'required' => false,
             ]);

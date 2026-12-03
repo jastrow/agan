@@ -20,17 +20,17 @@ final class CartRemoveTest extends WebTestCase
         $a = ArticleFactory::createOne(['price' => 10000]);
         $b = ArticleFactory::createOne(['price' => 20000]);
         $this->fillGuestCart($client, [$a, $b]);
-        $crawler = $client->request('GET', '/warenkorb');
+        $crawler = $client->request('GET', '/cart');
 
-        $client->submit($crawler->filter('#position-' . $a->getId()->toRfc4122() . ' form.entfernen')->form());
+        $client->submit($crawler->filter('#item-' . $a->getId()->toRfc4122() . ' form.remove')->form());
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-success',
+            '#flash-messages .alert-success',
             'Die Ware wurde aus dem Warenkorb entfernt.',
         );
-        self::assertSelectorTextSame('#warenkorb-badge .badge', '1');
+        self::assertSelectorTextSame('#cart-badge .badge', '1');
         self::assertSame([$b->getId()->toRfc4122()], $this->guestCartArticleIds($client));
     }
 
@@ -40,10 +40,10 @@ final class CartRemoveTest extends WebTestCase
         $a = ArticleFactory::createOne(['price' => 10000]);
         $b = ArticleFactory::createOne(['price' => 20000]);
         $this->fillGuestCart($client, [$a, $b]);
-        $crawler = $client->request('GET', '/warenkorb');
+        $crawler = $client->request('GET', '/cart');
 
         $client->submit(
-            $crawler->filter('#position-' . $a->getId()->toRfc4122() . ' form.entfernen')->form(),
+            $crawler->filter('#item-' . $a->getId()->toRfc4122() . ' form.remove')->form(),
             [],
             ['HTTP_ACCEPT' => self::TURBO],
         );
@@ -54,13 +54,13 @@ final class CartRemoveTest extends WebTestCase
             (string) $client->getResponse()->headers->get('Content-Type'),
         );
         $content = (string) $client->getResponse()->getContent();
-        self::assertStringContainsString('<turbo-stream action="replace" target="warenkorb-badge">', $content);
-        self::assertStringContainsString('<turbo-stream action="replace" target="flash-meldungen">', $content);
-        self::assertStringContainsString('<turbo-stream action="replace" target="warenkorb-inhalt">', $content);
-        self::assertStringContainsString('id="warenkorb-summe"', $content);
+        self::assertStringContainsString('<turbo-stream action="replace" target="cart-badge">', $content);
+        self::assertStringContainsString('<turbo-stream action="replace" target="flash-messages">', $content);
+        self::assertStringContainsString('<turbo-stream action="replace" target="cart-content">', $content);
+        self::assertStringContainsString('id="cart-total"', $content);
         self::assertStringContainsString('200,00', $content);
-        self::assertStringNotContainsString('id="position-' . $a->getId()->toRfc4122() . '"', $content);
-        self::assertStringContainsString('id="position-' . $b->getId()->toRfc4122() . '"', $content);
+        self::assertStringNotContainsString('id="item-' . $a->getId()->toRfc4122() . '"', $content);
+        self::assertStringContainsString('id="item-' . $b->getId()->toRfc4122() . '"', $content);
     }
 
     public function testRemoveWithoutCsrfIs403AndChangesNothing(): void
@@ -69,7 +69,7 @@ final class CartRemoveTest extends WebTestCase
         $article = ArticleFactory::createOne();
         $this->fillGuestCart($client, [$article]);
 
-        $client->request('POST', '/warenkorb/entfernen/' . $article->getId()->toRfc4122());
+        $client->request('POST', '/cart/remove/' . $article->getId()->toRfc4122());
 
         self::assertResponseStatusCodeSame(403);
         self::assertSame([$article->getId()->toRfc4122()], $this->guestCartArticleIds($client));
@@ -81,32 +81,32 @@ final class CartRemoveTest extends WebTestCase
         $inCart = ArticleFactory::createOne();
         $otherArticle = ArticleFactory::createOne();
         $this->fillGuestCart($client, [$inCart]);
-        $crawler = $client->request('GET', '/warenkorb');
+        $crawler = $client->request('GET', '/cart');
         $token = (string) $crawler->filter('input[name="_csrf_token"]')->first()->attr('value');
 
         $client->request(
             'POST',
-            '/warenkorb/entfernen/' . $otherArticle->getId()->toRfc4122(),
+            '/cart/remove/' . $otherArticle->getId()->toRfc4122(),
             ['_csrf_token' => $token],
         );
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'Die Ware liegt nicht im Warenkorb.');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', 'Die Ware liegt nicht im Warenkorb.');
     }
 
     public function testClearWithCsrf(): void
     {
         $client = static::createClient();
         $this->fillGuestCart($client, ArticleFactory::createMany(2));
-        $crawler = $client->request('GET', '/warenkorb');
+        $crawler = $client->request('GET', '/cart');
 
-        $client->submit($crawler->filter('form.leeren')->form());
+        $client->submit($crawler->filter('form.clear')->form());
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Der Warenkorb wurde geleert.');
-        self::assertSelectorTextContains('#warenkorb-inhalt', 'Der Warenkorb ist leer.');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Der Warenkorb wurde geleert.');
+        self::assertSelectorTextContains('#cart-content', 'Der Warenkorb ist leer.');
         self::assertSame([], $this->guestCartArticleIds($client));
     }
 
@@ -116,7 +116,7 @@ final class CartRemoveTest extends WebTestCase
         $article = ArticleFactory::createOne();
         $this->fillGuestCart($client, [$article]);
 
-        $client->request('POST', '/warenkorb/leeren');
+        $client->request('POST', '/cart/clear');
 
         self::assertResponseStatusCodeSame(403);
         self::assertCount(1, $this->guestCartArticleIds($client));

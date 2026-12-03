@@ -82,29 +82,29 @@ final class ProfileTest extends WebTestCase
         $client = self::createClient();
         $customer = CustomerFactory::new()
             ->verified()
-            ->withPendingEmail('neue-adresse@example.com')
-            ->create(['email' => 'alte-adresse@example.com']);
+            ->withPendingEmail('new-address@example.com')
+            ->create(['email' => 'old-address@example.com']);
 
         $client->request('GET', self::PROFILE_URI, server: $this->bearerHeaderFor($customer));
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $profile = $this->decodeJsonResponse($client);
-        self::assertSame('alte-adresse@example.com', $profile['email'] ?? null);
-        self::assertSame('neue-adresse@example.com', $profile['pendingEmail'] ?? null);
+        self::assertSame('old-address@example.com', $profile['email'] ?? null);
+        self::assertSame('new-address@example.com', $profile['pendingEmail'] ?? null);
     }
 
     public function testGetShowsOnlyOwnProfile(): void
     {
         $client = self::createClient();
-        CustomerFactory::new()->verified()->create(['email' => 'andere@example.com']);
-        $customer = CustomerFactory::new()->verified()->create(['email' => 'ich@example.com']);
+        CustomerFactory::new()->verified()->create(['email' => 'other@example.com']);
+        $customer = CustomerFactory::new()->verified()->create(['email' => 'me@example.com']);
 
         $client->request('GET', self::PROFILE_URI, server: $this->bearerHeaderFor($customer));
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $profile = $this->decodeJsonResponse($client);
         self::assertSame($customer->getId()->toRfc4122(), $profile['id'] ?? null);
-        self::assertSame('ich@example.com', $profile['email'] ?? null);
+        self::assertSame('me@example.com', $profile['email'] ?? null);
     }
 
     public function testPatchUpdatesSentFieldsOnly(): void

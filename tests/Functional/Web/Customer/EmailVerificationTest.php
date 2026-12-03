@@ -24,31 +24,31 @@ final class EmailVerificationTest extends WebTestCase
         $client = self::createClient();
         $link = $this->newMailAndLink($client);
 
-        $client->request('GET', '/registrierung/bestaetigen?' . http_build_query($link));
+        $client->request('GET', '/registration/verify?' . http_build_query($link));
 
         self::assertResponseRedirects('/login', 303);
         self::assertTrue($this->customer()->isVerified());
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', 'bestätigt');
+        self::assertSelectorTextContains('#flash-messages', 'bestätigt');
     }
 
     public function testEmailChangeLoggedInRedirectsToAccount(): void
     {
         $client = self::createClient();
-        CustomerFactory::new()->verified()->create(['email' => 'alt@example.com']);
-        $this->customerLogin($client, 'alt@example.com');
-        $client->request('GET', '/konto/email');
+        CustomerFactory::new()->verified()->create(['email' => 'old@example.com']);
+        $this->customerLogin($client, 'old@example.com');
+        $client->request('GET', '/account/email');
         $client->submitForm('E-Mail ändern', [
-            'email_aendern[email]' => 'neu@example.com',
-            'email_aendern[currentPassword]' => CustomerFactory::PASSWORD,
+            'change_email[email]' => 'new@example.com',
+            'change_email[currentPassword]' => CustomerFactory::PASSWORD,
         ]);
         $link = VerificationLinkFromMail::url(self::getMailerMessage());
 
         $client->request('GET', $link);
 
-        self::assertResponseRedirects('/konto', 303);
+        self::assertResponseRedirects('/account', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', 'Neue E-Mail-Adresse bestätigt.');
+        self::assertSelectorTextContains('#flash-messages', 'Neue E-Mail-Adresse bestätigt.');
     }
 
     public function testManipulatedLinkShowsInvalid(): void
@@ -57,11 +57,11 @@ final class EmailVerificationTest extends WebTestCase
         $link = $this->newMailAndLink($client);
         $link['token'] = 'manipuliert';
 
-        $client->request('GET', '/registrierung/bestaetigen?' . http_build_query($link));
+        $client->request('GET', '/registration/verify?' . http_build_query($link));
 
         self::assertResponseStatusCodeSame(400);
         self::assertSelectorTextContains('main', 'Der Bestätigungslink ist ungültig.');
-        self::assertSelectorExists('main a[href="/registrierung/bestaetigung-erneut-senden"]');
+        self::assertSelectorExists('main a[href="/registration/resend-verification"]');
         self::assertFalse($this->customer()->isVerified());
     }
 
@@ -71,21 +71,21 @@ final class EmailVerificationTest extends WebTestCase
         $link = $this->newMailAndLink($client);
         $expired = $this->forger()->resign($link, ['expires' => (string) (time() - 60)]);
 
-        $client->request('GET', '/registrierung/bestaetigen?' . http_build_query($expired));
+        $client->request('GET', '/registration/verify?' . http_build_query($expired));
 
         self::assertResponseStatusCodeSame(400);
         self::assertSelectorTextContains('main', 'Der Bestätigungslink ist abgelaufen.');
-        self::assertSelectorExists('main a[href="/registrierung/bestaetigung-erneut-senden"]');
+        self::assertSelectorExists('main a[href="/registration/resend-verification"]');
     }
 
     public function testOutdatedLinkShowsNoLongerValid(): void
     {
         $client = self::createClient();
         $previousLink = $this->newMailAndLink($client);
-        $client->request('GET', '/registrierung/bestaetigung-erneut-senden');
-        $client->submitForm('Bestätigungsmail senden', ['bestaetigung_erneut_senden[email]' => self::EMAIL]);
+        $client->request('GET', '/registration/resend-verification');
+        $client->submitForm('Bestätigungsmail senden', ['resend_verification[email]' => self::EMAIL]);
 
-        $client->request('GET', '/registrierung/bestaetigen?' . http_build_query($previousLink));
+        $client->request('GET', '/registration/verify?' . http_build_query($previousLink));
 
         self::assertResponseStatusCodeSame(400);
         self::assertSelectorTextContains('main', 'nicht mehr gültig');
@@ -96,7 +96,7 @@ final class EmailVerificationTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/registrierung/bestaetigen');
+        $client->request('GET', '/registration/verify');
 
         self::assertResponseStatusCodeSame(400);
         self::assertSelectorTextContains('main', 'Der Bestätigungslink ist ungültig.');
@@ -106,9 +106,9 @@ final class EmailVerificationTest extends WebTestCase
     {
         $client = self::createClient();
         $link = $this->newMailAndLink($client);
-        $client->request('GET', '/registrierung/bestaetigen?' . http_build_query($link));
+        $client->request('GET', '/registration/verify?' . http_build_query($link));
 
-        $client->request('GET', '/registrierung/bestaetigen?' . http_build_query($link));
+        $client->request('GET', '/registration/verify?' . http_build_query($link));
 
         self::assertResponseStatusCodeSame(400);
         self::assertSelectorTextContains('main', 'nicht mehr gültig');
@@ -120,8 +120,8 @@ final class EmailVerificationTest extends WebTestCase
     private function newMailAndLink(KernelBrowser $client): array
     {
         CustomerFactory::new()->create(['email' => self::EMAIL]);
-        $client->request('GET', '/registrierung/bestaetigung-erneut-senden');
-        $client->submitForm('Bestätigungsmail senden', ['bestaetigung_erneut_senden[email]' => self::EMAIL]);
+        $client->request('GET', '/registration/resend-verification');
+        $client->submitForm('Bestätigungsmail senden', ['resend_verification[email]' => self::EMAIL]);
         self::assertEmailCount(1);
 
         return VerificationLinkFromMail::queryParameters(self::getMailerMessage());

@@ -12,7 +12,7 @@ final class LoginTargetTest extends TestCase
 {
     public function testRelativePathIsAccepted(): void
     {
-        self::assertSame('/warenkorb?a=1', LoginTarget::validate('/warenkorb?a=1'));
+        self::assertSame('/cart?a=1', LoginTarget::validate('/cart?a=1'));
         self::assertSame('/', LoginTarget::validate('/'));
     }
 
@@ -35,7 +35,7 @@ final class LoginTargetTest extends TestCase
     {
         yield 'https' => ['https://evil.example/'];
         yield 'javascript' => ['javascript:alert(1)'];
-        yield 'without slash' => ['warenkorb'];
+        yield 'without slash' => ['cart'];
         yield 'empty' => [''];
         yield 'null' => [null];
         yield 'line break' => ["/x\r\nLocation: y"];
@@ -53,7 +53,7 @@ final class LoginTargetTest extends TestCase
     public static function loginAndLogout(): iterable
     {
         yield 'login' => ['/login'];
-        yield 'login with query' => ['/login?ziel=/x'];
+        yield 'login with query' => ['/login?target=/x'];
         yield 'logout' => ['/logout'];
         yield 'logout slash' => ['/logout/'];
     }

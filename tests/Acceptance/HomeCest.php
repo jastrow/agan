@@ -12,7 +12,7 @@ final class HomeCest
     public function showsCreatedArticleInShop(AcceptanceTester $I): void
     {
         $article = ArticleFactory::createOne(['price' => 123456]);
-        $selector = '#ware-' . $article->getId()->toRfc4122();
+        $selector = '#article-' . $article->getId()->toRfc4122();
 
         $I->amOnPage('/');
         $I->see('Shop', 'h1');

@@ -26,10 +26,10 @@ final class CartAlternativesTest extends WebTestCase
         $id = $current->getId()->toRfc4122();
         $this->fillGuestCart($client, [$current, $inCart]);
 
-        $client->request('GET', '/warenkorb/alternativen/' . $id);
+        $client->request('GET', '/cart/alternatives/' . $id);
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('turbo-frame#tauschen-' . $id);
+        self::assertSelectorExists('turbo-frame#swap-' . $id);
         self::assertSelectorExists('#alternative-' . $free->getId()->toRfc4122());
         self::assertSelectorExists('#alternative-' . $reserved->getId()->toRfc4122());
         self::assertSelectorTextContains('#alternative-' . $reserved->getId()->toRfc4122(), 'reserviert');
@@ -47,11 +47,11 @@ final class CartAlternativesTest extends WebTestCase
         $free = ArticleFactory::createOne(['productVersion' => $productVersion]);
         $this->fillGuestCart($client, [$current]);
 
-        $client->request('GET', '/warenkorb/alternativen/' . $current->getId()->toRfc4122());
+        $client->request('GET', '/cart/alternatives/' . $current->getId()->toRfc4122());
 
         $form = '#alternative-' . $free->getId()->toRfc4122() . ' form';
         self::assertSelectorExists($form . '[data-turbo-frame="_top"]');
-        self::assertSelectorExists($form . '[action="/warenkorb/tauschen/' . $current->getId()->toRfc4122()
+        self::assertSelectorExists($form . '[action="/cart/swap/' . $current->getId()->toRfc4122()
             . '/' . $free->getId()->toRfc4122() . '"]');
         self::assertSelectorExists($form . ' input[name="_csrf_token"]');
     }
@@ -61,7 +61,7 @@ final class CartAlternativesTest extends WebTestCase
         $client = static::createClient();
         $article = ArticleFactory::createOne();
 
-        $client->request('GET', '/warenkorb/alternativen/' . $article->getId()->toRfc4122());
+        $client->request('GET', '/cart/alternatives/' . $article->getId()->toRfc4122());
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -71,7 +71,7 @@ final class CartAlternativesTest extends WebTestCase
         $client = static::createClient();
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
 
-        $client->request('GET', '/warenkorb/alternativen/' . Uuid::v7()->toRfc4122());
+        $client->request('GET', '/cart/alternatives/' . Uuid::v7()->toRfc4122());
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -83,10 +83,10 @@ final class CartAlternativesTest extends WebTestCase
         $id = $article->getId()->toRfc4122();
         $this->fillGuestCart($client, [$article]);
 
-        $client->request('GET', '/warenkorb');
+        $client->request('GET', '/cart');
 
-        self::assertSelectorExists('#position-' . $id . ' turbo-frame#tauschen-' . $id
-            . ' a[href="/warenkorb/alternativen/' . $id . '"]');
+        self::assertSelectorExists('#item-' . $id . ' turbo-frame#swap-' . $id
+            . ' a[href="/cart/alternatives/' . $id . '"]');
     }
 
     public function testFrameHasCancelLinkHeadingAndSwapContext(): void
@@ -98,9 +98,9 @@ final class CartAlternativesTest extends WebTestCase
         $id = $current->getId()->toRfc4122();
         $this->fillGuestCart($client, [$current]);
 
-        $client->request('GET', '/warenkorb/alternativen/' . $id);
+        $client->request('GET', '/cart/alternatives/' . $id);
 
-        self::assertSelectorExists('turbo-frame a[href="/warenkorb"][data-turbo-frame="_top"]');
+        self::assertSelectorExists('turbo-frame a[href="/cart"][data-turbo-frame="_top"]');
         self::assertSelectorTextContains('turbo-frame h2', $current->getProductVersion()->getName());
         self::assertSelectorExists(sprintf(
             '#alternative-%s form button[aria-label="Tauschen: %s %s %s %s"]',
@@ -123,18 +123,18 @@ final class CartAlternativesTest extends WebTestCase
         $id = $current->getId()->toRfc4122();
         $this->fillGuestCart($client, [$current]);
 
-        $crawler = $client->request('GET', '/warenkorb/alternativen/' . $id);
+        $crawler = $client->request('GET', '/cart/alternatives/' . $id);
 
         self::assertSelectorCount(20, '[id^="alternative-"]');
         $link = $crawler->filter('turbo-frame .pagination a.page-link')->reduce(
             static fn ($n): bool => $n->text() === '2',
         )->first();
-        self::assertSame('/warenkorb/alternativen/' . $id . '?page=2', $link->attr('href'));
+        self::assertSame('/cart/alternatives/' . $id . '?page=2', $link->attr('href'));
 
         $client->click($link->link());
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('turbo-frame#tauschen-' . $id);
+        self::assertSelectorExists('turbo-frame#swap-' . $id);
         self::assertSelectorCount(1, '[id^="alternative-"]');
     }
 }

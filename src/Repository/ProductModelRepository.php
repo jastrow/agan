@@ -44,15 +44,15 @@ final class ProductModelRepository extends ServiceEntityRepository implements Ac
         $query = $this->sortedQuery(false);
 
         if ($manufacturer !== null) {
-            $query->andWhere('h.id = :hersteller')->setParameter(
-                key: 'hersteller',
+            $query->andWhere('h.id = :manufacturer')->setParameter(
+                key: 'manufacturer',
                 value: $manufacturer,
                 type: UuidType::NAME,
             );
         }
         if ($productType !== null) {
-            $query->andWhere('w.id = :warentyp')->setParameter(
-                key: 'warentyp',
+            $query->andWhere('w.id = :productType')->setParameter(
+                key: 'productType',
                 value: $productType,
                 type: UuidType::NAME,
             );

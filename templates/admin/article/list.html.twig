@@ -9,7 +9,7 @@
             {% if deleted %}
                 <a href="{{ path('admin_articles_list') }}" class="btn btn-outline-secondary">Aktive Waren anzeigen</a>
             {% else %}
-                <a href="{{ path('admin_articles_list', {geloescht: 1}) }}" class="btn btn-outline-secondary">Nur gelöschte anzeigen</a>
+                <a href="{{ path('admin_articles_list', {deleted: 1}) }}" class="btn btn-outline-secondary">Nur gelöschte anzeigen</a>
             {% endif %}
             <a href="{{ path('admin_articles_new') }}" class="btn btn-primary">Neue Ware</a>
         </div>
@@ -50,7 +50,7 @@
                         <td class="text-end">
                             {% if editable %}
                                 <a href="{{ path('admin_articles_edit', {id: id}) }}" class="btn btn-sm btn-outline-primary">Bearbeiten</a>
-                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#loeschen-{{ id }}">Löschen</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#delete-{{ id }}">Löschen</button>
                             {% endif %}
                         </td>
                     </tr>
@@ -61,11 +61,11 @@
         {% for article in articles %}
             {% if article.deletedAt is null and not article.sold %}
                 {% set id = article.id.toRfc4122 %}
-                <div class="modal fade" id="loeschen-{{ id }}" tabindex="-1" aria-labelledby="loeschen-titel-{{ id }}" aria-hidden="true">
+                <div class="modal fade" id="delete-{{ id }}" tabindex="-1" aria-labelledby="delete-title-{{ id }}" aria-hidden="true">
                     <div class="modal-dialog">
                         <form method="post" action="{{ path('admin_articles_delete', {id: id}) }}" class="modal-content">
                             <div class="modal-header">
-                                <h2 class="modal-title fs-5" id="loeschen-titel-{{ id }}">Ware löschen?</h2>
+                                <h2 class="modal-title fs-5" id="delete-title-{{ id }}">Ware löschen?</h2>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
                             </div>
                             <div class="modal-body">
@@ -85,7 +85,7 @@
 
     {{ include('web/_pagination.html.twig', {
         route: 'admin_articles_list',
-        parameters: deleted ? {geloescht: 1} : {},
+        parameters: deleted ? {deleted: 1} : {},
         page: page,
         pages: pages,
     }, with_context = false) }}

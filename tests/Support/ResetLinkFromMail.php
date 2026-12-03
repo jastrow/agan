@@ -10,7 +10,7 @@ use Symfony\Component\Mime\RawMessage;
 /** Reads the reset link and the reset token from the text of a password reset mail. */
 final class ResetLinkFromMail
 {
-    private const string LINK_PATTERN = '~https?://\S+/passwort-zuruecksetzen\?\S+~';
+    private const string LINK_PATTERN = '~https?://\S+/reset-password\?\S+~';
 
     public static function url(?RawMessage $message): string
     {

@@ -250,7 +250,7 @@ final class ArticleApiTest extends WebTestCase
         self::assertTrue($detail['sold']);
         self::assertSame('2026-05-05T12:00:00+00:00', $detail['soldAt']);
         self::assertSame($order->getId()->toRfc4122(), $detail['orderId']);
-        self::assertArrayNotHasKey('kaeufer', $detail);
+        self::assertArrayNotHasKey('buyer', $detail);
         self::assertStringNotContainsString($customer->getEmail(), $raw);
         self::assertStringNotContainsString($customer->getId()->toRfc4122(), $raw);
 
@@ -322,41 +322,41 @@ final class ArticleApiTest extends WebTestCase
     /** @return iterable<string, array{string, string, string|null}> case, field with error, expected message */
     public static function invalidInputs(): iterable
     {
-        yield 'Version missing' => ['versionId fehlt', 'productVersionId', null];
-        yield 'Color missing' => ['farbeId fehlt', 'colorId', null];
-        yield 'Condition missing' => ['zustand fehlt', 'condition', null];
-        yield 'Price missing' => ['preis fehlt', 'price', null];
-        yield 'Description empty' => ['beschreibung leer', 'description', null];
-        yield 'Price negative' => ['preis negativ', 'price', null];
-        yield 'Price above maximum' => ['preis über Maximum', 'price', null];
-        yield 'Condition invalid' => ['zustand ungültig', 'condition', null];
+        yield 'Version missing' => ['productVersionId missing', 'productVersionId', null];
+        yield 'Color missing' => ['colorId missing', 'colorId', null];
+        yield 'Condition missing' => ['condition missing', 'condition', null];
+        yield 'Price missing' => ['price missing', 'price', null];
+        yield 'Description empty' => ['description empty', 'description', null];
+        yield 'Price negative' => ['price negative', 'price', null];
+        yield 'Price above maximum' => ['price above maximum', 'price', null];
+        yield 'Condition invalid' => ['condition invalid', 'condition', null];
         yield 'Attribute of other product type' => [
-            'eigenschaft fremder warentyp',
+            'attribute of other product type',
             'attributeValues[1].productAttributeId',
             null,
         ];
-        yield 'Text for integer' => ['text bei ganzzahl', 'attributeValues[0].value', null];
-        yield 'Required attribute missing' => ['pflicht fehlt', 'attributeValues', null];
-        yield 'Empty text' => ['leerer text', 'attributeValues[1].value', null];
-        yield 'Value above Int32' => ['wert über int32', 'attributeValues[0].value', null];
-        yield 'Value below Int32' => ['wert unter int32', 'attributeValues[0].value', null];
+        yield 'Text for integer' => ['text for integer', 'attributeValues[0].value', null];
+        yield 'Required attribute missing' => ['required attribute missing', 'attributeValues', null];
+        yield 'Empty text' => ['empty text', 'attributeValues[1].value', null];
+        yield 'Value above Int32' => ['value above int32', 'attributeValues[0].value', null];
+        yield 'Value below Int32' => ['value below int32', 'attributeValues[0].value', null];
         yield 'Attribute unknown' => [
-            'eigenschaft unbekannt',
+            'attribute unknown',
             'attributeValues[1].productAttributeId',
             self::UNKNOWN_MESSAGE,
         ];
         yield 'Attribute deleted' => [
-            'eigenschaft gelöscht',
+            'attribute deleted',
             'attributeValues[1].productAttributeId',
             self::UNKNOWN_MESSAGE,
         ];
-        yield 'Attribute duplicate' => ['eigenschaft doppelt', 'attributeValues[1].productAttributeId', null];
-        yield 'Color deleted' => ['farbe gelöscht', 'colorId', self::UNKNOWN_MESSAGE];
-        yield 'Color unknown' => ['farbe unbekannt', 'colorId', self::UNKNOWN_MESSAGE];
-        yield 'Version deleted' => ['version gelöscht', 'productVersionId', self::UNKNOWN_MESSAGE];
-        yield 'Model of version deleted' => ['modell gelöscht', 'productVersionId', self::UNKNOWN_MESSAGE];
-        yield 'revision on create' => ['revision bei post', 'revision', null];
-        yield 'unknown field' => ['unbekanntes feld', 'foo', null];
+        yield 'Attribute duplicate' => ['attribute duplicate', 'attributeValues[1].productAttributeId', null];
+        yield 'Color deleted' => ['color deleted', 'colorId', self::UNKNOWN_MESSAGE];
+        yield 'Color unknown' => ['color unknown', 'colorId', self::UNKNOWN_MESSAGE];
+        yield 'Version deleted' => ['version deleted', 'productVersionId', self::UNKNOWN_MESSAGE];
+        yield 'Model of version deleted' => ['model deleted', 'productVersionId', self::UNKNOWN_MESSAGE];
+        yield 'revision on create' => ['revision on create', 'revision', null];
+        yield 'unknown field' => ['unknown field', 'foo', null];
     }
 
     #[DataProvider('invalidInputs')]
@@ -385,7 +385,7 @@ final class ArticleApiTest extends WebTestCase
         yield 'reservedUntil' => ['reservedUntil', '2030-01-01T00:00:00+00:00'];
         yield 'reservedByOrderId' => ['reservedByOrderId', '0190a0a0-0000-7000-8000-000000000001'];
         yield 'orderId' => ['orderId', '0190a0a0-0000-7000-8000-000000000001'];
-        yield 'kaeufer' => ['kaeufer', '0190a0a0-0000-7000-8000-000000000001'];
+        yield 'buyer' => ['buyer', '0190a0a0-0000-7000-8000-000000000001'];
     }
 
     #[DataProvider('forbiddenFields')]
@@ -410,7 +410,7 @@ final class ArticleApiTest extends WebTestCase
     {
         $client = self::createClient();
         $context = $this->context();
-        $payload = $this->payloadFor('gültig', $context);
+        $payload = $this->payloadFor('valid', $context);
         $payload['reserved'] = true;
 
         $this->adminApiRequest($client, 'POST', self::PATH, $payload);
@@ -423,7 +423,7 @@ final class ArticleApiTest extends WebTestCase
     {
         $client = self::createClient();
         $context = $this->context();
-        $payload = $this->payloadFor('gültig', $context);
+        $payload = $this->payloadFor('valid', $context);
         $payload['attributeValues'] = [
             ['productAttributeId' => $this->idOf($context['storage']), 'value' => '1', 'bogus' => 1],
         ];
@@ -789,42 +789,45 @@ final class ArticleApiTest extends WebTestCase
         ];
 
         return match ($scenario) {
-            'gültig' => $payload,
-            'versionId fehlt' => array_diff_key($payload, ['productVersionId' => 1]),
-            'farbeId fehlt' => array_diff_key($payload, ['colorId' => 1]),
-            'zustand fehlt' => array_diff_key($payload, ['condition' => 1]),
-            'preis fehlt' => array_diff_key($payload, ['price' => 1]),
-            'beschreibung leer' => [...$payload, 'description' => '   '],
-            'preis negativ' => [...$payload, 'price' => -1],
-            'preis über Maximum' => [...$payload, 'price' => 100_000_001],
-            'zustand ungültig' => [...$payload, 'condition' => 'kaputt'],
-            'eigenschaft fremder warentyp' => $withSecond(
+            'valid' => $payload,
+            'productVersionId missing' => array_diff_key($payload, ['productVersionId' => 1]),
+            'colorId missing' => array_diff_key($payload, ['colorId' => 1]),
+            'condition missing' => array_diff_key($payload, ['condition' => 1]),
+            'price missing' => array_diff_key($payload, ['price' => 1]),
+            'description empty' => [...$payload, 'description' => '   '],
+            'price negative' => [...$payload, 'price' => -1],
+            'price above maximum' => [...$payload, 'price' => 100_000_001],
+            'condition invalid' => [...$payload, 'condition' => 'broken'],
+            'attribute of other product type' => $withSecond(
                 ['productAttributeId' => $this->idOf($k['other']), 'value' => 'x'],
             ),
-            'text bei ganzzahl' => [
+            'text for integer' => [
                 ...$payload,
                 'attributeValues' => [['productAttributeId' => $storage, 'value' => '256']],
             ],
-            'pflicht fehlt' => [...$payload, 'attributeValues' => [['productAttributeId' => $code, 'value' => 'x']]],
-            'leerer text' => $withSecond(['productAttributeId' => $code, 'value' => '   ']),
-            'wert über int32' => [
+            'required attribute missing' => [
+                ...$payload,
+                'attributeValues' => [['productAttributeId' => $code, 'value' => 'x']],
+            ],
+            'empty text' => $withSecond(['productAttributeId' => $code, 'value' => '   ']),
+            'value above int32' => [
                 ...$payload,
                 'attributeValues' => [['productAttributeId' => $storage, 'value' => 2147483648]],
             ],
-            'wert unter int32' => [
+            'value below int32' => [
                 ...$payload,
                 'attributeValues' => [['productAttributeId' => $storage, 'value' => -2147483649]],
             ],
-            'eigenschaft unbekannt' => $withSecond(['productAttributeId' => Uuid::v7()->toRfc4122(), 'value' => 'x']),
-            'eigenschaft gelöscht' => $withSecond(['productAttributeId' => $this->idOf($k['deleted']), 'value' => 'x']),
-            'eigenschaft doppelt' => $withSecond(['productAttributeId' => $storage, 'value' => 128]),
-            'farbe gelöscht' => [...$payload, 'colorId' => $this->idOf($k['deletedColor'])],
-            'farbe unbekannt' => [...$payload, 'colorId' => Uuid::v7()->toRfc4122()],
-            'version gelöscht' => [...$payload, 'productVersionId' => $this->idOf($k['deletedVersion'])],
-            'modell gelöscht' => $this->withDeletedModel($payload, $k),
-            'revision bei post' => [...$payload, 'revision' => 1],
-            'unbekanntes feld' => [...$payload, 'foo' => 'bar'],
-            default => throw new \InvalidArgumentException('Unbekannter Fall: ' . $scenario),
+            'attribute unknown' => $withSecond(['productAttributeId' => Uuid::v7()->toRfc4122(), 'value' => 'x']),
+            'attribute deleted' => $withSecond(['productAttributeId' => $this->idOf($k['deleted']), 'value' => 'x']),
+            'attribute duplicate' => $withSecond(['productAttributeId' => $storage, 'value' => 128]),
+            'color deleted' => [...$payload, 'colorId' => $this->idOf($k['deletedColor'])],
+            'color unknown' => [...$payload, 'colorId' => Uuid::v7()->toRfc4122()],
+            'version deleted' => [...$payload, 'productVersionId' => $this->idOf($k['deletedVersion'])],
+            'model deleted' => $this->withDeletedModel($payload, $k),
+            'revision on create' => [...$payload, 'revision' => 1],
+            'unknown field' => [...$payload, 'foo' => 'bar'],
+            default => throw new \InvalidArgumentException('Unknown scenario: ' . $scenario),
         };
     }
 

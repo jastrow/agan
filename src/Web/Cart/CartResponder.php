@@ -36,7 +36,7 @@ final readonly class CartResponder
         }
 
         if ($request->getPreferredFormat() === TurboBundle::STREAM_FORMAT) {
-            $response = new Response($this->twig->render(name: 'web/warenkorb/aktion.stream.html.twig', context: [
+            $response = new Response($this->twig->render(name: 'web/cart/action.stream.html.twig', context: [
                 'message' => $message,
                 'content' => $content,
             ]));

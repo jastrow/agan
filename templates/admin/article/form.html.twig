@@ -9,15 +9,15 @@
     {% endif %}
     {{ form_start(form) }}
         {{ form_errors(form) }}
-        {{ form_row(form.version) }}
-        {{ form_row(form.farbeId) }}
-        {{ form_row(form.zustand) }}
-        {{ form_row(form.preis) }}
-        {{ form_row(form.beschreibung) }}
-        {% if form.eigenschaftswerte|length > 0 %}
+        {{ form_row(form.productVersion) }}
+        {{ form_row(form.colorId) }}
+        {{ form_row(form.condition) }}
+        {{ form_row(form.price) }}
+        {{ form_row(form.description) }}
+        {% if form.attributeValues|length > 0 %}
             <h2 class="fs-5">Eigenschaften</h2>
-            {{ form_errors(form.eigenschaftswerte) }}
-            {{ form_widget(form.eigenschaftswerte) }}
+            {{ form_errors(form.attributeValues) }}
+            {{ form_widget(form.attributeValues) }}
         {% endif %}
         {{ form_rest(form) }}
         <button type="submit" class="btn btn-primary">Speichern</button>

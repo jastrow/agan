@@ -18,28 +18,28 @@ final class AccountCest
             'lastName' => 'Musterfrau',
         ]);
 
-        // Protected page redirects to login, then back to /konto
-        $I->amOnPage('/konto');
+        // Protected page redirects to login, then back to /account
+        $I->amOnPage('/account');
         $I->waitForElement('#_username', 10);
         $this->login($I, $email);
-        $I->seeCurrentUrlEquals('/konto');
+        $I->seeCurrentUrlEquals('/account');
         $I->see('Mein Konto', 'h1');
 
         // Change profile
         $I->click('Profil ändern');
-        $I->waitForElement('#profil_firstName', 10);
-        $I->fillField('profil[firstName]', 'Neuername');
-        $I->click('button[type=submit]', 'form[name=profil]');
+        $I->waitForElement('#profile_firstName', 10);
+        $I->fillField('profile[firstName]', 'Neuername');
+        $I->click('button[type=submit]', 'form[name=profile]');
         $I->waitForText('Neuername', 10, 'nav');
         $I->see('Neuername', 'nav');
 
         // Delete account
-        $I->amOnPage('/konto');
+        $I->amOnPage('/account');
         $I->click('Konto löschen');
-        $I->waitForElement('#konto_loeschen_currentPassword', 10);
-        $I->fillField('konto_loeschen[currentPassword]', CustomerFactory::PASSWORD);
-        $I->checkOption('konto_loeschen[bestaetigung]');
-        $I->click('button[type=submit]', 'form[name=konto_loeschen]');
+        $I->waitForElement('#delete_account_currentPassword', 10);
+        $I->fillField('delete_account[currentPassword]', CustomerFactory::PASSWORD);
+        $I->checkOption('delete_account[confirmed]');
+        $I->click('button[type=submit]', 'form[name=delete_account]');
         $I->waitForText('Konto gelöscht', 10);
         $I->seeCurrentUrlEquals('/');
         $I->see('Login', 'nav');

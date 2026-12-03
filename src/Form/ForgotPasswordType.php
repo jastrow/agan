@@ -15,12 +15,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class ForgotPasswordType extends AbstractType
 {
-    /** HTML names and IDs of the fields (e.g. `passwort_vergessen[email]`) stay stable. */
-    public function getBlockPrefix(): string
-    {
-        return 'passwort_vergessen';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add(child: 'email', type: EmailType::class, options: [

@@ -4,7 +4,7 @@
 
 {% block body %}
     {% set orderInProgress = order_in_progress() %}
-    <turbo-frame id="tauschen-{{ id }}">
+    <turbo-frame id="swap-{{ id }}">
         <h2 class="fs-5">Varianten zu {{ article.manufacturer.name }} {{ article.productModel.name }} {{ article.productVersion.name }} ({{ article.color.name }})</h2>
         <a href="{{ path('web_cart') }}" data-turbo-frame="_top" class="d-inline-block mb-2">Abbrechen</a>
         {% if articles is empty %}
@@ -17,7 +17,7 @@
                         <div class="d-flex justify-content-between align-items-start gap-3">
                             <div>
                                 <div>{{ article.color.name }}, {{ article.condition.label }}</div>
-                                {{ include('web/shop/_eigenschaftswerte.html.twig', {article: article}, with_context = false) }}
+                                {{ include('web/shop/_attribute_values.html.twig', {article: article}, with_context = false) }}
                                 {% if article_reserved(article) %}<span class="badge text-bg-warning">reserviert</span>{% endif %}
                             </div>
                             <div class="text-end">
@@ -25,7 +25,7 @@
                                 {% if orderInProgress %}
                                     <span class="text-body-secondary small">Gesperrt (Bestellung läuft)</span>
                                 {% else %}
-                                    <form method="post" data-turbo-frame="_top" action="{{ path('web_cart_swap', {alt: id, neu: replacement}) }}">
+                                    <form method="post" data-turbo-frame="_top" action="{{ path('web_cart_swap', {current: id, replacement: replacement}) }}">
                                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('cart') }}" data-controller="csrf-protection">
                                         <button type="submit" class="btn btn-primary btn-sm" aria-label="Tauschen: {{ article.manufacturer.name }} {{ article.productModel.name }} {{ article.productVersion.name }} {{ article.color.name }}">Tauschen</button>
                                     </form>

@@ -33,17 +33,17 @@ final class CancelOrderTest extends WebTestCase
 
         $this->cancel($client);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Die Bestellung wurde abgebrochen.');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Die Bestellung wurde abgebrochen.');
         foreach ([$a, $b] as $article) {
             self::assertNull($this->lockedBy($article->getId()->toRfc4122()));
         }
         self::assertSame(OrderStatus::Canceled, $this->orders()[0]->getStatus());
         self::assertCount(2, $this->guestCartArticleIds($client));
 
-        $client->request('GET', '/bestellung');
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        $client->request('GET', '/order');
+        self::assertResponseRedirects('http://localhost/cart', 303);
     }
 
     public function testCancelingTwiceIsIdempotentWithMessage(): void
@@ -55,9 +55,9 @@ final class CancelOrderTest extends WebTestCase
 
         $this->cancel($client);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-info', 'Es läuft keine Bestellung.');
+        self::assertSelectorTextContains('#flash-messages .alert-info', 'Es läuft keine Bestellung.');
         self::assertSame(OrderStatus::Canceled, $this->orders()[0]->getStatus());
     }
 
@@ -71,9 +71,9 @@ final class CancelOrderTest extends WebTestCase
         self::mockTime('2026-06-15 11:01:00');
         $this->cancel($client);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Die Bestellung wurde abgebrochen.');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Die Bestellung wurde abgebrochen.');
         self::assertSame(OrderStatus::Canceled, $this->orders()[0]->getStatus());
         self::assertNull($this->lockedBy($article->getId()->toRfc4122()));
     }
@@ -85,9 +85,9 @@ final class CancelOrderTest extends WebTestCase
 
         $this->cancel($client);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-info', 'Es läuft keine Bestellung.');
+        self::assertSelectorTextContains('#flash-messages .alert-info', 'Es läuft keine Bestellung.');
     }
 
     public function testOverviewContainsCancelFormWithConfirmation(): void
@@ -96,9 +96,9 @@ final class CancelOrderTest extends WebTestCase
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
         $this->startOrder($client);
 
-        $client->request('GET', '/bestellung');
+        $client->request('GET', '/order');
 
-        self::assertSelectorExists('form[action="/bestellung/abbrechen"][data-turbo-confirm]');
+        self::assertSelectorExists('form[action="/order/cancel"][data-turbo-confirm]');
     }
 
     public function testWithoutCsrfTokenIs403(): void
@@ -108,7 +108,7 @@ final class CancelOrderTest extends WebTestCase
         $this->fillGuestCart($client, [$article]);
         $this->startOrder($client);
 
-        $client->request('POST', '/bestellung/abbrechen', ['_csrf_token' => 'falsch'], server: [
+        $client->request('POST', '/order/cancel', ['_csrf_token' => 'falsch'], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
 
@@ -118,20 +118,20 @@ final class CancelOrderTest extends WebTestCase
 
     private function startOrder(KernelBrowser $client): void
     {
-        $crawler = $client->request('GET', '/warenkorb');
-        $client->submit($crawler->filter('form.bestellen')->form());
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        $crawler = $client->request('GET', '/cart');
+        $client->submit($crawler->filter('form.order')->form());
+        self::assertResponseRedirects('http://localhost/order', 303);
     }
 
     private function cancel(KernelBrowser $client): void
     {
-        $crawler = $client->request('GET', '/warenkorb');
+        $crawler = $client->request('GET', '/cart');
         if ($crawler->filter('input[name="_csrf_token"]')->count() === 0) {
             // With a running order the cart has no forms anymore; the overview provides the token.
-            $crawler = $client->request('GET', '/bestellung');
+            $crawler = $client->request('GET', '/order');
         }
         $token = (string) $crawler->filter('input[name="_csrf_token"]')->first()->attr('value');
-        $client->request('POST', '/bestellung/abbrechen', ['_csrf_token' => $token], server: [
+        $client->request('POST', '/order/cancel', ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
     }

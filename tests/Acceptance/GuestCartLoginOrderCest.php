@@ -15,8 +15,8 @@ final class GuestCartLoginOrderCest
         $email = 'acceptance-' . bin2hex(random_bytes(6)) . '@example.test';
         CustomerFactory::new()->verified()->create(['email' => $email]);
         $article = ArticleFactory::createOne();
-        $selector = '#ware-' . $article->getId()->toRfc4122();
-        $badge = '#warenkorb-badge .badge';
+        $selector = '#article-' . $article->getId()->toRfc4122();
+        $badge = '#cart-badge .badge';
 
         // Guest puts an article into the cart (Turbo Stream updates the badge)
         $I->amOnPage('/');
@@ -31,11 +31,11 @@ final class GuestCartLoginOrderCest
         $I->waitForElement('nav form[action="/logout"]', 10);
         $I->waitForText('1', 10, $badge);
 
-        $I->amOnPage('/warenkorb');
+        $I->amOnPage('/cart');
         $I->see($article->getManufacturer()->getName());
 
         // Start the order and complete it bindingly
-        $I->click('Bestellen', 'form.bestellen');
+        $I->click('Bestellen', 'form.order');
         $I->waitForText('Gesperrt bis', 10);
         $I->click('Verbindlich bestellen');
         $I->waitForText('Bestellung abgeschlossen', 10, 'h1');

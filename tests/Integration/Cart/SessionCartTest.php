@@ -97,7 +97,7 @@ final class SessionCartTest extends KernelTestCase
 
         try {
             $this->cart()->add($further->getId());
-            self::fail('WarenkorbVoll erwartet.');
+            self::fail('CartFull erwartet.');
         } catch (CartFull) {
             self::assertCount(50, $this->cart()->items());
         }

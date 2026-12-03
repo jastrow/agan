@@ -24,7 +24,7 @@ final class AccountDeleteTest extends WebTestCase
         $this->createCustomer();
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto/loeschen');
+        $client->request('GET', '/account/delete');
 
         self::assertResponseStatusCodeSame(200);
         self::assertSelectorExists('main button.btn-danger');
@@ -76,9 +76,9 @@ final class AccountDeleteTest extends WebTestCase
         $this->createCustomer();
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('POST', '/konto/loeschen', ['konto_loeschen' => [
+        $client->request('POST', '/account/delete', ['delete_account' => [
             'currentPassword' => CustomerFactory::PASSWORD,
-            'bestaetigung' => '1',
+            'confirmed' => '1',
         ]]);
 
         self::assertResponseStatusCodeSame(422);
@@ -97,7 +97,7 @@ final class AccountDeleteTest extends WebTestCase
         self::assertResponseRedirects('/');
         self::assertTrue($this->customer()->isDeleted());
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', 'Konto gelöscht.');
+        self::assertSelectorTextContains('#flash-messages', 'Konto gelöscht.');
         self::assertSelectorExists('a.nav-link[href^="/login"]');
     }
 
@@ -126,7 +126,7 @@ final class AccountDeleteTest extends WebTestCase
         $this->customerLogin($client, 'max@example.com');
         $this->delete($client);
 
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
         self::assertResponseRedirects('http://localhost/login');
     }
@@ -158,7 +158,7 @@ final class AccountDeleteTest extends WebTestCase
         foreach ($firstSession as $cookie) {
             $client->getCookieJar()->set($cookie);
         }
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
         self::assertResponseRedirects('http://localhost/login');
     }
@@ -173,7 +173,7 @@ final class AccountDeleteTest extends WebTestCase
         $client->restart();
         $client->getCookieJar()->set($cookie);
 
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
         self::assertResponseRedirects('http://localhost/login');
     }
@@ -183,11 +183,11 @@ final class AccountDeleteTest extends WebTestCase
         string $password = CustomerFactory::PASSWORD,
         bool $confirmed = true,
     ): void {
-        $client->request('GET', '/konto/loeschen');
-        $values = ['konto_loeschen[currentPassword]' => $password];
+        $client->request('GET', '/account/delete');
+        $values = ['delete_account[currentPassword]' => $password];
         $form = $client->getCrawler()->selectButton('Konto endgültig löschen')->form($values);
         if ($confirmed) {
-            $field = $form['konto_loeschen[bestaetigung]'];
+            $field = $form['delete_account[confirmed]'];
             \assert($field instanceof ChoiceFormField);
             $field->tick();
         }

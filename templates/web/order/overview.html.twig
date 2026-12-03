@@ -7,11 +7,11 @@
 {% block body %}
     <h1>Bestellung</h1>
     <p class="text-body-secondary">Nur Demo: keine Zahlung, keine Bestätigungsmail. Der Warenkorb ist gesperrt, bis die Bestellung abgeschlossen oder abgebrochen wird.</p>
-    <p id="bestellung-gesperrt-bis">Gesperrt bis: <strong>{{ order.expiresAt|date('d.m.Y H:i') }}</strong> Uhr</p>
+    <p id="order-reserved-until">Gesperrt bis: <strong>{{ order.expiresAt|date('d.m.Y H:i') }}</strong> Uhr</p>
     <ul class="list-group mb-3">
         {% for item in order.items %}
             {% set article = item.article %}
-            <li class="list-group-item" id="position-{{ article.id.toRfc4122 }}">
+            <li class="list-group-item" id="item-{{ article.id.toRfc4122 }}">
                 <strong>{{ article.manufacturer.name }} {{ article.productModel.name }} {{ article.productVersion.name }}</strong>
                 <div>{{ article.color.name }}, {{ article.condition.label }}</div>
                 <div>Warenkorb-Preis: {{ item.cartPrice|price }}</div>
@@ -22,7 +22,7 @@
             </li>
         {% endfor %}
     </ul>
-    <div id="bestellung-summe" class="fs-5 mb-3">Summe: <strong>{{ order.total|price }}</strong></div>
+    <div id="order-total" class="fs-5 mb-3">Summe: <strong>{{ order.total|price }}</strong></div>
     <form method="post" action="{{ path('web_order_complete') }}" class="d-inline">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('order') }}" data-controller="csrf-protection">
         <button type="submit" class="btn btn-primary">Verbindlich bestellen</button>

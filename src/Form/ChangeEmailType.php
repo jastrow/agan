@@ -18,12 +18,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class ChangeEmailType extends AbstractType
 {
-    /** HTML names and IDs of the fields (e.g. `email_aendern[email]`) stay stable. */
-    public function getBlockPrefix(): string
-    {
-        return 'email_aendern';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder

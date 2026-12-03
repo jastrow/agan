@@ -31,7 +31,7 @@ final class StartOrderTest extends WebTestCase
 
         $this->startOrder($client);
 
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        self::assertResponseRedirects('http://localhost/order', 303);
         $order = $this->orders()[0];
         foreach ([$a, $b] as $article) {
             $row = $this->articleRow($article->getId()->toRfc4122());
@@ -47,9 +47,9 @@ final class StartOrderTest extends WebTestCase
 
         $this->startOrder($client);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'Der Warenkorb ist leer.');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', 'Der Warenkorb ist leer.');
         self::assertCount(0, $this->orders());
     }
 
@@ -64,10 +64,10 @@ final class StartOrderTest extends WebTestCase
 
         $this->startOrder($client);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-danger',
+            '#flash-messages .alert-danger',
             'Nicht bestellbar: ' . $name . ' (verkauft)',
         );
         self::assertNull($this->articleRow($free->getId()->toRfc4122())['reserved_by_id']);
@@ -83,7 +83,7 @@ final class StartOrderTest extends WebTestCase
         $this->startOrder($client);
 
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-danger', '(reserviert)');
+        self::assertSelectorTextContains('#flash-messages .alert-danger', '(reserviert)');
     }
 
     public function testStartWithOrderInProgressCreatesNoNewOne(): void
@@ -95,7 +95,7 @@ final class StartOrderTest extends WebTestCase
 
         $this->startOrder($client);
 
-        self::assertResponseRedirects('http://localhost/bestellung', 303);
+        self::assertResponseRedirects('http://localhost/order', 303);
         $all = $this->orders();
         self::assertCount(1, $all);
         self::assertSame($first, $all[0]->getId()->toRfc4122());
@@ -106,7 +106,7 @@ final class StartOrderTest extends WebTestCase
         $client = static::createClient();
         $this->fillGuestCart($client, [ArticleFactory::createOne()]);
 
-        $client->request('POST', '/bestellung/starten', ['_csrf_token' => 'falsch'], server: [
+        $client->request('POST', '/order/start', ['_csrf_token' => 'falsch'], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
 
@@ -121,7 +121,7 @@ final class StartOrderTest extends WebTestCase
         $this->fillGuestCart($client, []);
         for ($i = 0; $i < 5; ++$i) {
             $this->startOrder($client);
-            self::assertResponseRedirects('http://localhost/warenkorb', 303);
+            self::assertResponseRedirects('http://localhost/cart', 303);
         }
 
         $this->startOrder($client);
@@ -138,10 +138,10 @@ final class StartOrderTest extends WebTestCase
         $crawler = $client->request('GET', '/');
         if ($crawler->filter('input[name="_csrf_token"]')->count() === 0) {
             // With a running order the shop forms are disabled; the overview provides a token.
-            $crawler = $client->request('GET', '/bestellung');
+            $crawler = $client->request('GET', '/order');
         }
         $token = (string) $crawler->filter('input[name="_csrf_token"]')->first()->attr('value');
-        $client->request('POST', '/bestellung/starten', ['_csrf_token' => $token], server: [
+        $client->request('POST', '/order/start', ['_csrf_token' => $token], server: [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
     }

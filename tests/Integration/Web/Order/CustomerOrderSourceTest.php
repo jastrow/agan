@@ -76,7 +76,7 @@ final class CustomerOrderSourceTest extends KernelTestCase
     public function testThrottleKeyIsCustomerKey(): void
     {
         $customer = CustomerFactory::createOne();
-        $request = Request::create('/bestellung/starten', 'POST', server: ['REMOTE_ADDR' => '203.0.113.7']);
+        $request = Request::create('/order/start', 'POST', server: ['REMOTE_ADDR' => '203.0.113.7']);
 
         self::assertSame(
             OrderThrottle::keyForCustomer($customer),

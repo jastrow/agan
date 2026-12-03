@@ -26,9 +26,9 @@ final class ArticleDeleteTest extends WebTestCase
 
         $this->deleteViaList($client, $article);
 
-        self::assertResponseRedirects('/admin/waren', 303);
+        self::assertResponseRedirects('/admin/articles', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Ware gelöscht.');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Ware gelöscht.');
         $this->entityManager()->clear();
         self::assertNotNull($this->entityManager()->find(Article::class, $article->getId())?->getDeletedAt());
     }
@@ -37,7 +37,7 @@ final class ArticleDeleteTest extends WebTestCase
     {
         $client = $this->admin();
         $article = ArticleFactory::createOne();
-        $client->request('GET', '/admin/waren');
+        $client->request('GET', '/admin/articles');
 
         $client->request('POST', $this->url($article));
 
@@ -49,7 +49,7 @@ final class ArticleDeleteTest extends WebTestCase
     {
         $client = $this->admin();
         $article = ArticleFactory::createOne();
-        $client->request('GET', '/admin/waren');
+        $client->request('GET', '/admin/articles');
 
         $client->request('POST', $this->url($article), ['_csrf_token' => 'falsch']);
 
@@ -91,10 +91,10 @@ final class ArticleDeleteTest extends WebTestCase
 
         $this->deleteViaList($client, $article);
 
-        self::assertResponseRedirects('/admin/waren', 303);
+        self::assertResponseRedirects('/admin/articles', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-danger', 'reserviert');
-        self::assertSelectorTextContains('#flash-meldungen .alert-danger', '15.06.2026 10:30');
+        self::assertSelectorTextContains('#flash-messages .alert-danger', 'reserviert');
+        self::assertSelectorTextContains('#flash-messages .alert-danger', '15.06.2026 10:30');
         self::assertNull($this->deletedAt($article));
     }
 
@@ -106,10 +106,10 @@ final class ArticleDeleteTest extends WebTestCase
 
         $client->request('POST', $this->url($article), ['_csrf_token' => $token]);
 
-        self::assertResponseRedirects('/admin/waren', 303);
+        self::assertResponseRedirects('/admin/articles', 303);
         $client->followRedirect();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-danger',
+            '#flash-messages .alert-danger',
             'Verkaufte Waren können nicht gelöscht werden.',
         );
         self::assertNull($this->deletedAt($article));
@@ -130,21 +130,21 @@ final class ArticleDeleteTest extends WebTestCase
     private function tokenFromList(KernelBrowser $client): string
     {
         ArticleFactory::createOne();
-        $crawler = $client->request('GET', '/admin/waren');
+        $crawler = $client->request('GET', '/admin/articles');
 
         return (string) $crawler->filter('.modal input[name="_csrf_token"]')->first()->attr('value');
     }
 
     private function deleteViaList(KernelBrowser $client, Article $article): void
     {
-        $crawler = $client->request('GET', '/admin/waren');
-        $form = $crawler->filter(sprintf('#loeschen-%s form', $article->getId()->toRfc4122()))->form();
+        $crawler = $client->request('GET', '/admin/articles');
+        $form = $crawler->filter(sprintf('#delete-%s form', $article->getId()->toRfc4122()))->form();
         $client->submit($form);
     }
 
     private function url(Article $article): string
     {
-        return '/admin/waren/' . $article->getId()->toRfc4122() . '/loeschen';
+        return '/admin/articles/' . $article->getId()->toRfc4122() . '/delete';
     }
 
     private function deletedAt(Article $article): ?\DateTimeImmutable

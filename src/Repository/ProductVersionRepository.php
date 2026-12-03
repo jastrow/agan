@@ -43,7 +43,11 @@ final class ProductVersionRepository extends ServiceEntityRepository implements 
         $query = $this->sortedQuery(false);
 
         if ($productModel !== null) {
-            $query->andWhere('m.id = :modell')->setParameter(key: 'modell', value: $productModel, type: UuidType::NAME);
+            $query->andWhere('m.id = :productModel')->setParameter(
+                key: 'productModel',
+                value: $productModel,
+                type: UuidType::NAME,
+            );
         }
 
         /** @var ResultPage<ProductVersion> */

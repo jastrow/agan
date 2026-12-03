@@ -64,7 +64,7 @@ final class AdminLoginTest extends WebTestCase
         $wrongPasswordResponse = $client->getResponse();
 
         $client->jsonRequest('POST', self::ADMIN_LOGIN_URI, [
-            'username' => 'unbekannt',
+            'username' => 'unknown',
             'password' => AdminCredentials::PASSWORD,
         ]);
 

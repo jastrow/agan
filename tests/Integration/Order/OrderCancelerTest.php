@@ -96,7 +96,7 @@ final class OrderCancelerTest extends KernelTestCase
 
         try {
             $this->canceler()->cancel(Buyer::customer(CustomerFactory::createOne()), $order->getId());
-            self::fail('BestellungNichtGefunden erwartet.');
+            self::fail('OrderNotFound erwartet.');
         } catch (OrderNotFound) {
             self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertSame($order->getId()->toRfc4122(), $this->articleRow($article)['reserved_by_id']);
@@ -110,7 +110,7 @@ final class OrderCancelerTest extends KernelTestCase
 
         try {
             $this->canceler()->cancel(Buyer::customer(CustomerFactory::createOne()), $order->getId());
-            self::fail('BestellungNichtGefunden erwartet.');
+            self::fail('OrderNotFound erwartet.');
         } catch (OrderNotFound) {
             self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertSame($order->getId()->toRfc4122(), $this->articleRow($article)['reserved_by_id']);

@@ -4,7 +4,7 @@
 
 {% block body %}
     {% set orderInProgress = order_in_progress() %}
-    <div id="ware-detail">
+    <div id="article-detail">
         <h1>{{ article.manufacturer.name }} {{ article.productModel.name }} {{ article.productVersion.name }}</h1>
         {% if article_reserved(article) %}<span class="badge text-bg-warning mb-2">reserviert</span>{% endif %}
         <dl class="row">
@@ -14,11 +14,11 @@
             <dt class="col-sm-3">Farbe</dt><dd class="col-sm-9">{{ article.color.name }}</dd>
             <dt class="col-sm-3">Zustand</dt><dd class="col-sm-9">{{ article.condition.label }}</dd>
             <dt class="col-sm-3">Eigenschaften</dt>
-            <dd class="col-sm-9">{{ include('web/shop/_eigenschaftswerte.html.twig', {article: article}, with_context = false) }}</dd>
+            <dd class="col-sm-9">{{ include('web/shop/_attribute_values.html.twig', {article: article}, with_context = false) }}</dd>
             <dt class="col-sm-3">Beschreibung</dt><dd class="col-sm-9">{{ article.description }}</dd>
             <dt class="col-sm-3">Preis</dt><dd class="col-sm-9">{{ article.price|price }}</dd>
         </dl>
-        {{ include('web/shop/_in_warenkorb.html.twig', {article: article, orderInProgress: orderInProgress}, with_context = false) }}
+        {{ include('web/shop/_add_to_cart.html.twig', {article: article, orderInProgress: orderInProgress}, with_context = false) }}
         {% if orderInProgress %}<p class="text-warning-emphasis mt-2">Der Warenkorb ist gesperrt, solange eine Bestellung läuft.</p>{% endif %}
         <p class="mt-3"><a href="{{ path('web_shop') }}">Zurück zum Shop</a></p>
     </div>

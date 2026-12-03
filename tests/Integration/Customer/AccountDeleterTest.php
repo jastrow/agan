@@ -27,8 +27,8 @@ final class AccountDeleterTest extends KernelTestCase
 
         $this->deleter()->delete($customer);
 
-        self::assertSame(0, $this->countRows('warenkorbposition', $customer));
-        self::assertSame(1, $this->countRows('warenkorb', $customer));
+        self::assertSame(0, $this->countCartItems($customer));
+        self::assertSame(1, $this->countCarts($customer));
     }
 
     public function testForeignCartStaysUntouched(): void
@@ -40,7 +40,7 @@ final class AccountDeleterTest extends KernelTestCase
 
         $this->deleter()->delete($customer);
 
-        self::assertSame(1, $this->countRows('warenkorbposition', $otherCustomer));
+        self::assertSame(1, $this->countCartItems($otherCustomer));
     }
 
     public function testSoftDeleteCancelsInProgressOrderAndReleasesReservations(): void
@@ -88,13 +88,22 @@ final class AccountDeleterTest extends KernelTestCase
         return self::getContainer()->get(AccountDeleter::class);
     }
 
-    private function countRows(string $table, Customer $customer): int
+    private function countCarts(Customer $customer): int
+    {
+        return $this->countRows('SELECT COUNT(*) FROM cart WHERE customer_id = ?', $customer);
+    }
+
+    private function countCartItems(Customer $customer): int
+    {
+        return $this->countRows(
+            'SELECT COUNT(*) FROM cart_item ci JOIN cart c ON c.id = ci.cart_id WHERE c.customer_id = ?',
+            $customer,
+        );
+    }
+
+    private function countRows(string $sql, Customer $customer): int
     {
         $connection = self::getContainer()->get(Connection::class);
-        $sql = $table === 'warenkorb'
-            ? 'SELECT COUNT(*) FROM cart WHERE customer_id = ?'
-            : 'SELECT COUNT(*) FROM cart_item p JOIN cart k ON k.id = p.cart_id '
-                . 'WHERE k.customer_id = ?';
 
         return (int) $connection->fetchOne($sql, [$customer->getId()->toRfc4122()]);
     }

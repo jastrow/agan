@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Web\Customer;
 
-/** Checks the redirect target after login (`?ziel=`): only relative paths of the own application (no open redirect). */
+/** Checks the redirect target after login (`?target=`): only relative paths of the own application (no open redirect). */
 final class LoginTarget
 {
     private const array EXCLUDED_PATHS = ['/login', '/logout'];

@@ -15,12 +15,12 @@ final class CustomerRegistrationTest extends KernelTestCase
 {
     public function testActiveEmailThrowsEmailAlreadyTaken(): void
     {
-        CustomerFactory::createOne(['email' => 'vergeben@example.com']);
+        CustomerFactory::createOne(['email' => 'taken@example.com']);
 
         $this->expectException(EmailAlreadyTaken::class);
 
         self::getContainer()->get(CustomerRegistration::class)->register(new RegistrationInput(
-            'vergeben@example.com',
+            'taken@example.com',
             'Sicheres-Passwort-2026!',
             Salutation::from('mr'),
             'Max',

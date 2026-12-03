@@ -28,12 +28,6 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 final class ArticleType extends AbstractType
 {
-    /** HTML names and IDs of the fields (e.g. `ware[email]`) stay stable. */
-    public function getBlockPrefix(): string
-    {
-        return 'ware';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         /** @var string $versionLabel */
@@ -46,30 +40,27 @@ final class ArticleType extends AbstractType
         $productAttributes = $options['attributes'];
 
         $builder
-            ->add(child: 'version', type: ChoiceType::class, options: [
+            ->add(child: 'productVersion', type: ChoiceType::class, options: [
                 'label' => 'Version',
                 'mapped' => false,
                 'disabled' => true,
                 'choices' => [$versionLabel => $versionId],
                 'data' => $versionId,
             ])
-            ->add(child: 'farbeId', type: ChoiceType::class, options: [
-                'property_path' => 'colorId',
+            ->add(child: 'colorId', type: ChoiceType::class, options: [
                 'label' => 'Farbe',
                 'choices' => $colors,
                 'placeholder' => 'Bitte wählen',
                 'invalid_message' => 'Bitte eine gültige Farbe wählen.',
             ])
-            ->add(child: 'zustand', type: EnumType::class, options: [
-                'property_path' => 'condition',
+            ->add(child: 'condition', type: EnumType::class, options: [
                 'label' => 'Zustand',
                 'class' => ArticleCondition::class,
                 'choice_label' => static fn (ArticleCondition $condition): string => $condition->label(),
                 'placeholder' => 'Bitte wählen',
                 'invalid_message' => 'Bitte einen gültigen Zustand wählen.',
             ])
-            ->add(child: 'preis', type: MoneyType::class, options: [
-                'property_path' => 'price',
+            ->add(child: 'price', type: MoneyType::class, options: [
                 'label' => 'Preis',
                 'currency' => 'EUR',
                 'divisor' => 100,
@@ -77,8 +68,7 @@ final class ArticleType extends AbstractType
                 'html5' => true,
                 'invalid_message' => 'Bitte einen gültigen Betrag eingeben, z. B. 12.50.',
             ])
-            ->add(child: 'beschreibung', type: TextareaType::class, options: [
-                'property_path' => 'description',
+            ->add(child: 'description', type: TextareaType::class, options: [
                 'label' => 'Beschreibung',
                 'empty_data' => '',
                 'attr' => ['rows' => 5],
@@ -115,8 +105,7 @@ final class ArticleType extends AbstractType
      */
     private function attributeValues(FormBuilderInterface $builder, array $productAttributes): FormBuilderInterface
     {
-        $values = $builder->create(name: 'eigenschaftswerte', type: FormType::class, options: [
-            'property_path' => 'attributeValues',
+        $values = $builder->create(name: 'attributeValues', type: FormType::class, options: [
             'compound' => true,
             'data_class' => null,
             'error_bubbling' => false,

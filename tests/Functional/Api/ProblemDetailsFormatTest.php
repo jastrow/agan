@@ -79,7 +79,7 @@ final class ProblemDetailsFormatTest extends WebTestCase
                 // Rate limiter state lives in the kernel's ArrayAdapter; a reboot would discard it.
                 $client->disableReboot();
                 for ($attempt = 1; $attempt <= 4; ++$attempt) {
-                    $client->jsonRequest('POST', self::RESEND_URI, ['email' => 'unbekannt@example.com']);
+                    $client->jsonRequest('POST', self::RESEND_URI, ['email' => 'unknown@example.com']);
                 }
             },
         ];

@@ -9,7 +9,7 @@
         <p class="text-warning-emphasis">Der Warenkorb ist gesperrt, solange eine Bestellung läuft.</p>
     {% endif %}
 
-    <nav id="shop-sortierung" class="nav nav-pills mb-3" aria-label="Sortierung">
+    <nav id="shop-sorting" class="nav nav-pills mb-3" aria-label="Sortierung">
         {% for option in sortings %}
             <a class="nav-link{{ option == sorting ? ' active' }}"{% if option == sorting %} aria-current="page"{% endif %} href="{{ path('web_shop', {sort: option.value}) }}">{{ option.label }}</a>
         {% endfor %}
@@ -21,7 +21,7 @@
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-3">
             {% for article in articles %}
                 {% set id = article.id.toRfc4122 %}
-                <div class="col" id="ware-{{ id }}">
+                <div class="col" id="article-{{ id }}">
                     <div class="card h-100">
                         <div class="card-body">
                             <h2 class="card-title fs-5">{{ article.manufacturer.name }} {{ article.productModel.name }} {{ article.productVersion.name }}</h2>
@@ -30,7 +30,7 @@
                             {% if article_reserved(article) %}<span class="badge text-bg-warning mb-2">reserviert</span>{% endif %}
                             <div class="d-flex gap-2 align-items-center">
                                 <a href="{{ path('web_shop_detail', {id: id}) }}" class="btn btn-outline-secondary btn-sm">Details</a>
-                                {{ include('web/shop/_in_warenkorb.html.twig', {article: article, orderInProgress: orderInProgress}, with_context = false) }}
+                                {{ include('web/shop/_add_to_cart.html.twig', {article: article, orderInProgress: orderInProgress}, with_context = false) }}
                             </div>
                         </div>
                     </div>

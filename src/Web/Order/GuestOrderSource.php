@@ -58,6 +58,6 @@ final readonly class GuestOrderSource implements OrderSource
 
     public function throttleKey(Request $request): string
     {
-        return OrderThrottle::keyForIp($request->getClientIp() ?? 'unbekannt');
+        return OrderThrottle::keyForIp($request->getClientIp() ?? 'unknown');
     }
 }

@@ -12,12 +12,12 @@ final class ChangeEmailFormDataTest extends TestCase
     public function testToInputContainsOnlyEmailAndCurrentPassword(): void
     {
         $formData = new ChangeEmailFormData();
-        $formData->email = 'neu@example.com';
+        $formData->email = 'new@example.com';
         $formData->currentPassword = 'geheim';
 
         $input = $formData->toInput();
 
-        self::assertSame('neu@example.com', $input->email);
+        self::assertSame('new@example.com', $input->email);
         self::assertSame('geheim', $input->currentPassword);
         self::assertNull($input->salutation);
         self::assertNull($input->firstName);

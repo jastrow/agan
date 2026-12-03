@@ -19,14 +19,14 @@ final class AccountProfileTest extends WebTestCase
         $this->customer();
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto/profil');
+        $client->request('GET', '/account/profile');
 
         self::assertResponseStatusCodeSame(200);
-        self::assertInputValueSame('profil[firstName]', 'Max');
-        self::assertInputValueSame('profil[lastName]', 'Muster');
-        self::assertInputValueSame('profil[birthday]', '1990-05-17');
-        self::assertSelectorExists('select[name="profil[salutation]"] option[value="mr"][selected]');
-        self::assertSelectorNotExists('input[name="profil[email]"]');
+        self::assertInputValueSame('profile[firstName]', 'Max');
+        self::assertInputValueSame('profile[lastName]', 'Muster');
+        self::assertInputValueSame('profile[birthday]', '1990-05-17');
+        self::assertSelectorExists('select[name="profile[salutation]"] option[value="mr"][selected]');
+        self::assertSelectorNotExists('input[name="profile[email]"]');
     }
 
     public function testChangeProfileSavesAndRedirectsWithFlashToAccount(): void
@@ -35,18 +35,18 @@ final class AccountProfileTest extends WebTestCase
         $id = $this->customer()->getId();
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto/profil');
+        $client->request('GET', '/account/profile');
         $client->submitForm('Speichern', [
-            'profil[salutation]' => 'ms',
-            'profil[firstName]' => 'Erika',
-            'profil[lastName]' => 'Beispiel',
-            'profil[birthday]' => '1985-01-02',
+            'profile[salutation]' => 'ms',
+            'profile[firstName]' => 'Erika',
+            'profile[lastName]' => 'Beispiel',
+            'profile[birthday]' => '1985-01-02',
         ]);
 
         self::assertResponseStatusCodeSame(303);
-        self::assertResponseRedirects('/konto');
+        self::assertResponseRedirects('/account');
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', 'Profil gespeichert.');
+        self::assertSelectorTextContains('#flash-messages', 'Profil gespeichert.');
         $customer = self::getContainer()->get('doctrine')->getManager()->getRepository(Customer::class)->find($id);
         self::assertInstanceOf(Customer::class, $customer);
         self::assertSame('Erika', $customer->getFirstName());
@@ -62,8 +62,8 @@ final class AccountProfileTest extends WebTestCase
         $this->customer();
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto/profil');
-        $client->submitForm('Speichern', ['profil[firstName]' => '']);
+        $client->request('GET', '/account/profile');
+        $client->submitForm('Speichern', ['profile[firstName]' => '']);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'Vorname fehlt');
@@ -75,8 +75,9 @@ final class AccountProfileTest extends WebTestCase
         $this->customer();
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto/profil');
-        $client->submitForm('Speichern', ['profil[birthday]' => (new \DateTimeImmutable('-5 years'))->format('Y-m-d')]);
+        $client->request('GET', '/account/profile');
+        $birthday = (new \DateTimeImmutable('-5 years'))->format('Y-m-d');
+        $client->submitForm('Speichern', ['profile[birthday]' => $birthday]);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'Mindestalter 18 Jahre');
@@ -88,11 +89,11 @@ final class AccountProfileTest extends WebTestCase
         $this->customer();
         $this->customerLogin($client, 'max@example.com');
 
-        $crawler = $client->request('GET', '/konto/profil');
+        $crawler = $client->request('GET', '/account/profile');
         $form = $crawler->selectButton('Speichern')->form();
         $values = $form->getPhpValues();
-        $values['profil']['salutation'] = 'xyz';
-        $client->request('POST', '/konto/profil', $values);
+        $values['profile']['salutation'] = 'xyz';
+        $client->request('POST', '/account/profile', $values);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('main', 'Bitte eine gültige Anrede wählen.');
@@ -104,11 +105,11 @@ final class AccountProfileTest extends WebTestCase
         $id = $this->customer()->getId();
         $this->customerLogin($client, 'max@example.com');
 
-        $crawler = $client->request('GET', '/konto/profil');
+        $crawler = $client->request('GET', '/account/profile');
         $values = $crawler->selectButton('Speichern')->form()->getPhpValues();
-        $values['profil']['firstName'] = 'Hacker';
-        unset($values['profil']['_token']);
-        $client->request('POST', '/konto/profil', $values);
+        $values['profile']['firstName'] = 'Hacker';
+        unset($values['profile']['_token']);
+        $client->request('POST', '/account/profile', $values);
 
         self::assertResponseStatusCodeSame(422);
         $customer = self::getContainer()->get('doctrine')->getManager()->getRepository(Customer::class)->find($id);
@@ -122,8 +123,8 @@ final class AccountProfileTest extends WebTestCase
         $this->customer();
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto/profil');
-        $client->submitForm('Speichern', ['profil[firstName]' => 'Moritz']);
+        $client->request('GET', '/account/profile');
+        $client->submitForm('Speichern', ['profile[firstName]' => 'Moritz']);
         $client->followRedirect();
 
         self::assertSelectorTextContains('nav.navbar', 'Moritz Muster');

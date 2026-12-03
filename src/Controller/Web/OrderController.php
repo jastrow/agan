@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/bestellung')]
+#[Route('/order')]
 final class OrderController extends AbstractController
 {
     public function __construct(
@@ -33,7 +33,7 @@ final class OrderController extends AbstractController
     {
         $situation = $this->sourceSelector->getCurrent()->situation();
         if ($situation->stage === OrderStage::InProgress) {
-            return $this->render(view: 'web/bestellung/uebersicht.html.twig', parameters: [
+            return $this->render(view: 'web/order/overview.html.twig', parameters: [
                 'order' => $situation->order,
             ]);
         }
@@ -53,7 +53,7 @@ final class OrderController extends AbstractController
         );
     }
 
-    #[Route(path: '/starten', name: 'web_order_start', methods: ['POST'])]
+    #[Route(path: '/start', name: 'web_order_start', methods: ['POST'])]
     public function start(Request $request): Response
     {
         $this->assertCsrf($request);
@@ -61,7 +61,7 @@ final class OrderController extends AbstractController
         return $this->responder->afterAction(request: $request, result: $this->actions->start($request));
     }
 
-    #[Route(path: '/abbrechen', name: 'web_order_cancel', methods: ['POST'])]
+    #[Route(path: '/cancel', name: 'web_order_cancel', methods: ['POST'])]
     public function cancel(Request $request): Response
     {
         $this->assertCsrf($request);
@@ -69,7 +69,7 @@ final class OrderController extends AbstractController
         return $this->responder->afterAction(request: $request, result: $this->actions->cancel());
     }
 
-    #[Route(path: '/abschliessen', name: 'web_order_complete', methods: ['POST'])]
+    #[Route(path: '/complete', name: 'web_order_complete', methods: ['POST'])]
     public function complete(Request $request): Response
     {
         $this->assertCsrf($request);
@@ -77,7 +77,7 @@ final class OrderController extends AbstractController
         return $this->responder->afterAction(request: $request, result: $this->actions->complete($request));
     }
 
-    #[Route(path: '/bestaetigung', name: 'web_order_confirmation', methods: ['GET'])]
+    #[Route(path: '/confirmation', name: 'web_order_confirmation', methods: ['GET'])]
     public function confirmation(Request $request): Response
     {
         $confirmation = null;
@@ -92,7 +92,7 @@ final class OrderController extends AbstractController
             return $this->responder->asRedirect(request: $request, route: 'web_shop');
         }
 
-        return $this->render(view: 'web/bestellung/bestaetigung.html.twig', parameters: [
+        return $this->render(view: 'web/order/confirmation.html.twig', parameters: [
             'confirmation' => $confirmation,
         ]);
     }

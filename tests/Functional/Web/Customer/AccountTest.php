@@ -16,7 +16,7 @@ final class AccountTest extends WebTestCase
     public function testAccountWithoutLoginRedirectsToLogin(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
         self::assertResponseRedirects('http://localhost/login');
     }
@@ -26,11 +26,11 @@ final class AccountTest extends WebTestCase
         $client = self::createClient();
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
 
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
         $client->followRedirect();
         $client->submitForm('Anmelden', ['_username' => 'max@example.com', '_password' => CustomerFactory::PASSWORD]);
 
-        self::assertResponseRedirects('http://localhost/konto');
+        self::assertResponseRedirects('http://localhost/account');
     }
 
     public function testAccountShowsProfileOfLoggedInCustomer(): void
@@ -43,7 +43,7 @@ final class AccountTest extends WebTestCase
         ]);
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
         self::assertResponseStatusCodeSame(200);
         self::assertSelectorTextContains('main', 'Herr');
@@ -51,23 +51,23 @@ final class AccountTest extends WebTestCase
         self::assertSelectorTextContains('main', 'Muster');
         self::assertSelectorTextContains('main', '17.05.1990');
         self::assertSelectorTextContains('main', 'max@example.com');
-        self::assertSelectorExists('main a[href="/konto/profil"]');
-        self::assertSelectorExists('main a[href="/konto/email"]');
-        self::assertSelectorTextContains('main a[href="/konto/email"]', 'E-Mail ändern');
-        self::assertSelectorTextContains('main a[href="/konto/passwort"]', 'Passwort ändern');
-        self::assertSelectorTextContains('main a[href="/konto/loeschen"]', 'Konto löschen');
+        self::assertSelectorExists('main a[href="/account/profile"]');
+        self::assertSelectorExists('main a[href="/account/email"]');
+        self::assertSelectorTextContains('main a[href="/account/email"]', 'E-Mail ändern');
+        self::assertSelectorTextContains('main a[href="/account/password"]', 'Passwort ändern');
+        self::assertSelectorTextContains('main a[href="/account/delete"]', 'Konto löschen');
     }
 
     public function testAccountShowsPendingEmail(): void
     {
         $client = self::createClient();
-        CustomerFactory::new()->verified()->withPendingEmail('neu@example.com')
+        CustomerFactory::new()->verified()->withPendingEmail('new@example.com')
             ->create(['email' => 'max@example.com']);
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
-        self::assertSelectorTextContains('main', 'Ausstehende E-Mail: neu@example.com (Bestätigung offen)');
+        self::assertSelectorTextContains('main', 'Ausstehende E-Mail: new@example.com (Bestätigung offen)');
     }
 
     public function testAccountWithoutPendingEmailShowsNoNotice(): void
@@ -76,7 +76,7 @@ final class AccountTest extends WebTestCase
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
         $this->customerLogin($client, 'max@example.com');
 
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
         self::assertSelectorTextNotContains('main', 'Ausstehende E-Mail');
     }
@@ -88,7 +88,7 @@ final class AccountTest extends WebTestCase
         $this->submitCustomerLogin($client, 'max@example.com', rememberMe: true);
 
         $client->getCookieJar()->expire('MOCKSESSID');
-        $client->request('GET', '/konto');
+        $client->request('GET', '/account');
 
         self::assertResponseStatusCodeSame(200);
         self::assertSelectorTextContains('main', 'max@example.com');
@@ -99,10 +99,10 @@ final class AccountTest extends WebTestCase
      */
     public static function subpages(): iterable
     {
-        yield 'profil' => ['/konto/profil'];
-        yield 'email' => ['/konto/email'];
-        yield 'passwort' => ['/konto/passwort'];
-        yield 'loeschen' => ['/konto/loeschen'];
+        yield 'profil' => ['/account/profile'];
+        yield 'email' => ['/account/email'];
+        yield 'passwort' => ['/account/password'];
+        yield 'loeschen' => ['/account/delete'];
     }
 
     #[DataProvider('subpages')]

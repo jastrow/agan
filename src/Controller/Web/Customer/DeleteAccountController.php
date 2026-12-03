@@ -30,7 +30,7 @@ final class DeleteAccountController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/konto/loeschen', name: 'web_account_delete', methods: ['GET', 'POST'])]
+    #[Route(path: '/account/delete', name: 'web_account_delete', methods: ['GET', 'POST'])]
     public function delete(Request $request, #[CurrentUser] Customer $customer): Response
     {
         $form = $this->createForm(type: DeleteAccountType::class, data: new DeleteAccountFormData());
@@ -47,7 +47,7 @@ final class DeleteAccountController extends AbstractController
         }
 
         return $this->render(
-            view: 'web/customer/konto/loeschen.html.twig',
+            view: 'web/customer/account/delete.html.twig',
             parameters: ['form' => $form],
             response: $this->formResponse($form),
         );

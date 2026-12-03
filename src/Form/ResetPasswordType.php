@@ -16,12 +16,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class ResetPasswordType extends AbstractType
 {
-    /** HTML names and IDs of the fields (e.g. `neues_passwort[email]`) stay stable. */
-    public function getBlockPrefix(): string
-    {
-        return 'neues_passwort';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add(child: 'password', type: RepeatedType::class, options: [

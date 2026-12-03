@@ -2,7 +2,7 @@
 id: E1-F16d
 titel: Templates, Assets, Web-URLs und Translation-Keys ins Englische
 epic: E1
-status: promptready
+status: mergerequest
 voraussetzungen:
   - E1-F16c
 ---

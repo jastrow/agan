@@ -19,7 +19,7 @@ final class AdminAccessTest extends WebTestCase
     public function testArticlesWithoutLoginRedirectToLogin(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/admin/waren');
+        $client->request('GET', '/admin/articles');
 
         self::assertResponseRedirects('/admin/login');
     }
@@ -28,7 +28,7 @@ final class AdminAccessTest extends WebTestCase
     {
         $client = self::createClient();
         $this->adminLogin($client);
-        $client->request('GET', '/admin/waren');
+        $client->request('GET', '/admin/articles');
 
         self::assertResponseStatusCodeSame(200);
         self::assertSelectorExists('h1');
@@ -40,7 +40,7 @@ final class AdminAccessTest extends WebTestCase
     {
         $client = self::createClient();
         $client->loginUser(CustomerFactory::createOne(), 'main');
-        $client->request('GET', '/admin/waren');
+        $client->request('GET', '/admin/articles');
 
         self::assertResponseRedirects('/admin/login');
     }
@@ -48,7 +48,7 @@ final class AdminAccessTest extends WebTestCase
     public function testJwtGrantsNoAccess(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/admin/waren', server: [
+        $client->request('GET', '/admin/articles', server: [
             'HTTP_AUTHORIZATION' => 'Bearer ' . $this->adminAccessToken(),
         ]);
 

@@ -26,10 +26,10 @@ final class CartSwapTest extends WebTestCase
 
         $this->swapViaFrame($client, $oldArticle, $newArticle);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-success', 'Die Ware wurde getauscht.');
-        self::assertSelectorTextContains('#warenkorb-summe', '53,21');
+        self::assertSelectorTextContains('#flash-messages .alert-success', 'Die Ware wurde getauscht.');
+        self::assertSelectorTextContains('#cart-total', '53,21');
         self::assertSame(
             [$otherArticle->getId()->toRfc4122(), $newArticle->getId()->toRfc4122()],
             $this->guestCartArticleIds($client),
@@ -45,10 +45,10 @@ final class CartSwapTest extends WebTestCase
 
         $this->postDirectly($client, $oldArticle, $newArticle);
 
-        self::assertResponseRedirects('http://localhost/warenkorb', 303);
+        self::assertResponseRedirects('http://localhost/cart', 303);
         $client->followRedirect();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-danger',
+            '#flash-messages .alert-danger',
             'Getauscht werden kann nur gegen eine Variante derselben Version.',
         );
         self::assertSame([$oldArticle->getId()->toRfc4122()], $this->guestCartArticleIds($client));
@@ -66,7 +66,7 @@ final class CartSwapTest extends WebTestCase
 
         $client->followRedirect();
         self::assertSelectorTextContains(
-            '#flash-meldungen .alert-warning',
+            '#flash-messages .alert-warning',
             'Der Warenkorb ist voll. Zum Tauschen zuerst eine Position entfernen.',
         );
         $ids = $this->guestCartArticleIds($client);
@@ -85,7 +85,7 @@ final class CartSwapTest extends WebTestCase
         $this->postDirectly($client, $oldArticle, $newArticle);
 
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'Die Ware ist nicht mehr verfügbar.');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', 'Die Ware ist nicht mehr verfügbar.');
         self::assertSame([$oldArticle->getId()->toRfc4122()], $this->guestCartArticleIds($client));
     }
 
@@ -100,7 +100,7 @@ final class CartSwapTest extends WebTestCase
         $this->postDirectly($client, $oldArticle, $newArticle);
 
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'Die Ware liegt nicht im Warenkorb.');
+        self::assertSelectorTextContains('#flash-messages .alert-warning', 'Die Ware liegt nicht im Warenkorb.');
         self::assertNotContains($newArticle->getId()->toRfc4122(), $this->guestCartArticleIds($client));
     }
 
@@ -120,19 +120,19 @@ final class CartSwapTest extends WebTestCase
 
     private function swapViaFrame(KernelBrowser $client, Article $oldArticle, Article $newArticle): void
     {
-        $crawler = $client->request('GET', '/warenkorb/alternativen/' . $oldArticle->getId()->toRfc4122());
+        $crawler = $client->request('GET', '/cart/alternatives/' . $oldArticle->getId()->toRfc4122());
         $client->submit($crawler->filter('#alternative-' . $newArticle->getId()->toRfc4122() . ' form')->form());
     }
 
     private function postDirectly(KernelBrowser $client, Article $oldArticle, Article $newArticle): void
     {
-        $crawler = $client->request('GET', '/warenkorb');
+        $crawler = $client->request('GET', '/cart');
         $token = (string) $crawler->filter('input[name="_csrf_token"]')->first()->attr('value');
         $client->request('POST', $this->url($oldArticle, $newArticle), ['_csrf_token' => $token]);
     }
 
     private function url(Article $oldArticle, Article $newArticle): string
     {
-        return '/warenkorb/tauschen/' . $oldArticle->getId()->toRfc4122() . '/' . $newArticle->getId()->toRfc4122();
+        return '/cart/swap/' . $oldArticle->getId()->toRfc4122() . '/' . $newArticle->getId()->toRfc4122();
     }
 }

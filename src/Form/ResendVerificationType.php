@@ -15,12 +15,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class ResendVerificationType extends AbstractType
 {
-    /** HTML names and IDs of the fields (e.g. `bestaetigung_erneut_senden[email]`) stay stable. */
-    public function getBlockPrefix(): string
-    {
-        return 'bestaetigung_erneut_senden';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add(child: 'email', type: EmailType::class, options: [

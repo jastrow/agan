@@ -1,8 +1,0 @@
-{% set reasons = {
-    not_found: 'ist nicht mehr verfügbar',
-    sold: 'wurde inzwischen verkauft',
-    limit_reached: 'passt nicht mehr in den Warenkorb (Limit erreicht)',
-} %}
-{% for rejection in rejections %}
-    {{ include('_flash_meldung.html.twig', {type: 'warning', message: rejection.label ~ ' aus Ihrem Gast-Warenkorb ' ~ reasons[rejection.reason]|default('konnte nicht übernommen werden') ~ ' und wurde nicht übernommen.'}, with_context = false) }}
-{% endfor %}

@@ -78,16 +78,16 @@ final class ArticlePersistenceTest extends KernelTestCase
         $b = ArticleFactory::createOne(['productVersion' => $productVersion]);
         $em = $this->em();
 
-        $productVersion->getProductModel()->getManufacturer()->rename('Neuer Hersteller');
-        $productVersion->getProductModel()->getProductType()->rename('Neuer Typ');
+        $productVersion->getProductModel()->getManufacturer()->rename('New Manufacturer');
+        $productVersion->getProductModel()->getProductType()->rename('New Type');
         $em->flush();
         $em->clear();
 
         foreach ([$a, $b] as $oldArticle) {
             $article = $em->find(Article::class, $oldArticle->getId());
             self::assertNotNull($article);
-            self::assertSame('Neuer Hersteller', $article->getManufacturer()->getName());
-            self::assertSame('Neuer Typ', $article->getProductType()->getName());
+            self::assertSame('New Manufacturer', $article->getManufacturer()->getName());
+            self::assertSame('New Type', $article->getProductType()->getName());
         }
     }
 

@@ -159,20 +159,20 @@ final class MasterDataRepositoryTest extends KernelTestCase
 
     public function testModelCatalogPageFiltersByManufacturerAndProductTypeCombined(): void
     {
-        $h1 = ManufacturerFactory::createOne(['name' => 'H1']);
-        $h2 = ManufacturerFactory::createOne(['name' => 'H2']);
-        $w1 = ProductTypeFactory::createOne(['name' => 'W1']);
-        $w2 = ProductTypeFactory::createOne(['name' => 'W2']);
-        ProductModelFactory::createOne(['name' => 'Treffer', 'manufacturer' => $h1, 'productType' => $w1]);
-        ProductModelFactory::createOne(['name' => 'FalscherTyp', 'manufacturer' => $h1, 'productType' => $w2]);
-        ProductModelFactory::createOne(['name' => 'FalscherHersteller', 'manufacturer' => $h2, 'productType' => $w1]);
+        $mf1 = ManufacturerFactory::createOne(['name' => 'MF1']);
+        $mf2 = ManufacturerFactory::createOne(['name' => 'MF2']);
+        $pt1 = ProductTypeFactory::createOne(['name' => 'PT1']);
+        $pt2 = ProductTypeFactory::createOne(['name' => 'PT2']);
+        ProductModelFactory::createOne(['name' => 'Treffer', 'manufacturer' => $mf1, 'productType' => $pt1]);
+        ProductModelFactory::createOne(['name' => 'OtherProductType', 'manufacturer' => $mf1, 'productType' => $pt2]);
+        ProductModelFactory::createOne(['name' => 'OtherManufacturer', 'manufacturer' => $mf2, 'productType' => $pt1]);
         $repository = $this->productModelRepository();
 
-        $byManufacturer = $repository->findCatalogPage(1, 20, $h1->getId(), null);
-        self::assertSame(['FalscherTyp', 'Treffer'], $this->names($byManufacturer->items));
-        $byProductType = $repository->findCatalogPage(1, 20, null, $w1->getId());
-        self::assertSame(['FalscherHersteller', 'Treffer'], $this->names($byProductType->items));
-        $page = $repository->findCatalogPage(1, 20, $h1->getId(), $w1->getId());
+        $byManufacturer = $repository->findCatalogPage(1, 20, $mf1->getId(), null);
+        self::assertSame(['OtherProductType', 'Treffer'], $this->names($byManufacturer->items));
+        $byProductType = $repository->findCatalogPage(1, 20, null, $pt1->getId());
+        self::assertSame(['OtherManufacturer', 'Treffer'], $this->names($byProductType->items));
+        $page = $repository->findCatalogPage(1, 20, $mf1->getId(), $pt1->getId());
         self::assertSame(['Treffer'], $this->names($page->items));
         self::assertSame(1, $page->total);
         self::assertSame(3, $repository->findCatalogPage(1, 20, null, null)->total);
@@ -249,10 +249,10 @@ final class MasterDataRepositoryTest extends KernelTestCase
         ProductVersionFactory::createOne(['name' => 'Eins', 'productModel' => $aspire]);
         ProductVersionFactory::new()->deleted()->create(['name' => 'Weg', 'productModel' => $phone]);
         $deletedProductModel = ProductModelFactory::createOne();
-        ProductVersionFactory::createOne(['name' => 'GeloeschtesModell', 'productModel' => $deletedProductModel]);
+        ProductVersionFactory::createOne(['name' => 'DeletedModel', 'productModel' => $deletedProductModel]);
         $deletedManufacturer = ManufacturerFactory::createOne();
         ProductVersionFactory::createOne([
-            'name' => 'GeloeschterHersteller',
+            'name' => 'DeletedManufacturer',
             'productModel' => ProductModelFactory::createOne(['manufacturer' => $deletedManufacturer]),
         ]);
         $deletedProductModel->markDeleted(new \DateTimeImmutable('2026-01-01'));

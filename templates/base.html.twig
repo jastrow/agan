@@ -18,12 +18,12 @@
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="{{ path('web_shop') }}">Shop</a></li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ path('web_cart') }}">Warenkorb {{ include('web/_warenkorb_badge.html.twig', {count: cart_count()}, with_context = false) }}</a>
+                        <a class="nav-link" href="{{ path('web_cart') }}">Warenkorb {{ include('web/_cart_badge.html.twig', {count: cart_count()}, with_context = false) }}</a>
                     </li>
                     <li class="nav-item"><a class="nav-link" href="{{ path('admin_articles_list') }}">Admin</a></li>
                 </ul>
                 <ul class="navbar-nav align-items-lg-center gap-lg-2">
-                    {% block navbar_rechts %}
+                    {% block navbar_right %}
                         {% if is_granted('IS_AUTHENTICATED') %}
                             <li class="nav-item"><span class="navbar-text"><span class="visually-hidden">Angemeldet als </span>{{ app.user.firstName }} {{ app.user.lastName }}</span></li>
                             <li class="nav-item"><a class="nav-link" href="{{ path('web_account') }}">Mein Konto</a></li>
@@ -34,14 +34,14 @@
                                 </form>
                             </li>
                         {% else %}
-                            <li class="nav-item"><a class="nav-link" href="{{ path('web_login', {ziel: app.request.requestUri}) }}">Login</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ path('web_login', {target: app.request.requestUri}) }}">Login</a></li>
                             <li class="nav-item"><a class="btn btn-primary btn-sm" href="{{ path('web_registration') }}">Registrieren</a></li>
                         {% endif %}
                     {% endblock %}
                 </ul>
             </div>
         </nav>
-        {{ include('_flash_bereich.html.twig', {}, with_context = false) }}
+        {{ include('_flash_area.html.twig', {}, with_context = false) }}
         <main class="container">
             {% block body %}{% endblock %}
         </main>

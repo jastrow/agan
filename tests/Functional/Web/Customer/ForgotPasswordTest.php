@@ -18,11 +18,11 @@ final class ForgotPasswordTest extends WebTestCase
     public function testPageIsReachable(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/passwort-vergessen');
+        $client->request('GET', '/forgot-password');
 
         self::assertResponseStatusCodeSame(200);
-        self::assertSelectorExists('input[name="passwort_vergessen[email]"]');
-        self::assertSelectorExists('input[name="passwort_vergessen[_token]"][data-controller="csrf-protection"]');
+        self::assertSelectorExists('input[name="forgot_password[email]"]');
+        self::assertSelectorExists('input[name="forgot_password[_token]"][data-controller="csrf-protection"]');
     }
 
     public function testLoginPageLinksToForgotPassword(): void
@@ -30,7 +30,7 @@ final class ForgotPasswordTest extends WebTestCase
         $client = self::createClient();
         $client->request('GET', '/login');
 
-        self::assertSelectorExists('a[href="/passwort-vergessen"]');
+        self::assertSelectorExists('a[href="/forgot-password"]');
     }
 
     public function testVerifiedCustomerReceivesResetMail(): void
@@ -46,7 +46,7 @@ final class ForgotPasswordTest extends WebTestCase
         self::assertEmailAddressContains($mail, 'To', 'max@example.com');
         self::assertNotSame('', ResetLinkFromMail::token(self::getMailerMessage()));
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', self::MESSAGE);
+        self::assertSelectorTextContains('#flash-messages', self::MESSAGE);
     }
 
     #[DataProvider('noMailCases')]
@@ -54,8 +54,8 @@ final class ForgotPasswordTest extends WebTestCase
     {
         $client = self::createClient();
         match ($state) {
-            'unbestaetigt' => CustomerFactory::new()->create(['email' => $email]),
-            'geloescht' => CustomerFactory::new()->deleted()->create(['email' => $email]),
+            'unverified' => CustomerFactory::new()->create(['email' => $email]),
+            'deleted' => CustomerFactory::new()->deleted()->create(['email' => $email]),
             default => null,
         };
 
@@ -64,7 +64,7 @@ final class ForgotPasswordTest extends WebTestCase
         self::assertResponseRedirects('/login', 303);
         self::assertEmailCount(0);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', self::MESSAGE);
+        self::assertSelectorTextContains('#flash-messages', self::MESSAGE);
     }
 
     /**
@@ -72,9 +72,9 @@ final class ForgotPasswordTest extends WebTestCase
      */
     public static function noMailCases(): iterable
     {
-        yield 'unknown' => ['unbekannt@example.com', null];
-        yield 'unverified' => ['unbestaetigt@example.com', 'unbestaetigt'];
-        yield 'deleted' => ['geloescht@example.com', 'geloescht'];
+        yield 'unknown' => ['unknown@example.com', null];
+        yield 'unverified' => ['unverified@example.com', 'unverified'];
+        yield 'deleted' => ['deleted@example.com', 'deleted'];
     }
 
     public function testInvalidEmailShowsMessageAnd422(): void
@@ -104,7 +104,7 @@ final class ForgotPasswordTest extends WebTestCase
 
     private function submitRequest(KernelBrowser $client, string $email): void
     {
-        $client->request('GET', '/passwort-vergessen');
-        $client->submitForm('Link senden', ['passwort_vergessen[email]' => $email]);
+        $client->request('GET', '/forgot-password');
+        $client->submitForm('Link senden', ['forgot_password[email]' => $email]);
     }
 }

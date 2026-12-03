@@ -33,7 +33,7 @@ final class ShopController extends AbstractController
             sorting: $sorting,
         );
 
-        return $this->render(view: 'web/shop/liste.html.twig', parameters: [
+        return $this->render(view: 'web/shop/list.html.twig', parameters: [
             'articles' => $page->items,
             'sorting' => $sorting,
             'sortings' => ArticleSorting::cases(),
@@ -42,7 +42,12 @@ final class ShopController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/waren/{id}', name: 'web_shop_detail', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[Route(
+        path: '/articles/{id}',
+        name: 'web_shop_detail',
+        requirements: ['id' => Requirement::UUID],
+        methods: ['GET'],
+    )]
     public function detail(Uuid $id): Response
     {
         $article = $this->articleRepository->findActiveWithDetails($id);

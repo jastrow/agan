@@ -62,7 +62,7 @@ final readonly class OrderResponder
     {
         $response = new Response(
             content: $this->twig->render(
-                name: 'web/bestellung/zu_viele_versuche.html.twig',
+                name: 'web/order/too_many_attempts.html.twig',
                 context: ['minutes' => max(1, (int) ceil($seconds / 60))],
             ),
             status: Response::HTTP_TOO_MANY_REQUESTS,

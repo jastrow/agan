@@ -30,7 +30,7 @@ final class ResetPasswordTest extends WebTestCase
 
         self::assertResponseRedirects('/login', 303);
         $client->followRedirect();
-        self::assertSelectorTextContains('#flash-meldungen', 'Dein Passwort wurde geändert');
+        self::assertSelectorTextContains('#flash-messages', 'Dein Passwort wurde geändert');
 
         $this->submitCustomerLogin($client, 'max@example.com', CustomerFactory::PASSWORD);
         self::assertResponseRedirects('/login');
@@ -46,21 +46,21 @@ final class ResetPasswordTest extends WebTestCase
 
         $client->request('GET', $link);
 
-        self::assertResponseRedirects('/passwort-zuruecksetzen');
+        self::assertResponseRedirects('/reset-password');
         $client->followRedirect();
         self::assertResponseStatusCodeSame(200);
-        self::assertSelectorExists('input[name="neues_passwort[password][first]"]');
+        self::assertSelectorExists('input[name="reset_password[password][first]"]');
     }
 
     public function testVisitWithoutTokenAndWithoutSessionShowsInvalid(): void
     {
         $client = self::createClient();
 
-        $client->request('GET', '/passwort-zuruecksetzen');
+        $client->request('GET', '/reset-password');
 
         self::assertResponseStatusCodeSame(400);
         self::assertSelectorTextContains('.alert-danger', 'Der Link zum Zurücksetzen ist ungültig.');
-        self::assertSelectorExists('a[href="/passwort-vergessen"]');
+        self::assertSelectorExists('a[href="/forgot-password"]');
     }
 
     public function testInvalidTokenShowsMessage(): void
@@ -68,13 +68,13 @@ final class ResetPasswordTest extends WebTestCase
         $client = self::createClient();
         $client->disableReboot();
 
-        $client->request('GET', '/passwort-zuruecksetzen?token=' . str_repeat('x', 40));
+        $client->request('GET', '/reset-password?token=' . str_repeat('x', 40));
         $client->followRedirect();
         $this->submitNewPassword($client, self::NEW_PASSWORD);
 
         self::assertResponseStatusCodeSame(400);
         self::assertSelectorTextContains('.alert-danger', 'Der Link zum Zurücksetzen ist ungültig.');
-        self::assertSelectorExists('a[href="/passwort-vergessen"]');
+        self::assertSelectorExists('a[href="/forgot-password"]');
     }
 
     public function testExpiredTokenShowsMessage(): void
@@ -92,7 +92,7 @@ final class ResetPasswordTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(400);
         self::assertSelectorTextContains('.alert-danger', 'Der Link zum Zurücksetzen ist abgelaufen.');
-        self::assertSelectorExists('a[href="/passwort-vergessen"]');
+        self::assertSelectorExists('a[href="/forgot-password"]');
     }
 
     public function testWeakPasswordShowsFieldErrorAndTokenRemainsValid(): void
@@ -123,8 +123,8 @@ final class ResetPasswordTest extends WebTestCase
         $client->followRedirect();
 
         $client->submitForm('Passwort speichern', [
-            'neues_passwort[password][first]' => self::NEW_PASSWORD,
-            'neues_passwort[password][second]' => 'Anderes-Passwort-123!',
+            'reset_password[password][first]' => self::NEW_PASSWORD,
+            'reset_password[password][second]' => 'Anderes-Passwort-123!',
         ]);
 
         self::assertResponseStatusCodeSame(422);
@@ -160,8 +160,8 @@ final class ResetPasswordTest extends WebTestCase
 
     private function requestLink(KernelBrowser $client, string $email): string
     {
-        $client->request('GET', '/passwort-vergessen');
-        $client->submitForm('Link senden', ['passwort_vergessen[email]' => $email]);
+        $client->request('GET', '/forgot-password');
+        $client->submitForm('Link senden', ['forgot_password[email]' => $email]);
         self::assertResponseRedirects('/login', 303);
 
         return ResetLinkFromMail::url(self::getMailerMessage());
@@ -170,8 +170,8 @@ final class ResetPasswordTest extends WebTestCase
     private function submitNewPassword(KernelBrowser $client, string $password): void
     {
         $client->submitForm('Passwort speichern', [
-            'neues_passwort[password][first]' => $password,
-            'neues_passwort[password][second]' => $password,
+            'reset_password[password][first]' => $password,
+            'reset_password[password][second]' => $password,
         ]);
     }
 }
