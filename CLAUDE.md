@@ -31,4 +31,4 @@ Ausschließlich diese Komponenten; für Neues den User fragen.
 **Dev-Dienste:** Mailpit, Adminer (DB-Web-UI für PostgreSQL), Selenium mit Chrome (für Codeception-Acceptance) (Compose, nur Dev).
 **API-Stil:** REST, keine API Platform (eigene Controller + DTOs).
 
-**Frontend (serverseitig im selben Projekt):** Twig, Form (CSRF), AssetMapper (ohne Node/Build), Asset (`symfony/asset`, u. a. für Swagger-UI), Stimulus, Turbo, Bootstrap 5 (per Importmap); kein jQuery. Web-Login: Session + Formular-Login; JWT nur für `/api`. CSS-Framework: Bootstrap 5 (`BACKLOG/E2-F1-frontend-setup.md`).
+**Frontend (serverseitig im selben Projekt):** Twig, Form (CSRF), AssetMapper (ohne Node/Build), Asset (`symfony/asset`, u. a. für Swagger-UI), Stimulus, Turbo, Bootstrap 5 (per Importmap); kein jQuery. Web-Login: Session + Formular-Login; JWT nur für `/api`. CSS-Framework: Bootstrap 5 (`BACKLOG/E2-F1-frontend-setup.md`). Code-Bezeichner, Web-URLs, Template-Namen und HTML-IDs englisch (Mapping `glossar.md`), UI-Texte deutsch.

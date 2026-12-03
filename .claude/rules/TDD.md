@@ -44,7 +44,7 @@ Abschlussbericht den Testbefehl und das beobachtete Ergebnis.
   - gezielt PHPUnit: `docker compose exec -T php vendor/bin/phpunit --filter <TestName>` bzw. `--testsuite Unit|Integration|Functional`
   - gezielt Acceptance: `docker compose exec -T php vendor/bin/codecept run Acceptance <Name>Cest[:<methode>]`
   - Acceptance braucht den Dev-Dienst `selenium` (`docker compose up -d`); Browser ruft `http://nginx:8088` (APP_ENV=test, DB `app_test_acceptance`). Screenshots/HTML bei Fehlschlag: `tests/_output/`.
-- Test-Isolation PHPUnit: `dama/doctrine-test-bundle` (Transaktion je Test). Acceptance: kein DAMA, Modul `AcceptanceDatenbank` leert `app_test_acceptance` vor jedem Test (TRUNCATE). Testdaten überall: `zenstruck/foundry`-Factories, keine manuellen Inserts.
+- Test-Isolation PHPUnit: `dama/doctrine-test-bundle` (Transaktion je Test). Acceptance: kein DAMA, Modul `AcceptanceDatabase` leert `app_test_acceptance` vor jedem Test (TRUNCATE). Testdaten überall: `zenstruck/foundry`-Factories, keine manuellen Inserts.
 - Zeit: `symfony/clock` (`ClockInterface`, im Test `MockClock`). Kein `new \DateTimeImmutable()` in Logik.
 - Austauschbare Abhängigkeiten über Interfaces, im Test per `self::getContainer()->set(<Interface>::class, $stub)` ersetzen.
 - Stubs für Rückgabewerte (`createStub`), Mocks (`createMock` + `expects`) nur, wenn die Interaktion selbst das Verhalten ist.

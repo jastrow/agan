@@ -25,7 +25,7 @@ Du prüfst, ob die Schnittstellen der Anwendung für ihre Nutzer (API-Clients, M
 - Bootstrap-Klassen konsistent, keine Inline-Styles; responsives Verhalten.
 - Formulare über Symfony Form, CSRF aktiv, Fehlermeldungen am Feld, Labels vorhanden.
 - Barrierefreiheit: semantisches HTML, `alt`-Texte, Labels, Fokus-Reihenfolge, ausreichender Kontrast, `lang="de"`.
-- Texte Deutsch, direkt in Twig (keine Translation, siehe E2-F1). URLs deutsch (z. B. `/warenkorb`).
+- UI-Texte Deutsch, direkt in Twig (keine Translation, siehe E2-F1). Bezeichner, URLs, Template-Namen, HTML-IDs, CSS-Klassen und Formularnamen englisch nach `glossar.md` (z. B. `/cart`).
 - Stimulus-Controller klein und zweckgebunden; Turbo-Frames/Streams sinnvoll eingesetzt; kein Node/Build.
 - Kein `|raw` ohne Begründung (Sicherheitsaspekt → Verweis auf `security_reviewer`).
 
