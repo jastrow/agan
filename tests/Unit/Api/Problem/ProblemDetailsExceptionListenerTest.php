@@ -97,15 +97,15 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
 
             public function getProblemExtensions(): array
             {
-                return ['waren' => [['wareId' => 'abc', 'grund' => 'verkauft']]];
+                return ['articles' => [['articleId' => 'abc', 'reason' => 'sold']]];
             }
         };
 
-        $event = $this->dispatch('/api/v1/customer/bestellung', $exception);
+        $event = $this->dispatch('/api/v1/me/orders', $exception);
 
         $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
-        self::assertSame('/problems/warenkorb-voll', $body['type']);
-        self::assertSame([['wareId' => 'abc', 'grund' => 'verkauft']], $body['waren']);
+        self::assertSame('/problems/cart-full', $body['type']);
+        self::assertSame([['articleId' => 'abc', 'reason' => 'sold']], $body['articles']);
     }
 
     public function testUnexpectedExceptionBecomes500WithoutInternalDetails(): void
@@ -134,7 +134,7 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
     public function testOptimisticLockExceptionReturns409RevisionConflict(): void
     {
         $event = $this->dispatch(
-            '/api/v1/admin/waren/x',
+            '/api/v1/admin/articles/x',
             OptimisticLockException::lockFailedVersionMismatch(new Manufacturer('A'), 1, 2),
         );
 
@@ -148,7 +148,7 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
         $driverException = PdoDriverException::new(new \PDOException('duplicate key value violates unique'));
         $exception = new UniqueConstraintViolationException($driverException, null);
 
-        $event = $this->dispatch('/api/v1/admin/hersteller', $exception);
+        $event = $this->dispatch('/api/v1/admin/manufacturers', $exception);
 
         $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
         self::assertSame('/problems/concurrent-modification', $body['type']);
@@ -160,20 +160,20 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
         $color = new Color('Rot');
         $color->markDeleted(new \DateTimeImmutable('2026-01-01'));
 
-        $event = $this->dispatch('/api/v1/admin/waren', new MasterDataDeleted($color));
+        $event = $this->dispatch('/api/v1/admin/articles', new MasterDataDeleted($color));
 
         $body = $this->assertProblemResponse($event, Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame('/problems/validation-failed', $body['type']);
-        self::assertSame([['field' => 'farbeId', 'message' => 'Unbekannt oder gelöscht.']], $body['violations']);
+        self::assertSame([['field' => 'colorId', 'message' => 'Unbekannt oder gelöscht.']], $body['violations']);
     }
 
     public function testArticleSoldBecomes409ArticleSold(): void
     {
-        $event = $this->dispatch('/api/v1/customer/warenkorb/positionen', new ArticleSold());
+        $event = $this->dispatch('/api/v1/me/carts/{id}/items', new ArticleSold());
 
         $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
         self::assertSame(
-            ['type' => '/problems/ware-verkauft', 'title' => 'Ware bereits verkauft', 'status' => 409],
+            ['type' => '/problems/article-sold', 'title' => 'Ware bereits verkauft', 'status' => 409],
             $body,
         );
         self::assertSame(['type', 'title', 'status'], array_keys($body));
@@ -183,15 +183,15 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
     {
         $exception = ArticleReserved::forPriceChange(new \DateTimeImmutable('2026-06-15T11:00:00+00:00'));
 
-        $event = $this->dispatch('/api/v1/admin/waren/x', $exception);
+        $event = $this->dispatch('/api/v1/admin/articles/x', $exception);
 
         $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
         self::assertSame(['type', 'title', 'status', 'detail'], array_keys($body));
-        self::assertSame('/problems/ware-gesperrt', $body['type']);
+        self::assertSame('/problems/article-reserved', $body['type']);
         self::assertSame('Ware gesperrt', $body['title']);
         self::assertSame(
             'Der Preis kann nicht geändert werden, solange die Ware gesperrt ist '
-            . '(lockedUntil: 2026-06-15T11:00:00+00:00).',
+            . '(reservedUntil: 2026-06-15T11:00:00+00:00).',
             $body['detail'],
         );
     }

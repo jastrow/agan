@@ -22,7 +22,7 @@ final class CustomerRegistrationTest extends KernelTestCase
         self::getContainer()->get(CustomerRegistration::class)->register(new RegistrationInput(
             'vergeben@example.com',
             'Sicheres-Passwort-2026!',
-            Salutation::from('herr'),
+            Salutation::from('mr'),
             'Max',
             'Muster',
             new \DateTimeImmutable('1990-01-01'),

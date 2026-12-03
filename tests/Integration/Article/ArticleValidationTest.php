@@ -48,7 +48,7 @@ final class ArticleValidationTest extends KernelTestCase
         ]);
         $article = $this->articleOf($productType);
 
-        self::assertSame(['eigenschaftswerte'], $this->paths($this->violationsOf($article)));
+        self::assertSame(['attributeValues'], $this->paths($this->violationsOf($article)));
 
         $article->setAttributeValue($required, 'viel', new \DateTimeImmutable());
         self::assertCount(0, $this->violationsOf($article));

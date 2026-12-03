@@ -67,7 +67,7 @@ security:
         # Catalog publicly readable: without a listener a token is never evaluated (never 401).
         # Write methods fall through to `api`.
         catalog:
-            pattern: ^/api/v1/(waren|warentypen|hersteller|modelle|versionen|farben)(/|$)
+            pattern: ^/api/v1/(articles|product-types|manufacturers|product-models|product-versions|colors)(/|$)
             methods: [GET, HEAD]
             security: false
         api:

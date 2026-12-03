@@ -21,17 +21,17 @@ final class MasterDataDeleted extends \DomainException
     public const string MESSAGE = 'Unbekannt oder gelöscht.';
 
     /**
-     * Wire field name per master data class (API/form field `<name>Id`); stays German until the API switch.
+     * Wire field name per master data class (API field `<name>Id`).
      *
      * @var array<class-string<SoftDeletable>, string>
      */
     private const array WIRE_FIELDS = [
-        ProductType::class => 'warentypId',
-        Manufacturer::class => 'herstellerId',
-        ProductModel::class => 'modellId',
-        ProductVersion::class => 'versionId',
-        Color::class => 'farbeId',
-        ProductAttribute::class => 'eigenschaftId',
+        ProductType::class => 'productTypeId',
+        Manufacturer::class => 'manufacturerId',
+        ProductModel::class => 'productModelId',
+        ProductVersion::class => 'productVersionId',
+        Color::class => 'colorId',
+        ProductAttribute::class => 'productAttributeId',
     ];
 
     public function __construct(public readonly SoftDeletable $reference)
@@ -48,7 +48,7 @@ final class MasterDataDeleted extends \DomainException
         }
     }
 
-    /** Field error on the request field of the referenced master data (e.g. `farbeId`), fallback for race conditions. */
+    /** Field error on the request field of the referenced master data (e.g. `colorId`), fallback for race conditions. */
     public function violations(): ConstraintViolationListInterface
     {
         $field = self::WIRE_FIELDS[$this->reference::class] ?? throw new \LogicException(

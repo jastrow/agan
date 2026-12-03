@@ -20,16 +20,16 @@ final class FieldErrorsTest extends TestCase
     public function testThrowIfAnyReportsAllErrorsTogether(): void
     {
         $errors = new FieldErrors();
-        $errors->add('farbeId', 'Unbekannt oder gelöscht.');
-        $errors->add('versionId', 'Unbekannt oder gelöscht.');
+        $errors->add('colorId', 'Unbekannt oder gelöscht.');
+        $errors->add('productVersionId', 'Unbekannt oder gelöscht.');
 
         try {
             $errors->throwIfAny();
             self::fail('ValidationFailedException erwartet.');
         } catch (ValidationFailedException $exception) {
             self::assertCount(2, $exception->getViolations());
-            self::assertSame('farbeId', $exception->getViolations()->get(0)->getPropertyPath());
-            self::assertSame('versionId', $exception->getViolations()->get(1)->getPropertyPath());
+            self::assertSame('colorId', $exception->getViolations()->get(0)->getPropertyPath());
+            self::assertSame('productVersionId', $exception->getViolations()->get(1)->getPropertyPath());
         }
     }
 }

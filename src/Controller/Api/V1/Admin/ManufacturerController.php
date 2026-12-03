@@ -29,7 +29,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route(path: '/api/v1/admin/hersteller', name: 'api_v1_admin_manufacturers_')]
+#[Route(path: '/api/v1/admin/manufacturers', name: 'api_v1_admin_manufacturers_')]
 #[Serialize]
 final readonly class ManufacturerController
 {

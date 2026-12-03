@@ -22,18 +22,18 @@ enum ProblemType: string
     case ResetTokenInvalid = '/problems/reset-token-invalid';
     case ResetTokenExpired = '/problems/reset-token-expired';
     case RevisionConflict = '/problems/revision-conflict';
-    case ArticleSold = '/problems/ware-verkauft';
-    case ArticleReserved = '/problems/ware-gesperrt';
-    case ArticleNotFound = '/problems/ware-nicht-gefunden';
-    case CartFull = '/problems/warenkorb-voll';
-    case CartEmpty = '/problems/warenkorb-leer';
-    case ArticlesNotOrderable = '/problems/waren-nicht-bestellbar';
-    case OrderConflict = '/problems/bestellung-konflikt';
-    case OrderNotFound = '/problems/bestellung-nicht-gefunden';
-    case OrderExpired = '/problems/bestellung-abgelaufen';
-    case OrderCanceled = '/problems/bestellung-abgebrochen';
-    case OrderCompleted = '/problems/bestellung-abgeschlossen';
-    case ProductAttributeDataTypeLocked = '/problems/eigenschaft-datentyp-gesperrt';
+    case ArticleSold = '/problems/article-sold';
+    case ArticleReserved = '/problems/article-reserved';
+    case ArticleNotFound = '/problems/article-not-found';
+    case CartFull = '/problems/cart-full';
+    case CartEmpty = '/problems/cart-empty';
+    case ArticlesNotOrderable = '/problems/articles-not-orderable';
+    case OrderConflict = '/problems/order-conflict';
+    case OrderNotFound = '/problems/order-not-found';
+    case OrderExpired = '/problems/order-expired';
+    case OrderCanceled = '/problems/order-canceled';
+    case OrderCompleted = '/problems/order-completed';
+    case ProductAttributeDataTypeLocked = '/problems/product-attribute-data-type-locked';
     case ConcurrentModification = '/problems/concurrent-modification';
 
     public function status(): int

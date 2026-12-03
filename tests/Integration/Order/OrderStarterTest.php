@@ -101,10 +101,10 @@ final class OrderStarterTest extends KernelTestCase
      */
     public static function nonReservableArticles(): iterable
     {
-        yield 'unbekannt' => ['unbekannt'];
-        yield 'geloescht' => ['geloescht'];
-        yield 'verkauft' => ['verkauft'];
-        yield 'gesperrt' => ['gesperrt'];
+        yield 'unknown' => ['unknown'];
+        yield 'deleted' => ['deleted'];
+        yield 'sold' => ['sold'];
+        yield 'reserved' => ['reserved'];
     }
 
     #[DataProvider('nonReservableArticles')]
@@ -114,9 +114,9 @@ final class OrderStarterTest extends KernelTestCase
         $free = ArticleFactory::createOne();
         $unknownId = Uuid::v7();
         $problem = match ($grund) {
-            'geloescht' => ArticleFactory::new()->deleted()->create(),
-            'verkauft' => ArticleFactory::new()->sold()->create(),
-            'gesperrt' => ArticleFactory::new()->reserved()->create(),
+            'deleted' => ArticleFactory::new()->deleted()->create(),
+            'sold' => ArticleFactory::new()->sold()->create(),
+            'reserved' => ArticleFactory::new()->reserved()->create(),
             default => null,
         };
         $problemId = $problem?->getId() ?? $unknownId;
@@ -134,8 +134,8 @@ final class OrderStarterTest extends KernelTestCase
             self::assertTrue($e->getArticles()[0]['articleId']->equals($problemId));
             self::assertSame(UnavailabilityReason::from($grund), $e->getArticles()[0]['reason']);
             self::assertSame(
-                [['wareId' => $problemId->toRfc4122(), 'grund' => $grund]],
-                $e->getProblemExtensions()['waren'],
+                [['articleId' => $problemId->toRfc4122(), 'reason' => $grund]],
+                $e->getProblemExtensions()['articles'],
             );
         }
 
@@ -299,7 +299,7 @@ final class OrderStarterTest extends KernelTestCase
     private function inProgressOrderCount(Customer $customer): int
     {
         return (int) $this->connection()->fetchOne(
-            "SELECT COUNT(*) FROM orders WHERE customer_id = ? AND status = 'in_bestellung'",
+            "SELECT COUNT(*) FROM orders WHERE customer_id = ? AND status = 'in_progress'",
             [$customer->getId()->toRfc4122()],
         );
     }

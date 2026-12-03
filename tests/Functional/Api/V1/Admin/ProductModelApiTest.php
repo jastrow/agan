@@ -26,7 +26,7 @@ final class ProductModelApiTest extends WebTestCase
     use AuthenticatedClientTrait;
     use ProblemDetailsAssertionsTrait;
 
-    private const string PATH = '/api/v1/admin/modelle';
+    private const string PATH = '/api/v1/admin/product-models';
 
     public function testCrud(): void
     {
@@ -38,8 +38,8 @@ final class ProductModelApiTest extends WebTestCase
 
         $created = $this->adminApiRequest($client, 'POST', self::PATH, [
             'name' => '  iPhone 15 ',
-            'herstellerId' => $manufacturerId,
-            'warentypId' => $productTypeId,
+            'manufacturerId' => $manufacturerId,
+            'productTypeId' => $productTypeId,
         ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -49,9 +49,9 @@ final class ProductModelApiTest extends WebTestCase
         $expected = [
             'id' => $id,
             'name' => 'iPhone 15',
-            'hersteller' => ['id' => $manufacturerId, 'name' => 'Apple'],
-            'warentyp' => ['id' => $productTypeId, 'name' => 'Smartphone'],
-            'geloeschtAm' => null,
+            'manufacturer' => ['id' => $manufacturerId, 'name' => 'Apple'],
+            'productType' => ['id' => $productTypeId, 'name' => 'Smartphone'],
+            'deletedAt' => null,
         ];
         self::assertSame($expected, $created);
 
@@ -59,8 +59,8 @@ final class ProductModelApiTest extends WebTestCase
 
         $changed = $this->adminApiRequest($client, 'PUT', self::PATH . '/' . $id, [
             'name' => 'iPhone 16',
-            'herstellerId' => $manufacturerId,
-            'warentypId' => $productTypeId,
+            'manufacturerId' => $manufacturerId,
+            'productTypeId' => $productTypeId,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         self::assertSame('iPhone 16', $changed['name']);
@@ -68,7 +68,7 @@ final class ProductModelApiTest extends WebTestCase
         $this->adminApiRequest($client, 'DELETE', self::PATH . '/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $deleted = $this->adminApiRequest($client, 'GET', self::PATH . '/' . $id);
-        self::assertIsString($deleted['geloeschtAm']);
+        self::assertIsString($deleted['deletedAt']);
     }
 
     public function testListContainsManufacturerAndProductTypeIdAndName(): void
@@ -89,14 +89,14 @@ final class ProductModelApiTest extends WebTestCase
         self::assertIsArray($body['items']);
         $item = $body['items'][0];
         self::assertIsArray($item);
-        self::assertSame(['id', 'name', 'hersteller', 'warentyp', 'geloeschtAm'], array_keys($item));
+        self::assertSame(['id', 'name', 'manufacturer', 'productType', 'deletedAt'], array_keys($item));
         self::assertSame(
             ['id' => $manufacturer->getId()->toRfc4122(), 'name' => 'Apple'],
-            $item['hersteller'],
+            $item['manufacturer'],
         );
         self::assertSame(
             ['id' => $productType->getId()->toRfc4122(), 'name' => 'Smartphone'],
-            $item['warentyp'],
+            $item['productType'],
         );
     }
 
@@ -108,12 +108,12 @@ final class ProductModelApiTest extends WebTestCase
 
         $this->adminApiRequest($client, 'POST', self::PATH, [
             'name' => 'X',
-            'herstellerId' => $manufacturer->getId()->toRfc4122(),
-            'warentypId' => $productType->getId()->toRfc4122(),
+            'manufacturerId' => $manufacturer->getId()->toRfc4122(),
+            'productTypeId' => $productType->getId()->toRfc4122(),
         ]);
 
-        $messages = $this->assertValidationProblemForField($client, 'herstellerId');
-        self::assertSame(['Unbekannt oder gelöscht.'], $messages['herstellerId']);
+        $messages = $this->assertValidationProblemForField($client, 'manufacturerId');
+        self::assertSame(['Unbekannt oder gelöscht.'], $messages['manufacturerId']);
     }
 
     public function testCreateWithUnknownProductTypeReturns422(): void
@@ -123,14 +123,14 @@ final class ProductModelApiTest extends WebTestCase
 
         $this->adminApiRequest($client, 'POST', self::PATH, [
             'name' => 'X',
-            'herstellerId' => $manufacturer->getId()->toRfc4122(),
-            'warentypId' => Uuid::v7()->toRfc4122(),
+            'manufacturerId' => $manufacturer->getId()->toRfc4122(),
+            'productTypeId' => Uuid::v7()->toRfc4122(),
         ]);
 
-        $messages = $this->assertValidationProblemForField($client, 'warentypId');
-        self::assertSame(['Unbekannt oder gelöscht.'], $messages['warentypId']);
+        $messages = $this->assertValidationProblemForField($client, 'productTypeId');
+        self::assertSame(['Unbekannt oder gelöscht.'], $messages['productTypeId']);
         // Multiple reference errors are reported together.
-        self::assertArrayHasKey('herstellerId', $messages);
+        self::assertArrayHasKey('manufacturerId', $messages);
     }
 
     public function testDuplicateNameInContextReturns422(): void
@@ -145,8 +145,8 @@ final class ProductModelApiTest extends WebTestCase
         ]);
         $body = [
             'name' => 'Doppelt',
-            'herstellerId' => $manufacturer->getId()->toRfc4122(),
-            'warentypId' => $productType->getId()->toRfc4122(),
+            'manufacturerId' => $manufacturer->getId()->toRfc4122(),
+            'productTypeId' => $productType->getId()->toRfc4122(),
         ];
 
         $this->adminApiRequest($client, 'POST', self::PATH, $body);
@@ -154,7 +154,7 @@ final class ProductModelApiTest extends WebTestCase
         self::assertSame(['Dieser Name ist bereits vergeben.'], $messages['name']);
 
         // Different context (different manufacturer): the same name is allowed.
-        $body['herstellerId'] = ManufacturerFactory::createOne()->getId()->toRfc4122();
+        $body['manufacturerId'] = ManufacturerFactory::createOne()->getId()->toRfc4122();
         $this->adminApiRequest($client, 'POST', self::PATH, $body);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
     }
@@ -167,20 +167,20 @@ final class ProductModelApiTest extends WebTestCase
 
         $this->adminApiRequest($client, 'PUT', self::PATH . '/' . $productModel->getId()->toRfc4122(), [
             'name' => 'Alt',
-            'herstellerId' => $otherManufacturer->getId()->toRfc4122(),
-            'warentypId' => $productModel->getProductType()->getId()->toRfc4122(),
+            'manufacturerId' => $otherManufacturer->getId()->toRfc4122(),
+            'productTypeId' => $productModel->getProductType()->getId()->toRfc4122(),
         ]);
 
-        $messages = $this->assertValidationProblemForField($client, 'herstellerId');
-        self::assertSame(['Die Zuordnung kann nicht geändert werden.'], $messages['herstellerId']);
+        $messages = $this->assertValidationProblemForField($client, 'manufacturerId');
+        self::assertSame(['Die Zuordnung kann nicht geändert werden.'], $messages['manufacturerId']);
 
         $otherProductType = ProductTypeFactory::createOne();
         $this->adminApiRequest($client, 'PUT', self::PATH . '/' . $productModel->getId()->toRfc4122(), [
             'name' => 'Alt',
-            'herstellerId' => $productModel->getManufacturer()->getId()->toRfc4122(),
-            'warentypId' => $otherProductType->getId()->toRfc4122(),
+            'manufacturerId' => $productModel->getManufacturer()->getId()->toRfc4122(),
+            'productTypeId' => $otherProductType->getId()->toRfc4122(),
         ]);
-        $this->assertValidationProblemForField($client, 'warentypId');
+        $this->assertValidationProblemForField($client, 'productTypeId');
     }
 
     public function testDeleteWithExistingArticleIsAllowedArticleRemainsReadable(): void

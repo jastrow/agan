@@ -26,7 +26,7 @@ final class CartApiTest extends WebTestCase
     use AuthenticatedClientTrait;
     use ProblemDetailsAssertionsTrait;
 
-    private const string URI = '/api/v1/me/warenkoerbe';
+    private const string URI = '/api/v1/me/carts';
 
     public function testAddingArticleCreatesItemWithSnapshotAndReturns201WithCart(): void
     {
@@ -39,14 +39,14 @@ final class CartApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
         self::assertFalse($client->getResponse()->headers->has('Location'));
         $body = $this->decodeJsonResponse($client);
-        self::assertSame(1, $body['anzahl']);
-        self::assertSame(12345, $body['summe']);
-        self::assertIsArray($body['positionen']);
-        self::assertCount(1, $body['positionen']);
-        $cartItem = $body['positionen'][0];
+        self::assertSame(1, $body['count']);
+        self::assertSame(12345, $body['total']);
+        self::assertIsArray($body['items']);
+        self::assertCount(1, $body['items']);
+        $cartItem = $body['items'][0];
         self::assertIsArray($cartItem);
-        self::assertSame($article->getId()->toRfc4122(), $cartItem['wareId']);
-        self::assertSame(12345, $cartItem['preisSnapshot']);
+        self::assertSame($article->getId()->toRfc4122(), $cartItem['articleId']);
+        self::assertSame(12345, $cartItem['priceSnapshot']);
         self::assertArrayNotHasKey('waehrung', $body);
         self::assertArrayNotHasKey('waehrung', $cartItem);
     }
@@ -62,9 +62,9 @@ final class CartApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
-        self::assertSame(1, $body['anzahl']);
-        self::assertIsArray($body['positionen']);
-        self::assertCount(1, $body['positionen']);
+        self::assertSame(1, $body['count']);
+        self::assertIsArray($body['items']);
+        self::assertCount(1, $body['items']);
     }
 
     public function testAddingSoldArticleReturns409ArticleSold(): void
@@ -75,7 +75,7 @@ final class CartApiTest extends WebTestCase
 
         $this->add($client, $customer, $article->getId()->toRfc4122());
 
-        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/ware-verkauft');
+        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/article-sold');
     }
 
     public function testAddingDeletedArticleReturns404ArticleNotFound(): void
@@ -86,7 +86,7 @@ final class CartApiTest extends WebTestCase
 
         $this->add($client, $customer, $article->getId()->toRfc4122());
 
-        $this->assertProblem($client, Response::HTTP_NOT_FOUND, '/problems/ware-nicht-gefunden');
+        $this->assertProblem($client, Response::HTTP_NOT_FOUND, '/problems/article-not-found');
     }
 
     public function testAddingUnknownArticleReturns404ArticleNotFound(): void
@@ -96,7 +96,7 @@ final class CartApiTest extends WebTestCase
 
         $this->add($client, $customer, Uuid::v7()->toRfc4122());
 
-        $this->assertProblem($client, Response::HTTP_NOT_FOUND, '/problems/ware-nicht-gefunden');
+        $this->assertProblem($client, Response::HTTP_NOT_FOUND, '/problems/article-not-found');
     }
 
     /**
@@ -112,7 +112,7 @@ final class CartApiTest extends WebTestCase
 
         $client->jsonRequest(
             'POST',
-            self::URI . '/' . $cartId . '/positionen',
+            self::URI . '/' . $cartId . '/items',
             $payload,
             $this->bearerHeaderFor($customer),
         );
@@ -125,9 +125,9 @@ final class CartApiTest extends WebTestCase
      */
     public static function invalidPayloads(): iterable
     {
-        yield 'not a UUID' => [['wareId' => 'abc'], 'wareId'];
-        yield 'Field missing' => [[], 'wareId'];
-        yield 'Extra field' => [['wareId' => '0190a5c2-1111-7000-8000-000000000001', 'preis' => 1], 'preis'];
+        yield 'not a UUID' => [['articleId' => 'abc'], 'articleId'];
+        yield 'Field missing' => [[], 'articleId'];
+        yield 'Extra field' => [['articleId' => '0190a5c2-1111-7000-8000-000000000001', 'price' => 1], 'price'];
     }
 
     public function testFiftyFirstItemReturns409CartFullAndLeavesCartUnchanged(): void
@@ -139,9 +139,9 @@ final class CartApiTest extends WebTestCase
 
         $this->add($client, $customer, $newArticle->getId()->toRfc4122());
 
-        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/warenkorb-voll');
+        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/cart-full');
         $this->show($client, $customer);
-        self::assertSame(50, $this->decodeJsonResponse($client)['anzahl']);
+        self::assertSame(50, $this->decodeJsonResponse($client)['count']);
     }
 
     public function testShowReturnsItemsWithFlagsCurrentPriceAndShortInfo(): void
@@ -165,29 +165,29 @@ final class CartApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
-        self::assertSame(2, $body['anzahl']);
-        self::assertSame(1000, $body['summe'], 'Nur verfügbare Positionen, Snapshot-Preis.');
-        self::assertIsArray($body['positionen']);
+        self::assertSame(2, $body['count']);
+        self::assertSame(1000, $body['total'], 'Nur verfügbare Positionen, Snapshot-Preis.');
+        self::assertIsArray($body['items']);
         $byArticle = [];
-        foreach ($body['positionen'] as $cartItem) {
+        foreach ($body['items'] as $cartItem) {
             self::assertIsArray($cartItem);
-            $byArticle[$cartItem['wareId']] = $cartItem;
+            $byArticle[$cartItem['articleId']] = $cartItem;
         }
         $a = $byArticle[$active->getId()->toRfc4122()];
-        self::assertSame(1000, $a['preisSnapshot']);
-        self::assertSame(1500, $a['aktuellerPreis']);
-        self::assertTrue($a['preisAbweichung']);
-        self::assertTrue($a['verfuegbar']);
+        self::assertSame(1000, $a['priceSnapshot']);
+        self::assertSame(1500, $a['currentPrice']);
+        self::assertTrue($a['priceChanged']);
+        self::assertTrue($a['available']);
         self::assertIsString($a['id']);
-        self::assertIsString($a['hinzugefuegtAm']);
-        self::assertSame($active->getManufacturer()->getName(), $a['ware']['hersteller']['name']);
-        self::assertSame($active->getProductModel()->getName(), $a['ware']['modell']['name']);
-        self::assertSame($active->getProductVersion()->getName(), $a['ware']['version']['name']);
-        self::assertSame($active->getColor()->getName(), $a['ware']['farbe']['name']);
-        self::assertSame($active->getCondition()->value, $a['ware']['zustand']);
+        self::assertIsString($a['addedAt']);
+        self::assertSame($active->getManufacturer()->getName(), $a['article']['manufacturer']['name']);
+        self::assertSame($active->getProductModel()->getName(), $a['article']['productModel']['name']);
+        self::assertSame($active->getProductVersion()->getName(), $a['article']['productVersion']['name']);
+        self::assertSame($active->getColor()->getName(), $a['article']['color']['name']);
+        self::assertSame($active->getCondition()->value, $a['article']['condition']);
         $v = $byArticle[$sold->getId()->toRfc4122()];
-        self::assertFalse($v['verfuegbar']);
-        self::assertFalse($v['preisAbweichung']);
+        self::assertFalse($v['available']);
+        self::assertFalse($v['priceChanged']);
     }
 
     public function testLockedArticleCountsInSum(): void
@@ -200,11 +200,11 @@ final class CartApiTest extends WebTestCase
         $this->show($client, $customer);
 
         $body = $this->decodeJsonResponse($client);
-        self::assertSame(700, $body['summe']);
-        self::assertIsArray($body['positionen']);
-        self::assertIsArray($body['positionen'][0]);
-        self::assertTrue($body['positionen'][0]['verfuegbar']);
-        self::assertTrue($body['positionen'][0]['gesperrt']);
+        self::assertSame(700, $body['total']);
+        self::assertIsArray($body['items']);
+        self::assertIsArray($body['items'][0]);
+        self::assertTrue($body['items'][0]['available']);
+        self::assertTrue($body['items'][0]['reservedByOther']);
     }
 
     public function testShowMarksForeignLockedArticle(): void
@@ -218,10 +218,10 @@ final class CartApiTest extends WebTestCase
         $this->show($client, $customer);
 
         $byArticle = $this->itemsByArticle($this->decodeJsonResponse($client));
-        self::assertTrue($byArticle[$reserved->getId()->toRfc4122()]['gesperrt']);
-        self::assertFalse($byArticle[$reserved->getId()->toRfc4122()]['inEigenerBestellung']);
-        self::assertFalse($byArticle[$free->getId()->toRfc4122()]['gesperrt']);
-        self::assertFalse($byArticle[$free->getId()->toRfc4122()]['inEigenerBestellung']);
+        self::assertTrue($byArticle[$reserved->getId()->toRfc4122()]['reservedByOther']);
+        self::assertFalse($byArticle[$reserved->getId()->toRfc4122()]['inOwnOrder']);
+        self::assertFalse($byArticle[$free->getId()->toRfc4122()]['reservedByOther']);
+        self::assertFalse($byArticle[$free->getId()->toRfc4122()]['inOwnOrder']);
     }
 
     public function testShowMarksArticleInOwnRunningOrder(): void
@@ -235,8 +235,8 @@ final class CartApiTest extends WebTestCase
         $this->show($client, $customer);
 
         $cartItem = $this->itemsByArticle($this->decodeJsonResponse($client))[$article->getId()->toRfc4122()];
-        self::assertTrue($cartItem['inEigenerBestellung']);
-        self::assertFalse($cartItem['gesperrt']);
+        self::assertTrue($cartItem['inOwnOrder']);
+        self::assertFalse($cartItem['reservedByOther']);
     }
 
     public function testRemovingItemReturns204(): void
@@ -249,13 +249,13 @@ final class CartApiTest extends WebTestCase
 
         $client->request(
             'DELETE',
-            self::URI . '/' . $cartId . '/positionen/' . $itemId,
+            self::URI . '/' . $cartId . '/items/' . $itemId,
             server: $this->bearerHeaderFor($customer),
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $this->show($client, $customer);
-        self::assertSame(0, $this->decodeJsonResponse($client)['anzahl']);
+        self::assertSame(0, $this->decodeJsonResponse($client)['count']);
     }
 
     public function testRemovingForeignItemReturns404AndKeepsIt(): void
@@ -269,13 +269,13 @@ final class CartApiTest extends WebTestCase
 
         $client->request(
             'DELETE',
-            self::URI . '/' . $ownCart . '/positionen/' . $itemId,
+            self::URI . '/' . $ownCart . '/items/' . $itemId,
             server: $this->bearerHeaderFor($otherCustomer),
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
         $this->show($client, $owner);
-        self::assertSame(1, $this->decodeJsonResponse($client)['anzahl']);
+        self::assertSame(1, $this->decodeJsonResponse($client)['count']);
     }
 
     public function testRemovingOwnItemViaForeignCartIdReturns404AndKeepsIt(): void
@@ -289,13 +289,13 @@ final class CartApiTest extends WebTestCase
 
         $client->request(
             'DELETE',
-            self::URI . '/' . $otherCart . '/positionen/' . $itemId,
+            self::URI . '/' . $otherCart . '/items/' . $itemId,
             server: $this->bearerHeaderFor($customer),
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
         $this->show($client, $customer);
-        self::assertSame(1, $this->decodeJsonResponse($client)['anzahl']);
+        self::assertSame(1, $this->decodeJsonResponse($client)['count']);
     }
 
     public function testRemovingUnknownItemReturns404(): void
@@ -306,7 +306,7 @@ final class CartApiTest extends WebTestCase
 
         $client->request(
             'DELETE',
-            self::URI . '/' . $cartId . '/positionen/' . Uuid::v7()->toRfc4122(),
+            self::URI . '/' . $cartId . '/items/' . Uuid::v7()->toRfc4122(),
             server: $this->bearerHeaderFor($customer),
         );
 
@@ -321,7 +321,7 @@ final class CartApiTest extends WebTestCase
 
         $client->request(
             'DELETE',
-            self::URI . '/' . $cartId . '/positionen/abc',
+            self::URI . '/' . $cartId . '/items/abc',
             server: $this->bearerHeaderFor($customer),
         );
 
@@ -341,7 +341,7 @@ final class CartApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $this->show($client, $customer);
         self::assertSame(
-            ['id' => $cartId, 'positionen' => [], 'summe' => 0, 'anzahl' => 0],
+            ['id' => $cartId, 'items' => [], 'total' => 0, 'count' => 0],
             $this->decodeJsonResponse($client),
         );
     }
@@ -380,10 +380,10 @@ final class CartApiTest extends WebTestCase
         $item = $body['items'][0];
         self::assertIsArray($item);
         self::assertSame($cart->getId()->toRfc4122(), $item['id']);
-        self::assertSame(1, $item['anzahl']);
-        self::assertSame(900, $item['summe']);
-        self::assertIsArray($item['positionen']);
-        self::assertCount(1, $item['positionen']);
+        self::assertSame(1, $item['count']);
+        self::assertSame(900, $item['total']);
+        self::assertIsArray($item['items']);
+        self::assertCount(1, $item['items']);
     }
 
     public function testListIgnoresQueryParameters(): void
@@ -418,9 +418,9 @@ final class CartApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
         self::assertSame($cart->getId()->toRfc4122(), $body['id']);
-        self::assertSame(1, $body['anzahl']);
-        self::assertArrayHasKey('summe', $body);
-        self::assertArrayHasKey('positionen', $body);
+        self::assertSame(1, $body['count']);
+        self::assertArrayHasKey('total', $body);
+        self::assertArrayHasKey('items', $body);
     }
 
     /**
@@ -458,9 +458,9 @@ final class CartApiTest extends WebTestCase
         $body = $this->decodeJsonResponse($client);
         self::assertIsString($body['id']);
         self::assertSame(self::URI . '/' . $body['id'], $client->getResponse()->headers->get('Location'));
-        self::assertSame(0, $body['anzahl']);
-        self::assertSame(0, $body['summe']);
-        self::assertSame([], $body['positionen']);
+        self::assertSame(0, $body['count']);
+        self::assertSame(0, $body['total']);
+        self::assertSame([], $body['items']);
 
         $client->request('POST', self::URI, server: $this->bearerHeaderFor($customer));
 
@@ -478,14 +478,14 @@ final class CartApiTest extends WebTestCase
 
         $client->jsonRequest(
             'POST',
-            self::URI . '/' . $ownerCart->getId()->toRfc4122() . '/positionen',
-            ['wareId' => $article->getId()->toRfc4122()],
+            self::URI . '/' . $ownerCart->getId()->toRfc4122() . '/items',
+            ['articleId' => $article->getId()->toRfc4122()],
             $this->bearerHeaderFor($otherCustomer),
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
         $this->show($client, $owner);
-        self::assertSame(0, $this->decodeJsonResponse($client)['anzahl']);
+        self::assertSame(0, $this->decodeJsonResponse($client)['count']);
     }
 
     public function testEmptyingForeignCartReturns404AndLeavesItFilled(): void
@@ -503,7 +503,7 @@ final class CartApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
         $this->show($client, $owner);
-        self::assertSame(1, $this->decodeJsonResponse($client)['anzahl']);
+        self::assertSame(1, $this->decodeJsonResponse($client)['count']);
     }
 
     public function testEmptyingUnknownCartReturns404(): void
@@ -526,8 +526,8 @@ final class CartApiTest extends WebTestCase
     public static function removedRoutes(): iterable
     {
         yield 'DELETE collection' => ['DELETE', self::URI];
-        yield 'POST /positionen' => ['POST', self::URI . '/positionen'];
-        yield 'DELETE /positionen/{id}' => ['DELETE', self::URI . '/positionen/0190a5c2-1111-7000-8000-000000000001'];
+        yield 'POST /items' => ['POST', self::URI . '/items'];
+        yield 'DELETE /items/{id}' => ['DELETE', self::URI . '/items/0190a5c2-1111-7000-8000-000000000001'];
     }
 
     #[DataProvider('removedRoutes')]
@@ -553,8 +553,8 @@ final class CartApiTest extends WebTestCase
         yield 'GET list' => ['GET', self::URI];
         yield 'GET single' => ['GET', self::URI . '/' . $id];
         yield 'POST create' => ['POST', self::URI];
-        yield 'POST item' => ['POST', self::URI . '/' . $id . '/positionen'];
-        yield 'DELETE item' => ['DELETE', self::URI . '/' . $id . '/positionen/' . $id];
+        yield 'POST item' => ['POST', self::URI . '/' . $id . '/items'];
+        yield 'DELETE item' => ['DELETE', self::URI . '/' . $id . '/items/' . $id];
         yield 'DELETE cart' => ['DELETE', self::URI . '/' . $id];
     }
 
@@ -617,12 +617,12 @@ final class CartApiTest extends WebTestCase
      */
     private function itemsByArticle(array $body): array
     {
-        self::assertIsArray($body['positionen']);
+        self::assertIsArray($body['items']);
         $byArticle = [];
-        foreach ($body['positionen'] as $cartItem) {
+        foreach ($body['items'] as $cartItem) {
             self::assertIsArray($cartItem);
-            self::assertIsString($cartItem['wareId']);
-            $byArticle[$cartItem['wareId']] = $cartItem;
+            self::assertIsString($cartItem['articleId']);
+            $byArticle[$cartItem['articleId']] = $cartItem;
         }
 
         return $byArticle;
@@ -649,8 +649,8 @@ final class CartApiTest extends WebTestCase
         $cartId = $this->cartId($client, $customer);
         $client->jsonRequest(
             'POST',
-            self::URI . '/' . $cartId . '/positionen',
-            ['wareId' => $articleId],
+            self::URI . '/' . $cartId . '/items',
+            ['articleId' => $articleId],
             $this->bearerHeaderFor($customer),
         );
     }
@@ -659,10 +659,10 @@ final class CartApiTest extends WebTestCase
     {
         $this->show($client, $customer);
         $body = $this->decodeJsonResponse($client);
-        self::assertIsArray($body['positionen']);
-        self::assertIsArray($body['positionen'][0]);
-        self::assertIsString($body['positionen'][0]['id']);
+        self::assertIsArray($body['items']);
+        self::assertIsArray($body['items'][0]);
+        self::assertIsString($body['items'][0]['id']);
 
-        return $body['positionen'][0]['id'];
+        return $body['items'][0]['id'];
     }
 }

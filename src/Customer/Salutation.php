@@ -6,9 +6,9 @@ namespace App\Customer;
 
 enum Salutation: string
 {
-    case Mr = 'herr';
-    case Ms = 'frau';
-    case Diverse = 'divers';
+    case Mr = 'mr';
+    case Ms = 'ms';
+    case Diverse = 'diverse';
 
     /**
      * @return list<string>

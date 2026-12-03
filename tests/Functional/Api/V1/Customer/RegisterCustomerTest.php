@@ -46,7 +46,7 @@ final class RegisterCustomerTest extends WebTestCase
             [
                 'email' => self::EMAIL,
                 'pendingEmail' => null,
-                'salutation' => 'herr',
+                'salutation' => 'mr',
                 'firstName' => 'Max',
                 'lastName' => 'Muster',
                 'birthday' => '1990-05-17',
@@ -351,7 +351,7 @@ final class RegisterCustomerTest extends WebTestCase
         CustomerFactory::repository()->assert()->count(1);
         $row = $this->storedCustomerRow(self::EMAIL);
         self::assertSame($originalId, $row['id']);
-        self::assertSame('herr', $row['salutation']);
+        self::assertSame('mr', $row['salutation']);
         self::assertSame('Max', $row['first_name']);
         self::assertSame('Muster', $row['last_name']);
         self::assertSame('1990-05-17', $row['birthday']);
@@ -407,7 +407,7 @@ final class RegisterCustomerTest extends WebTestCase
             ...[
                 'email' => self::EMAIL,
                 'password' => self::PASSWORD,
-                'salutation' => 'herr',
+                'salutation' => 'mr',
                 'firstName' => 'Max',
                 'lastName' => 'Muster',
                 'birthday' => '1990-05-17',

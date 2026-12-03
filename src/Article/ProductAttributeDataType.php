@@ -7,7 +7,7 @@ namespace App\Article;
 enum ProductAttributeDataType: string
 {
     case Text = 'text';
-    case Integer = 'ganzzahl';
+    case Integer = 'integer';
 
     public const int INTEGER_MIN = -2147483648;
     public const int INTEGER_MAX = 2147483647;

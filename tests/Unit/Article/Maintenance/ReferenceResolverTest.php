@@ -22,7 +22,7 @@ final class ReferenceResolverTest extends TestCase
 
         $errors = new FieldErrors();
         $id = $manufacturer->getId()->toRfc4122();
-        $result = (new ReferenceResolver())->resolve($repository, $id, 'herstellerId', $errors);
+        $result = (new ReferenceResolver())->resolve($repository, $id, 'manufacturerId', $errors);
 
         self::assertSame($manufacturer, $result);
         $errors->throwIfAny();
@@ -34,15 +34,15 @@ final class ReferenceResolverTest extends TestCase
         $references = new ReferenceResolver();
         $repository = $this->repository(null);
 
-        self::assertNull($references->resolve($repository, Uuid::v7()->toRfc4122(), 'herstellerId', $errors));
-        self::assertNull($references->resolve($repository, 'kein-uuid', 'farbeId', $errors));
+        self::assertNull($references->resolve($repository, Uuid::v7()->toRfc4122(), 'manufacturerId', $errors));
+        self::assertNull($references->resolve($repository, 'kein-uuid', 'colorId', $errors));
 
         try {
             $errors->throwIfAny();
             self::fail('ValidationFailedException erwartet.');
         } catch (ValidationFailedException $exception) {
             self::assertSame('Unbekannt oder gelöscht.', $exception->getViolations()->get(0)->getMessage());
-            self::assertSame('farbeId', $exception->getViolations()->get(1)->getPropertyPath());
+            self::assertSame('colorId', $exception->getViolations()->get(1)->getPropertyPath());
         }
     }
 
@@ -52,11 +52,11 @@ final class ReferenceResolverTest extends TestCase
         $errors = new FieldErrors();
         $references = new ReferenceResolver();
 
-        $references->assertAssignmentUnchanged($expected->toRfc4122(), $expected, 'herstellerId', $errors);
+        $references->assertAssignmentUnchanged($expected->toRfc4122(), $expected, 'manufacturerId', $errors);
         $errors->throwIfAny();
 
-        $references->assertAssignmentUnchanged(Uuid::v7()->toRfc4122(), $expected, 'herstellerId', $errors);
-        $references->assertAssignmentUnchanged('kein-uuid', $expected, 'warentypId', $errors);
+        $references->assertAssignmentUnchanged(Uuid::v7()->toRfc4122(), $expected, 'manufacturerId', $errors);
+        $references->assertAssignmentUnchanged('kein-uuid', $expected, 'productTypeId', $errors);
 
         try {
             $errors->throwIfAny();
@@ -67,7 +67,7 @@ final class ReferenceResolverTest extends TestCase
                 'Die Zuordnung kann nicht geändert werden.',
                 $exception->getViolations()->get(0)->getMessage(),
             );
-            self::assertSame('warentypId', $exception->getViolations()->get(1)->getPropertyPath());
+            self::assertSame('productTypeId', $exception->getViolations()->get(1)->getPropertyPath());
         }
     }
 

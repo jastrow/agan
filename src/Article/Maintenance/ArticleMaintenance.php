@@ -46,7 +46,7 @@ final readonly class ArticleMaintenance
         $color = $this->referenceResolver->resolve(
             repository: $this->colorRepository,
             id: $input->colorId,
-            field: 'farbeId',
+            field: 'colorId',
             errors: $errors,
         );
         $values = $this->resolveValues(input: $input, productVersion: $productVersion, article: null, errors: $errors);
@@ -101,7 +101,7 @@ final readonly class ArticleMaintenance
             : $this->referenceResolver->resolve(
                 repository: $this->colorRepository,
                 id: $input->colorId,
-                field: 'farbeId',
+                field: 'colorId',
                 errors: $errors,
             );
         $values = $this->resolveValues(
@@ -158,7 +158,7 @@ final readonly class ArticleMaintenance
         $productVersion = $this->referenceResolver->resolve(
             repository: $this->productVersionRepository,
             id: $id,
-            field: 'versionId',
+            field: 'productVersionId',
             errors: $errors,
         );
         if ($productVersion === null) {
@@ -168,7 +168,7 @@ final readonly class ArticleMaintenance
         $productModel = $productVersion->getProductModel();
         $chain = [$productModel, $productModel->getManufacturer(), $productModel->getProductType()];
         if (array_any(array: $chain, callback: static fn ($masterDataItem): bool => $masterDataItem->isDeleted())) {
-            $errors->add(field: 'versionId', message: MasterDataDeleted::MESSAGE);
+            $errors->add(field: 'productVersionId', message: MasterDataDeleted::MESSAGE);
 
             return null;
         }
@@ -187,8 +187,8 @@ final readonly class ArticleMaintenance
     ): array {
         $values = [];
         foreach ($input->attributeValues as $index => $entry) {
-            $field = \sprintf('eigenschaftswerte[%d]', $index);
-            $attributeField = $field . '.eigenschaftId';
+            $field = \sprintf('attributeValues[%d]', $index);
+            $attributeField = $field . '.productAttributeId';
             $productAttribute = $this->resolveAttribute(
                 id: $entry->productAttributeId,
                 article: $article,
@@ -210,7 +210,7 @@ final readonly class ArticleMaintenance
                 );
             } elseif (!$productAttribute->getDataType()->matches($value)) {
                 $errors->add(
-                    field: $field . '.wert',
+                    field: $field . '.value',
                     message: 'Der Wert passt nicht zum Datentyp der Eigenschaft.',
                 );
             } else {

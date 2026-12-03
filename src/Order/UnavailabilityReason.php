@@ -6,8 +6,8 @@ namespace App\Order;
 
 enum UnavailabilityReason: string
 {
-    case Unknown = 'unbekannt';
-    case Deleted = 'geloescht';
-    case Sold = 'verkauft';
-    case Reserved = 'gesperrt';
+    case Unknown = 'unknown';
+    case Deleted = 'deleted';
+    case Sold = 'sold';
+    case Reserved = 'reserved';
 }

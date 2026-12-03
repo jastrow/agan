@@ -23,7 +23,7 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Katalog')]
-#[Route(path: '/api/v1/farben', name: 'api_v1_catalog_colors_')]
+#[Route(path: '/api/v1/colors', name: 'api_v1_catalog_colors_')]
 #[Serialize(context: [AbstractNormalizer::GROUPS => [SerializerGroups::CATALOG]])]
 final readonly class ColorController
 {

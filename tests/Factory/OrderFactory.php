@@ -31,7 +31,7 @@ final class OrderFactory extends PersistentObjectFactory
         return $this->with(['customer' => $customer]);
     }
 
-    /** Running order (`in_bestellung`) that expires at the time `$until` (default: now + reservation duration). */
+    /** Running order (`in_progress`) that expires at the time `$until` (default: now + reservation duration). */
     public function inProgress(?\DateTimeImmutable $until = null): static
     {
         if ($until === null) {

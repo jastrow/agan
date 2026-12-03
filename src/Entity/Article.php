@@ -385,7 +385,7 @@ final class Article implements SoftDeletable
         foreach ($this->attributeValues as $value) {
             if ($value->getProductAttribute()->getProductType() !== $productType) {
                 $context->buildViolation('Die Eigenschaft gehört nicht zum Warentyp der Ware.')
-                    ->atPath('eigenschaftswerte')
+                    ->atPath('attributeValues')
                     ->addViolation();
             }
         }
@@ -395,7 +395,7 @@ final class Article implements SoftDeletable
             if ($isRequired && $this->findAttributeValue($productAttribute) === null) {
                 $context->buildViolation('Die Pflicht-Eigenschaft "{{ name }}" benötigt einen Wert.')
                     ->setParameter(key: '{{ name }}', value: $productAttribute->getName())
-                    ->atPath('eigenschaftswerte')
+                    ->atPath('attributeValues')
                     ->addViolation();
             }
         }

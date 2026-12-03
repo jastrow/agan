@@ -68,18 +68,18 @@ final class Version20261203000924 extends AbstractMigration
      *      article ID, attribute value ID, manufacturer, model, version, color, storage (GB), price (cents), condition
      */
     private const array ARTICLES = [
-        ['019ad000-0000-7000-8000-000000000501', '019ad000-0000-7000-8000-000000000601', 'Apple', 'iPhone', '14', 'Blau', 128, 52900, 'sehr_gut'],
-        ['019ad000-0000-7000-8000-000000000502', '019ad000-0000-7000-8000-000000000602', 'Apple', 'iPhone', '15 Pro', 'Titan Natur', 256, 89900, 'neu'],
-        ['019ad000-0000-7000-8000-000000000503', '019ad000-0000-7000-8000-000000000603', 'Apple', 'iPhone', '15 Pro', 'Schwarz', 128, 79900, 'gut'],
-        ['019ad000-0000-7000-8000-000000000504', '019ad000-0000-7000-8000-000000000604', 'Apple', 'iPhone', '13 pro max', 'Weiß', 128, 49900, 'akzeptabel'],
-        ['019ad000-0000-7000-8000-000000000505', '019ad000-0000-7000-8000-000000000605', 'Samsung', 'Galaxy S', 'S23', 'Schwarz', 128, 44900, 'sehr_gut'],
-        ['019ad000-0000-7000-8000-000000000506', '019ad000-0000-7000-8000-000000000606', 'Samsung', 'Galaxy S', 'S24 Ultra', 'Titan Natur', 512, 99900, 'neu'],
-        ['019ad000-0000-7000-8000-000000000507', '019ad000-0000-7000-8000-000000000607', 'Samsung', 'Galaxy A', 'A54', 'Grün', 128, 22900, 'gut'],
-        ['019ad000-0000-7000-8000-000000000508', '019ad000-0000-7000-8000-000000000608', 'Google', 'Pixel', '8', 'Obsidian', 128, 39900, 'sehr_gut'],
-        ['019ad000-0000-7000-8000-000000000509', '019ad000-0000-7000-8000-000000000609', 'Google', 'Pixel', '8 Pro', 'Blau', 256, 59900, 'gut'],
-        ['019ad000-0000-7000-8000-000000000510', '019ad000-0000-7000-8000-000000000610', 'Xiaomi', 'Redmi Note', '13 Pro', 'Schwarz', 256, 24900, 'neu'],
-        ['019ad000-0000-7000-8000-000000000511', '019ad000-0000-7000-8000-000000000611', 'Fairphone', 'Fairphone', '5', 'Grün', 256, 41900, 'sehr_gut'],
-        ['019ad000-0000-7000-8000-000000000512', '019ad000-0000-7000-8000-000000000612', 'Samsung', 'Galaxy A', 'A54', 'Weiß', 128, 9900, 'defekt'],
+        ['019ad000-0000-7000-8000-000000000501', '019ad000-0000-7000-8000-000000000601', 'Apple', 'iPhone', '14', 'Blau', 128, 52900, 'very_good'],
+        ['019ad000-0000-7000-8000-000000000502', '019ad000-0000-7000-8000-000000000602', 'Apple', 'iPhone', '15 Pro', 'Titan Natur', 256, 89900, 'new'],
+        ['019ad000-0000-7000-8000-000000000503', '019ad000-0000-7000-8000-000000000603', 'Apple', 'iPhone', '15 Pro', 'Schwarz', 128, 79900, 'good'],
+        ['019ad000-0000-7000-8000-000000000504', '019ad000-0000-7000-8000-000000000604', 'Apple', 'iPhone', '13 pro max', 'Weiß', 128, 49900, 'acceptable'],
+        ['019ad000-0000-7000-8000-000000000505', '019ad000-0000-7000-8000-000000000605', 'Samsung', 'Galaxy S', 'S23', 'Schwarz', 128, 44900, 'very_good'],
+        ['019ad000-0000-7000-8000-000000000506', '019ad000-0000-7000-8000-000000000606', 'Samsung', 'Galaxy S', 'S24 Ultra', 'Titan Natur', 512, 99900, 'new'],
+        ['019ad000-0000-7000-8000-000000000507', '019ad000-0000-7000-8000-000000000607', 'Samsung', 'Galaxy A', 'A54', 'Grün', 128, 22900, 'good'],
+        ['019ad000-0000-7000-8000-000000000508', '019ad000-0000-7000-8000-000000000608', 'Google', 'Pixel', '8', 'Obsidian', 128, 39900, 'very_good'],
+        ['019ad000-0000-7000-8000-000000000509', '019ad000-0000-7000-8000-000000000609', 'Google', 'Pixel', '8 Pro', 'Blau', 256, 59900, 'good'],
+        ['019ad000-0000-7000-8000-000000000510', '019ad000-0000-7000-8000-000000000610', 'Xiaomi', 'Redmi Note', '13 Pro', 'Schwarz', 256, 24900, 'new'],
+        ['019ad000-0000-7000-8000-000000000511', '019ad000-0000-7000-8000-000000000611', 'Fairphone', 'Fairphone', '5', 'Grün', 256, 41900, 'very_good'],
+        ['019ad000-0000-7000-8000-000000000512', '019ad000-0000-7000-8000-000000000612', 'Samsung', 'Galaxy A', 'A54', 'Weiß', 128, 9900, 'defective'],
     ];
 
     private const string PRODUCT_TYPE_ID = '019ad000-0000-7000-8000-000000000001';
@@ -108,7 +108,7 @@ final class Version20261203000924 extends AbstractMigration
         $this->addSql(
             'INSERT INTO product_attribute (id, name, data_type, unit, required, product_type_id)'
             . ' SELECT ?, ?, ?, ?, true, t.id FROM product_type t WHERE t.name = ? ON CONFLICT DO NOTHING',
-            [self::ATTRIBUTE_ID, self::ATTRIBUTE_STORAGE, 'ganzzahl', 'GB', self::PRODUCT_TYPE],
+            [self::ATTRIBUTE_ID, self::ATTRIBUTE_STORAGE, 'integer', 'GB', self::PRODUCT_TYPE],
         );
 
         foreach (self::MANUFACTURERS as $name => $id) {

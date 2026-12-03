@@ -6,10 +6,9 @@ namespace App\Api\V1\Response\Admin;
 
 use App\Entity\Article;
 use OpenApi\Attributes as OA;
-use Symfony\Component\Serializer\Attribute\SerializedName;
 
 // Nullable fields are always included (null possible); nelmio otherwise treats nullable as optional.
-#[OA\Schema(required: ['lockedUntil', 'lockedBestellungId', 'verkauftAm', 'bestellungId', 'geloeschtAm'])]
+#[OA\Schema(required: ['reservedUntil', 'reservedByOrderId', 'soldAt', 'orderId', 'deletedAt'])]
 final readonly class ArticleResponse
 {
     /**
@@ -17,46 +16,28 @@ final readonly class ArticleResponse
      */
     public function __construct(
         public string $id,
-        #[SerializedName('version')]
         public ReferenceResponse $productVersion,
-        #[SerializedName('modell')]
         public ReferenceResponse $productModel,
-        #[SerializedName('hersteller')]
         public ReferenceResponse $manufacturer,
-        #[SerializedName('warentyp')]
         public ReferenceResponse $productType,
-        #[SerializedName('farbe')]
         public ReferenceResponse $color,
-        #[SerializedName('zustand')]
         public string $condition,
-        #[SerializedName('preis')]
         public int $price,
-        #[SerializedName('beschreibung')]
         public string $description,
-        #[SerializedName('eigenschaftswerte')]
         public array $attributeValues,
-        #[SerializedName('eingestelltAm')]
         public string $listedAt,
-        #[SerializedName('geaendertAm')]
         public string $updatedAt,
         public int $revision,
-        #[OA\Property(description: 'Abgeleitet: lockedUntil liegt in der Zukunft')]
-        #[SerializedName('locked')]
+        #[OA\Property(description: 'Abgeleitet: reservedUntil liegt in der Zukunft')]
         public bool $reserved,
         #[OA\Property(description: 'Ende der aktiven Sperre; null, wenn nicht gesperrt oder abgelaufen')]
-        #[SerializedName('lockedUntil')]
         public ?string $reservedUntil,
         #[OA\Property(description: 'UUID der sperrenden Bestellung; null ohne aktive Sperre', format: 'uuid')]
-        #[SerializedName('lockedBestellungId')]
         public ?string $reservedByOrderId,
-        #[SerializedName('verkauft')]
         public bool $sold,
-        #[SerializedName('verkauftAm')]
         public ?string $soldAt,
         #[OA\Property(description: 'UUID der Bestellung des Verkaufs; keine Personendaten', format: 'uuid')]
-        #[SerializedName('bestellungId')]
         public ?string $orderId,
-        #[SerializedName('geloeschtAm')]
         public ?string $deletedAt,
     ) {
     }

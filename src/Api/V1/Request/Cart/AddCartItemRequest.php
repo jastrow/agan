@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Api\V1\Request\Cart;
 
-use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -14,7 +13,6 @@ final readonly class AddCartItemRequest
     public function __construct(
         #[Assert\NotBlank(message: 'Ware fehlt')]
         #[Assert\Uuid(message: 'Ware-ID ist keine gültige UUID')]
-        #[SerializedName('wareId')]
         public string $articleId = '',
     ) {
     }

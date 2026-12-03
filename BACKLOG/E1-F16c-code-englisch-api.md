@@ -2,7 +2,7 @@
 id: E1-F16c
 titel: API-Pfade, JSON-Felder, OpenAPI und Postman ins Englische
 epic: E1
-status: promptready
+status: mergerequest
 voraussetzungen:
   - E1-F16b
   - E1-F12

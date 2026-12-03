@@ -25,9 +25,9 @@ final class MasterDataCatalogApiTest extends WebTestCase
      */
     public static function resources(): iterable
     {
-        yield 'warentypen' => ['/api/v1/warentypen', ProductTypeFactory::class];
-        yield 'hersteller' => ['/api/v1/hersteller', ManufacturerFactory::class];
-        yield 'farben' => ['/api/v1/farben', ColorFactory::class];
+        yield 'product-types' => ['/api/v1/product-types', ProductTypeFactory::class];
+        yield 'manufacturer' => ['/api/v1/manufacturers', ManufacturerFactory::class];
+        yield 'colors' => ['/api/v1/colors', ColorFactory::class];
     }
 
     /**
@@ -92,7 +92,7 @@ final class MasterDataCatalogApiTest extends WebTestCase
      */
     public static function invalidPagination(): iterable
     {
-        foreach (['/api/v1/warentypen', '/api/v1/hersteller', '/api/v1/farben'] as $path) {
+        foreach (['/api/v1/product-types', '/api/v1/manufacturers', '/api/v1/colors'] as $path) {
             yield $path . ' page=0' => [$path, 'page=0'];
             yield $path . ' limit=101' => [$path, 'limit=101'];
             yield $path . ' limit=0' => [$path, 'limit=0'];
@@ -120,7 +120,7 @@ final class MasterDataCatalogApiTest extends WebTestCase
         $factory::createOne(['name' => 'Aktiv']);
         $factory::new()->with(['deletedAt' => new \DateTimeImmutable('2026-01-01')])->create(['name' => 'Weg']);
 
-        $client->request('GET', $path . '?geloescht=true&name=Weg&foo=bar');
+        $client->request('GET', $path . '?deleted=true&name=Weg&foo=bar');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         self::assertSame(['Aktiv'], $this->names($this->decodeJsonResponse($client)));

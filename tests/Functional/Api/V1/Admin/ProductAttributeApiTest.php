@@ -21,7 +21,7 @@ final class ProductAttributeApiTest extends WebTestCase
     use AuthenticatedClientTrait;
     use ProblemDetailsAssertionsTrait;
 
-    private const string PATH = '/api/v1/admin/eigenschaften';
+    private const string PATH = '/api/v1/admin/product-attributes';
 
     public function testCrud(): void
     {
@@ -31,10 +31,10 @@ final class ProductAttributeApiTest extends WebTestCase
 
         $created = $this->adminApiRequest($client, 'POST', self::PATH, [
             'name' => ' Speicher ',
-            'warentypId' => $productTypeId,
-            'datentyp' => 'ganzzahl',
-            'einheit' => 'GB',
-            'pflicht' => true,
+            'productTypeId' => $productTypeId,
+            'dataType' => 'integer',
+            'unit' => 'GB',
+            'required' => true,
         ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -44,11 +44,11 @@ final class ProductAttributeApiTest extends WebTestCase
         $expected = [
             'id' => $id,
             'name' => 'Speicher',
-            'warentyp' => ['id' => $productTypeId, 'name' => 'Smartphone'],
-            'datentyp' => 'ganzzahl',
-            'einheit' => 'GB',
-            'pflicht' => true,
-            'geloeschtAm' => null,
+            'productType' => ['id' => $productTypeId, 'name' => 'Smartphone'],
+            'dataType' => 'integer',
+            'unit' => 'GB',
+            'required' => true,
+            'deletedAt' => null,
         ];
         self::assertSame($expected, $created);
         self::assertSame($expected, $this->adminApiRequest($client, 'GET', self::PATH . '/' . $id));
@@ -57,7 +57,7 @@ final class ProductAttributeApiTest extends WebTestCase
         $this->adminApiRequest($client, 'DELETE', self::PATH . '/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $deleted = $this->adminApiRequest($client, 'GET', self::PATH . '/' . $id);
-        self::assertIsString($deleted['geloeschtAm']);
+        self::assertIsString($deleted['deletedAt']);
     }
 
     public function testInvalidDataTypeReturns422(): void
@@ -67,13 +67,13 @@ final class ProductAttributeApiTest extends WebTestCase
 
         $this->adminApiRequest($client, 'POST', self::PATH, [
             'name' => 'X',
-            'warentypId' => $productType->getId()->toRfc4122(),
-            'datentyp' => 'dezimal',
-            'einheit' => null,
-            'pflicht' => false,
+            'productTypeId' => $productType->getId()->toRfc4122(),
+            'dataType' => 'dezimal',
+            'unit' => null,
+            'required' => false,
         ]);
 
-        $this->assertValidationProblemForField($client, 'datentyp');
+        $this->assertValidationProblemForField($client, 'dataType');
     }
 
     public function testUnitAndRequiredAreChangeable(): void
@@ -84,16 +84,16 @@ final class ProductAttributeApiTest extends WebTestCase
 
         $body = $this->adminApiRequest($client, 'PUT', $url, [
             'name' => 'Arbeitsspeicher',
-            'warentypId' => $productAttribute->getProductType()->getId()->toRfc4122(),
-            'datentyp' => 'text',
-            'einheit' => '  ',
-            'pflicht' => true,
+            'productTypeId' => $productAttribute->getProductType()->getId()->toRfc4122(),
+            'dataType' => 'text',
+            'unit' => '  ',
+            'required' => true,
         ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         self::assertSame('Arbeitsspeicher', $body['name']);
-        self::assertNull($body['einheit']);
-        self::assertTrue($body['pflicht']);
+        self::assertNull($body['unit']);
+        self::assertTrue($body['required']);
     }
 
     public function testChangeDataTypeWithoutValuesReturns200(): void
@@ -103,14 +103,14 @@ final class ProductAttributeApiTest extends WebTestCase
 
         $body = $this->adminApiRequest($client, 'PUT', self::PATH . '/' . $productAttribute->getId()->toRfc4122(), [
             'name' => 'Speicher',
-            'warentypId' => $productAttribute->getProductType()->getId()->toRfc4122(),
-            'datentyp' => 'ganzzahl',
-            'einheit' => null,
-            'pflicht' => false,
+            'productTypeId' => $productAttribute->getProductType()->getId()->toRfc4122(),
+            'dataType' => 'integer',
+            'unit' => null,
+            'required' => false,
         ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
-        self::assertSame('ganzzahl', $body['datentyp']);
+        self::assertSame('integer', $body['dataType']);
     }
 
     public function testChangeDataTypeWithValuesReturns409(): void
@@ -122,13 +122,13 @@ final class ProductAttributeApiTest extends WebTestCase
 
         $this->adminApiRequest($client, 'PUT', self::PATH . '/' . $productAttribute->getId()->toRfc4122(), [
             'name' => 'Speicher',
-            'warentypId' => $productAttribute->getProductType()->getId()->toRfc4122(),
-            'datentyp' => 'ganzzahl',
-            'einheit' => null,
-            'pflicht' => false,
+            'productTypeId' => $productAttribute->getProductType()->getId()->toRfc4122(),
+            'dataType' => 'integer',
+            'unit' => null,
+            'required' => false,
         ]);
 
-        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/eigenschaft-datentyp-gesperrt');
+        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/product-attribute-data-type-locked');
     }
 
     public function testProductTypeChangeReturns422(): void
@@ -139,13 +139,13 @@ final class ProductAttributeApiTest extends WebTestCase
 
         $this->adminApiRequest($client, 'PUT', self::PATH . '/' . $productAttribute->getId()->toRfc4122(), [
             'name' => 'Speicher',
-            'warentypId' => $otherProductType->getId()->toRfc4122(),
-            'datentyp' => 'text',
-            'einheit' => null,
-            'pflicht' => false,
+            'productTypeId' => $otherProductType->getId()->toRfc4122(),
+            'dataType' => 'text',
+            'unit' => null,
+            'required' => false,
         ]);
 
-        $messages = $this->assertValidationProblemForField($client, 'warentypId');
-        self::assertSame(['Die Zuordnung kann nicht geändert werden.'], $messages['warentypId']);
+        $messages = $this->assertValidationProblemForField($client, 'productTypeId');
+        self::assertSame(['Die Zuordnung kann nicht geändert werden.'], $messages['productTypeId']);
     }
 }

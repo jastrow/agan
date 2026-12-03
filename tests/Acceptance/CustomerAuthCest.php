@@ -55,7 +55,7 @@ final class CustomerAuthCest
         $I->fillField('registrierung[email]', $email);
         $I->fillField('registrierung[password][first]', self::PASSWORD);
         $I->fillField('registrierung[password][second]', self::PASSWORD);
-        $I->selectOption('registrierung[salutation]', 'herr');
+        $I->selectOption('registrierung[salutation]', 'mr');
         $I->fillField('registrierung[firstName]', 'Max');
         $I->fillField('registrierung[lastName]', 'Muster');
         // Date field: keyboard input depends on the browser locale, so set the value directly

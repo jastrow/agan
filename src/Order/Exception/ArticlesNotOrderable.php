@@ -35,10 +35,10 @@ final class ArticlesNotOrderable extends \DomainException implements ProblemDeta
     public function getProblemExtensions(): array
     {
         return [
-            'waren' => array_map(
+            'articles' => array_map(
                 callback: static fn (array $article): array => [
-                    'wareId' => $article['articleId']->toRfc4122(),
-                    'grund' => $article['reason']->value,
+                    'articleId' => $article['articleId']->toRfc4122(),
+                    'reason' => $article['reason']->value,
                 ],
                 array: $this->articles,
             ),

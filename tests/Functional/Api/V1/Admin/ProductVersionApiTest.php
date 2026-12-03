@@ -20,7 +20,7 @@ final class ProductVersionApiTest extends WebTestCase
     use AuthenticatedClientTrait;
     use ProblemDetailsAssertionsTrait;
 
-    private const string PATH = '/api/v1/admin/versionen';
+    private const string PATH = '/api/v1/admin/product-versions';
 
     public function testCrud(): void
     {
@@ -32,7 +32,7 @@ final class ProductVersionApiTest extends WebTestCase
             $client,
             'POST',
             self::PATH,
-            ['name' => ' 128 GB ', 'modellId' => $productModelId],
+            ['name' => ' 128 GB ', 'productModelId' => $productModelId],
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -42,8 +42,8 @@ final class ProductVersionApiTest extends WebTestCase
         $expected = [
             'id' => $id,
             'name' => '128 GB',
-            'modell' => ['id' => $productModelId, 'name' => 'iPhone 15'],
-            'geloeschtAm' => null,
+            'productModel' => ['id' => $productModelId, 'name' => 'iPhone 15'],
+            'deletedAt' => null,
         ];
         self::assertSame($expected, $created);
         self::assertSame($expected, $this->adminApiRequest($client, 'GET', self::PATH . '/' . $id));
@@ -56,7 +56,7 @@ final class ProductVersionApiTest extends WebTestCase
             $client,
             'PUT',
             self::PATH . '/' . $id,
-            ['name' => '256 GB', 'modellId' => $productModelId],
+            ['name' => '256 GB', 'productModelId' => $productModelId],
         );
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         self::assertSame('256 GB', $changed['name']);
@@ -74,11 +74,11 @@ final class ProductVersionApiTest extends WebTestCase
             $client,
             'POST',
             self::PATH,
-            ['name' => 'X', 'modellId' => $productModel->getId()->toRfc4122()],
+            ['name' => 'X', 'productModelId' => $productModel->getId()->toRfc4122()],
         );
 
-        $messages = $this->assertValidationProblemForField($client, 'modellId');
-        self::assertSame(['Unbekannt oder gelöscht.'], $messages['modellId']);
+        $messages = $this->assertValidationProblemForField($client, 'productModelId');
+        self::assertSame(['Unbekannt oder gelöscht.'], $messages['productModelId']);
     }
 
     public function testUpdateModelChangeReturns422(): void
@@ -89,10 +89,10 @@ final class ProductVersionApiTest extends WebTestCase
 
         $this->adminApiRequest($client, 'PUT', self::PATH . '/' . $productVersion->getId()->toRfc4122(), [
             'name' => '128 GB',
-            'modellId' => $otherProductModel->getId()->toRfc4122(),
+            'productModelId' => $otherProductModel->getId()->toRfc4122(),
         ]);
 
-        $messages = $this->assertValidationProblemForField($client, 'modellId');
-        self::assertSame(['Die Zuordnung kann nicht geändert werden.'], $messages['modellId']);
+        $messages = $this->assertValidationProblemForField($client, 'productModelId');
+        self::assertSame(['Die Zuordnung kann nicht geändert werden.'], $messages['productModelId']);
     }
 }

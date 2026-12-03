@@ -41,99 +41,99 @@ final class ApiAccessTest extends WebTestCase
         ['post', '/api/v1/admin/token/refresh', false, ['200', '401']],
         ['post', '/api/v1/admin/logout', true, ['204', '401', '422']],
         ['get', '/api/v1/admin/me', true, ['200', '401']],
-        ['get', '/api/v1/admin/hersteller', true, ['200', '401', '422']],
-        ['get', '/api/v1/admin/hersteller/{id}', true, ['200', '401', '404']],
-        ['post', '/api/v1/admin/hersteller', true, ['201', '401', '422']],
-        ['put', '/api/v1/admin/hersteller/{id}', true, ['200', '401', '404', '422']],
-        ['delete', '/api/v1/admin/hersteller/{id}', true, ['204', '401', '404']],
-        ['get', '/api/v1/admin/warentypen', true, ['200', '401', '422']],
-        ['get', '/api/v1/admin/warentypen/{id}', true, ['200', '401', '404']],
-        ['post', '/api/v1/admin/warentypen', true, ['201', '401', '422']],
-        ['put', '/api/v1/admin/warentypen/{id}', true, ['200', '401', '404', '422']],
-        ['delete', '/api/v1/admin/warentypen/{id}', true, ['204', '401', '404']],
-        ['get', '/api/v1/admin/farben', true, ['200', '401', '422']],
-        ['get', '/api/v1/admin/farben/{id}', true, ['200', '401', '404']],
-        ['post', '/api/v1/admin/farben', true, ['201', '401', '422']],
-        ['put', '/api/v1/admin/farben/{id}', true, ['200', '401', '404', '422']],
-        ['delete', '/api/v1/admin/farben/{id}', true, ['204', '401', '404']],
-        ['get', '/api/v1/admin/modelle', true, ['200', '401', '422']],
-        ['get', '/api/v1/admin/modelle/{id}', true, ['200', '401', '404']],
-        ['post', '/api/v1/admin/modelle', true, ['201', '401', '422']],
-        ['put', '/api/v1/admin/modelle/{id}', true, ['200', '401', '404', '422']],
-        ['delete', '/api/v1/admin/modelle/{id}', true, ['204', '401', '404']],
-        ['get', '/api/v1/admin/versionen', true, ['200', '401', '422']],
-        ['get', '/api/v1/admin/versionen/{id}', true, ['200', '401', '404']],
-        ['post', '/api/v1/admin/versionen', true, ['201', '401', '422']],
-        ['put', '/api/v1/admin/versionen/{id}', true, ['200', '401', '404', '422']],
-        ['delete', '/api/v1/admin/versionen/{id}', true, ['204', '401', '404']],
-        ['get', '/api/v1/admin/eigenschaften', true, ['200', '401', '422']],
-        ['get', '/api/v1/admin/eigenschaften/{id}', true, ['200', '401', '404']],
-        ['post', '/api/v1/admin/eigenschaften', true, ['201', '401', '422']],
-        ['put', '/api/v1/admin/eigenschaften/{id}', true, ['200', '401', '404', '409', '422']],
-        ['delete', '/api/v1/admin/eigenschaften/{id}', true, ['204', '401', '404']],
-        ['get', '/api/v1/admin/waren', true, ['200', '401', '422']],
-        ['get', '/api/v1/admin/waren/{id}', true, ['200', '401', '404']],
-        ['post', '/api/v1/admin/waren', true, ['201', '401', '422']],
-        ['put', '/api/v1/admin/waren/{id}', true, ['200', '401', '404', '409', '422']],
-        ['delete', '/api/v1/admin/waren/{id}', true, ['204', '401', '404', '409']],
+        ['get', '/api/v1/admin/manufacturers', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/manufacturers/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/manufacturers', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/manufacturers/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/manufacturers/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/product-types', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/product-types/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/product-types', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/product-types/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/product-types/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/colors', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/colors/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/colors', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/colors/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/colors/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/product-models', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/product-models/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/product-models', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/product-models/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/product-models/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/product-versions', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/product-versions/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/product-versions', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/product-versions/{id}', true, ['200', '401', '404', '422']],
+        ['delete', '/api/v1/admin/product-versions/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/product-attributes', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/product-attributes/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/product-attributes', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/product-attributes/{id}', true, ['200', '401', '404', '409', '422']],
+        ['delete', '/api/v1/admin/product-attributes/{id}', true, ['204', '401', '404']],
+        ['get', '/api/v1/admin/articles', true, ['200', '401', '422']],
+        ['get', '/api/v1/admin/articles/{id}', true, ['200', '401', '404']],
+        ['post', '/api/v1/admin/articles', true, ['201', '401', '422']],
+        ['put', '/api/v1/admin/articles/{id}', true, ['200', '401', '404', '409', '422']],
+        ['delete', '/api/v1/admin/articles/{id}', true, ['204', '401', '404', '409']],
     ];
 
     /**
      * @var list<array{string, string, list<string>}>
      */
     private const array CATALOG_OPERATIONS = [
-        ['get', '/api/v1/waren', ['200', '422']],
-        ['get', '/api/v1/waren/{id}', ['200', '404']],
-        ['get', '/api/v1/warentypen', ['200', '422']],
-        ['get', '/api/v1/warentypen/{id}', ['200', '404']],
-        ['get', '/api/v1/hersteller', ['200', '422']],
-        ['get', '/api/v1/hersteller/{id}', ['200', '404']],
-        ['get', '/api/v1/modelle', ['200', '422']],
-        ['get', '/api/v1/modelle/{id}', ['200', '404']],
-        ['get', '/api/v1/versionen', ['200', '422']],
-        ['get', '/api/v1/versionen/{id}', ['200', '404']],
-        ['get', '/api/v1/farben', ['200', '422']],
-        ['get', '/api/v1/farben/{id}', ['200', '404']],
+        ['get', '/api/v1/articles', ['200', '422']],
+        ['get', '/api/v1/articles/{id}', ['200', '404']],
+        ['get', '/api/v1/product-types', ['200', '422']],
+        ['get', '/api/v1/product-types/{id}', ['200', '404']],
+        ['get', '/api/v1/manufacturers', ['200', '422']],
+        ['get', '/api/v1/manufacturers/{id}', ['200', '404']],
+        ['get', '/api/v1/product-models', ['200', '422']],
+        ['get', '/api/v1/product-models/{id}', ['200', '404']],
+        ['get', '/api/v1/product-versions', ['200', '422']],
+        ['get', '/api/v1/product-versions/{id}', ['200', '404']],
+        ['get', '/api/v1/colors', ['200', '422']],
+        ['get', '/api/v1/colors/{id}', ['200', '404']],
     ];
 
     /**
      * @var list<array{string, string, list<string>}>
      */
     private const array CART_OPERATIONS = [
-        ['get', '/api/v1/me/warenkoerbe', ['200', '401']],
-        ['post', '/api/v1/me/warenkoerbe', ['200', '201', '401']],
-        ['get', '/api/v1/me/warenkoerbe/{id}', ['200', '401', '404']],
-        ['delete', '/api/v1/me/warenkoerbe/{id}', ['204', '401', '404']],
-        ['post', '/api/v1/me/warenkoerbe/{id}/positionen', ['200', '201', '401', '404', '409', '422']],
-        ['delete', '/api/v1/me/warenkoerbe/{id}/positionen/{positionId}', ['204', '401', '404']],
+        ['get', '/api/v1/me/carts', ['200', '401']],
+        ['post', '/api/v1/me/carts', ['200', '201', '401']],
+        ['get', '/api/v1/me/carts/{id}', ['200', '401', '404']],
+        ['delete', '/api/v1/me/carts/{id}', ['204', '401', '404']],
+        ['post', '/api/v1/me/carts/{id}/items', ['200', '201', '401', '404', '409', '422']],
+        ['delete', '/api/v1/me/carts/{id}/items/{itemId}', ['204', '401', '404']],
     ];
 
     /**
      * @var list<array{string, string, list<string>}>
      */
     private const array ORDER_OPERATIONS = [
-        ['post', '/api/v1/me/bestellungen', ['201', '401', '409', '429']],
-        ['post', '/api/v1/me/bestellungen/{id}/abschliessen', ['200', '401', '404', '409', '429']],
-        ['delete', '/api/v1/me/bestellungen/{id}', ['204', '401', '404', '409']],
+        ['post', '/api/v1/me/orders', ['201', '401', '409', '429']],
+        ['post', '/api/v1/me/orders/{id}/complete', ['200', '401', '404', '409', '429']],
+        ['delete', '/api/v1/me/orders/{id}', ['204', '401', '404', '409']],
     ];
 
     private const string ARTICLES_NOT_ORDERABLE_SCHEMA_REF = '#/components/schemas/ArticlesNotOrderableProblemDetails';
 
     private const array CATALOG_FILTERS = [
-        '/api/v1/waren' => ['warentyp', 'hersteller', 'modell', 'version', 'sort'],
-        '/api/v1/modelle' => ['hersteller', 'warentyp'],
-        '/api/v1/versionen' => ['modell'],
+        '/api/v1/articles' => ['productType', 'manufacturer', 'productModel', 'productVersion', 'sort'],
+        '/api/v1/product-models' => ['manufacturer', 'productType'],
+        '/api/v1/product-versions' => ['productModel'],
     ];
 
     private const array INTERNAL_FIELDS = [
         'kaeufer',
-        'bestellungId',
-        'lockedUntil',
-        'lockedBestellungId',
-        'verkauftAm',
+        'orderId',
+        'reservedUntil',
+        'reservedByOrderId',
+        'soldAt',
         'revision',
-        'geaendertAm',
-        'geloeschtAm',
+        'updatedAt',
+        'deletedAt',
     ];
 
     public function testApiDocIsPublicAndReturnsOpenApi(): void
@@ -408,12 +408,12 @@ final class ApiAccessTest extends WebTestCase
         self::assertIsArray($schemas);
         self::assertArrayHasKey('ArticlesNotOrderableProblemDetails', $schemas);
         $schemaJson = json_encode($schemas['ArticlesNotOrderableProblemDetails'], JSON_THROW_ON_ERROR);
-        foreach (['waren', 'wareId', 'grund', 'gesperrt'] as $member) {
+        foreach (['articles', 'articleId', 'reason', 'reserved'] as $member) {
             self::assertStringContainsString($member, $schemaJson);
         }
         $order = $schemas['OrderResponse'] ?? null;
         self::assertIsArray($order);
-        self::assertContains('abgeschlossenAm', $order['required'] ?? []);
+        self::assertContains('completedAt', $order['required'] ?? []);
     }
 
     public function testOpenApiDocumentsCartRoutes(): void
@@ -486,9 +486,9 @@ final class ApiAccessTest extends WebTestCase
                     $name . ': ' . $uuidParameter,
                 );
             }
-            if ('/api/v1/waren' === $path) {
+            if ('/api/v1/articles' === $path) {
                 self::assertEqualsCanonicalizing(
-                    ['eingestelltAm_desc', 'preis_asc', 'preis_desc'],
+                    ['listed_at_desc', 'price_asc', 'price_desc'],
                     $parameters['sort']['schema']['enum'] ?? null,
                 );
             }
@@ -532,7 +532,8 @@ final class ApiAccessTest extends WebTestCase
 
     private function isCatalogPath(string $path): bool
     {
-        $pattern = '#^/api/v1/admin/(hersteller|warentypen|farben|modelle|versionen|eigenschaften|waren)#';
+        $pattern = '#^/api/v1/admin/'
+            . '(manufacturers|product-types|colors|product-models|product-versions|product-attributes|articles)#';
 
         return 1 === preg_match($pattern, $path);
     }

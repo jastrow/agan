@@ -6,24 +6,18 @@ namespace App\Api\V1\Response\Admin;
 
 use App\Entity\ProductAttribute;
 use OpenApi\Attributes as OA;
-use Symfony\Component\Serializer\Attribute\SerializedName;
 
-// `einheit` and `geloeschtAm` are always included (null possible); nelmio otherwise treats nullable as optional.
-#[OA\Schema(required: ['einheit', 'geloeschtAm'])]
+// `unit` and `deletedAt` are always included (null possible); nelmio otherwise treats nullable as optional.
+#[OA\Schema(required: ['unit', 'deletedAt'])]
 final readonly class ProductAttributeResponse
 {
     public function __construct(
         public string $id,
         public string $name,
-        #[SerializedName('warentyp')]
         public ReferenceResponse $productType,
-        #[SerializedName('datentyp')]
         public string $dataType,
-        #[SerializedName('einheit')]
         public ?string $unit,
-        #[SerializedName('pflicht')]
         public bool $required,
-        #[SerializedName('geloeschtAm')]
         public ?string $deletedAt,
     ) {
     }

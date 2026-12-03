@@ -36,7 +36,7 @@ final class AdminPaginationTest extends WebTestCase
         $client = self::createClient();
 
         $server = $this->bearerHeader($this->adminAccessToken());
-        $client->request('GET', '/api/v1/admin/hersteller?' . $query, server: $server);
+        $client->request('GET', '/api/v1/admin/manufacturers?' . $query, server: $server);
 
         $this->assertValidationProblemForField($client, $field);
     }

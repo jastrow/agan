@@ -25,7 +25,7 @@ final class AccountProfileTest extends WebTestCase
         self::assertInputValueSame('profil[firstName]', 'Max');
         self::assertInputValueSame('profil[lastName]', 'Muster');
         self::assertInputValueSame('profil[birthday]', '1990-05-17');
-        self::assertSelectorExists('select[name="profil[salutation]"] option[value="herr"][selected]');
+        self::assertSelectorExists('select[name="profil[salutation]"] option[value="mr"][selected]');
         self::assertSelectorNotExists('input[name="profil[email]"]');
     }
 
@@ -37,7 +37,7 @@ final class AccountProfileTest extends WebTestCase
 
         $client->request('GET', '/konto/profil');
         $client->submitForm('Speichern', [
-            'profil[salutation]' => 'frau',
+            'profil[salutation]' => 'ms',
             'profil[firstName]' => 'Erika',
             'profil[lastName]' => 'Beispiel',
             'profil[birthday]' => '1985-01-02',
@@ -52,7 +52,7 @@ final class AccountProfileTest extends WebTestCase
         self::assertSame('Erika', $customer->getFirstName());
         self::assertSame('Beispiel', $customer->getLastName());
         self::assertSame('1985-01-02', $customer->getBirthday()->format('Y-m-d'));
-        self::assertSame('frau', $customer->getSalutation()->value);
+        self::assertSame('ms', $customer->getSalutation()->value);
         self::assertSame('max@example.com', $customer->getEmail());
     }
 

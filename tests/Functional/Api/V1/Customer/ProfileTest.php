@@ -37,7 +37,7 @@ final class ProfileTest extends WebTestCase
         $client = self::createClient();
         $customer = CustomerFactory::new()->verified()->create([
             'email' => 'max.muster@example.com',
-            'salutation' => Salutation::from('divers'),
+            'salutation' => Salutation::from('diverse'),
             'firstName' => 'Max',
             'lastName' => 'Muster',
             'birthday' => new \DateTimeImmutable('1990-05-17'),
@@ -53,7 +53,7 @@ final class ProfileTest extends WebTestCase
             'id' => $customer->getId()->toRfc4122(),
             'email' => 'max.muster@example.com',
             'pendingEmail' => null,
-            'salutation' => 'divers',
+            'salutation' => 'diverse',
             'firstName' => 'Max',
             'lastName' => 'Muster',
             'birthday' => '1990-05-17',
@@ -123,7 +123,7 @@ final class ProfileTest extends WebTestCase
             'id' => $customer->getId()->toRfc4122(),
             'email' => 'max.muster@example.com',
             'pendingEmail' => null,
-            'salutation' => 'herr',
+            'salutation' => 'mr',
             'firstName' => 'Moritz',
             'lastName' => 'Muster',
             'birthday' => '1990-05-17',
@@ -138,20 +138,20 @@ final class ProfileTest extends WebTestCase
         $client->jsonRequest(
             'PATCH',
             self::PROFILE_URI,
-            ['salutation' => 'frau', 'lastName' => 'Neumann', 'birthday' => '1985-12-24'],
+            ['salutation' => 'ms', 'lastName' => 'Neumann', 'birthday' => '1985-12-24'],
             $this->bearerHeaderFor($customer),
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $profile = $this->decodeJsonResponse($client);
-        self::assertSame('frau', $profile['salutation'] ?? null);
+        self::assertSame('ms', $profile['salutation'] ?? null);
         self::assertSame('Moritz', $profile['firstName'] ?? null);
         self::assertSame('Neumann', $profile['lastName'] ?? null);
         self::assertSame('1985-12-24', $profile['birthday'] ?? null);
         self::assertSame(
             [
                 ...$rowBefore,
-                'salutation' => 'frau',
+                'salutation' => 'ms',
                 'first_name' => 'Moritz',
                 'last_name' => 'Neumann',
                 'birthday' => '1985-12-24',
@@ -276,7 +276,7 @@ final class ProfileTest extends WebTestCase
     {
         return CustomerFactory::new()->verified()->create([
             'email' => 'max.muster@example.com',
-            'salutation' => Salutation::from('herr'),
+            'salutation' => Salutation::from('mr'),
             'firstName' => 'Max',
             'lastName' => 'Muster',
             'birthday' => new \DateTimeImmutable('1990-05-17'),

@@ -22,7 +22,7 @@ final class CatalogAccessTest extends WebTestCase
     use AuthenticatedClientTrait;
     use ProblemDetailsAssertionsTrait;
 
-    private const string LIST_URI = '/api/v1/hersteller';
+    private const string LIST_URI = '/api/v1/manufacturers';
 
     /**
      * @return iterable<string, array{string}>
@@ -32,7 +32,7 @@ final class CatalogAccessTest extends WebTestCase
         yield 'admin' => ['admin'];
         yield 'verified customer' => ['verifiziert'];
         yield 'unverified customer' => ['unbestaetigt'];
-        yield 'deleted customer' => ['geloescht'];
+        yield 'deleted customer' => ['deleted'];
         yield 'invalid token' => ['ungueltig'];
         yield 'expired token' => ['abgelaufen'];
     }
@@ -106,7 +106,7 @@ final class CatalogAccessTest extends WebTestCase
         $client = self::createClient();
         $customer = CustomerFactory::new()->verified()->create();
 
-        $client->request('GET', '/api/v1/admin/hersteller', server: $this->bearerHeaderFor($customer));
+        $client->request('GET', '/api/v1/admin/manufacturers', server: $this->bearerHeaderFor($customer));
 
         $this->assertProblem($client, Response::HTTP_UNAUTHORIZED, '/problems/authentication-required');
     }
@@ -120,7 +120,7 @@ final class CatalogAccessTest extends WebTestCase
             'admin' => $this->adminAccessToken(),
             'verifiziert' => $this->accessTokenFor(CustomerFactory::new()->verified()->create()),
             'unbestaetigt' => $this->accessTokenFor(CustomerFactory::createOne()),
-            'geloescht' => $this->accessTokenFor(CustomerFactory::new()->verified()->deleted()->create()),
+            'deleted' => $this->accessTokenFor(CustomerFactory::new()->verified()->deleted()->create()),
             'abgelaufen' => $this->expiredToken(),
             default => 'kein.gueltiges.token',
         });

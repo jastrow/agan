@@ -55,7 +55,7 @@ final class EmailVerificationConfirmerTest extends KernelTestCase
         self::getContainer()->get(CustomerRegistration::class)->register(new RegistrationInput(
             'neu@example.com',
             'Sicheres-Passwort-2026!',
-            Salutation::from('frau'),
+            Salutation::from('ms'),
             'Anna',
             'Test',
             new \DateTimeImmutable('1990-01-01'),

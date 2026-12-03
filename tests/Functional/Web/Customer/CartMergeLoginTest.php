@@ -57,8 +57,8 @@ final class CartMergeLoginTest extends WebTestCase
 
         self::assertSelectorCount(1, '#flash-meldungen .alert-warning');
         self::assertSelectorTextContains('#flash-meldungen .alert-warning', 'nicht mehr verfügbar');
-        self::assertSelectorTextNotContains('#flash-meldungen', 'nicht_gefunden');
-        self::assertSelectorTextNotContains('#flash-meldungen', 'wareId');
+        self::assertSelectorTextNotContains('#flash-meldungen', 'not_found');
+        self::assertSelectorTextNotContains('#flash-meldungen', 'articleId');
     }
 
     public function testRejectedArticleIsNamedWithDescription(): void

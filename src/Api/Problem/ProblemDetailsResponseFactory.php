@@ -6,10 +6,6 @@ namespace App\Api\Problem;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactory;
-use Symfony\Component\Serializer\Mapping\Factory\ClassMetadataFactoryInterface;
-use Symfony\Component\Serializer\Mapping\Loader\AttributeLoader;
-use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 
 /** Builds responses in the format `application/problem+json` (RFC 9457). */
@@ -20,12 +16,6 @@ final readonly class ProblemDetailsResponseFactory
     /** English template of the RequestPayloadValueResolver for unknown fields (no symfony/translation). */
     private const string EXTRA_ATTRIBUTE_TEMPLATE = 'This attribute was not expected.';
     private const int JSON_FLAGS = \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES;
-
-    /** Without argument (unit tests) with its own metadata factory, in the container with the serializer's. */
-    public function __construct(
-        private ClassMetadataFactoryInterface $classMetadataFactory = new ClassMetadataFactory(new AttributeLoader()),
-    ) {
-    }
 
     /**
      * @param array<string, string> $headers    e.g. Retry-After for 429
@@ -47,19 +37,13 @@ final readonly class ProblemDetailsResponseFactory
         );
     }
 
-    /**
-     * @param mixed $payload the validated request DTO (`ValidationFailedException::getValue()`); the resolver reports
-     *                       unknown fields without a root, their parent path then refers to this object
-     */
-    public function fromViolations(ConstraintViolationListInterface $violations, mixed $payload = null): JsonResponse
+    public function fromViolations(ConstraintViolationListInterface $violations): JsonResponse
     {
         $fieldErrors = [];
         foreach ($violations as $violation) {
             $isExtraAttribute = $violation->getMessageTemplate() === self::EXTRA_ATTRIBUTE_TEMPLATE;
             $fieldErrors[] = [
-                'field' => $isExtraAttribute && $violation->getRoot() === null
-                    ? $this->extraAttributePath($violation->getPropertyPath(), $payload)
-                    : $this->wireFieldPath($violation),
+                'field' => $violation->getPropertyPath(),
                 'message' => $isExtraAttribute
                     ? 'Dieses Feld ist nicht erlaubt.'
                     : (string) $violation->getMessage(),
@@ -74,77 +58,6 @@ final readonly class ProblemDetailsResponseFactory
             status: $problemType->status(),
             extensions: ['violations' => $fieldErrors],
         );
-    }
-
-    /**
-     * The validator reports PHP property names (`productTypeId`); the response uses the wire names of the DTO
-     * (`warentypId`, `#[SerializedName]`), also in nested paths such as `attributeValues[0].value`.
-     */
-    private function wireFieldPath(ConstraintViolationInterface $violation): string
-    {
-        return $this->wireFieldPathOf($violation->getPropertyPath(), $violation->getRoot());
-    }
-
-    private function wireFieldPathOf(string $path, mixed $root): string
-    {
-        $current = $root;
-        $segments = [];
-
-        foreach (explode('.', $path) as $segment) {
-            if (preg_match('/^([^\[]+)((?:\[[^\]]*\])*)$/', $segment, $parts) !== 1) {
-                return $path;
-            }
-
-            [, $name, $indexes] = $parts;
-            $segments[] = $this->wireName($current, $name) . $indexes;
-            $current = $this->descend($current, $name, $indexes);
-        }
-
-        return implode('.', $segments);
-    }
-
-    /** Translates only the parent segments (PHP names); the last one is the key sent by the client and stays literal. */
-    private function extraAttributePath(string $path, mixed $payload): string
-    {
-        $parents = explode('.', $path);
-        $key = array_pop($parents);
-        if ($parents === []) {
-            return $path;
-        }
-
-        $translated = $this->wireFieldPathOf(implode('.', $parents), $payload);
-
-        return $translated . '.' . $key;
-    }
-
-    private function wireName(mixed $object, string $property): string
-    {
-        if (!\is_object($object)) {
-            return $property;
-        }
-
-        $attributes = $this->classMetadataFactory->getMetadataFor($object)->getAttributesMetadata();
-
-        return ($attributes[$property] ?? null)?->getSerializedName() ?? $property;
-    }
-
-    private function descend(mixed $object, string $property, string $indexes): ?object
-    {
-        if (!\is_object($object) || !property_exists($object, $property)) {
-            return null;
-        }
-
-        $value = new \ReflectionProperty($object, $property)->getValue($object);
-        preg_match_all('/\[([^\]]*)\]/', $indexes, $matches);
-        foreach ($matches[1] as $index) {
-            if (!\is_array($value) || !\array_key_exists($index, $value)) {
-                return null;
-            }
-
-            $value = $value[$index];
-        }
-
-        return \is_object($value) ? $value : null;
     }
 
     /**

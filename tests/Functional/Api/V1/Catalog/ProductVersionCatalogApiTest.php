@@ -24,7 +24,7 @@ final class ProductVersionCatalogApiTest extends WebTestCase
         ProductVersionFactory::createOne(['name' => 'Zwei', 'productModel' => $productModel]);
         $versionOne = ProductVersionFactory::createOne(['name' => 'Eins', 'productModel' => $productModel]);
 
-        $client->request('GET', '/api/v1/versionen');
+        $client->request('GET', '/api/v1/product-versions');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
@@ -35,7 +35,7 @@ final class ProductVersionCatalogApiTest extends WebTestCase
         self::assertSame([
             'id' => $versionOne->getId()->toRfc4122(),
             'name' => 'Eins',
-            'modell' => ['id' => $productModel->getId()->toRfc4122(), 'name' => 'Rennrad'],
+            'productModel' => ['id' => $productModel->getId()->toRfc4122(), 'name' => 'Rennrad'],
         ], $body['items'][0]);
     }
 
@@ -46,7 +46,7 @@ final class ProductVersionCatalogApiTest extends WebTestCase
         ProductVersionFactory::createOne(['name' => 'Treffer', 'productModel' => $productModel]);
         ProductVersionFactory::createOne(['name' => 'Anderer']);
 
-        $client->request('GET', '/api/v1/versionen?modell=' . $productModel->getId()->toRfc4122());
+        $client->request('GET', '/api/v1/product-versions?productModel=' . $productModel->getId()->toRfc4122());
 
         self::assertSame(['Treffer'], $this->names($this->decodeJsonResponse($client)));
     }
@@ -55,9 +55,9 @@ final class ProductVersionCatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/versionen?modell=keine-uuid');
+        $client->request('GET', '/api/v1/product-versions?productModel=keine-uuid');
 
-        $this->assertValidationProblemForField($client, 'modell');
+        $this->assertValidationProblemForField($client, 'productModel');
     }
 
     public function testListReturnsEmptyListForUnknownUuid(): void
@@ -65,7 +65,7 @@ final class ProductVersionCatalogApiTest extends WebTestCase
         $client = self::createClient();
         ProductVersionFactory::createOne();
 
-        $client->request('GET', '/api/v1/versionen?modell=' . Uuid::v7()->toRfc4122());
+        $client->request('GET', '/api/v1/product-versions?productModel=' . Uuid::v7()->toRfc4122());
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
@@ -79,7 +79,7 @@ final class ProductVersionCatalogApiTest extends WebTestCase
         ProductVersionFactory::createOne(['name' => 'Aktiv']);
         ProductVersionFactory::new()->deleted()->create(['name' => 'Weg']);
 
-        $client->request('GET', '/api/v1/versionen');
+        $client->request('GET', '/api/v1/product-versions');
 
         $body = $this->decodeJsonResponse($client);
         self::assertSame(['Aktiv'], $this->names($body));
@@ -94,7 +94,7 @@ final class ProductVersionCatalogApiTest extends WebTestCase
         $productModel->markDeleted(new \DateTimeImmutable('2026-01-01'));
         save($productModel);
 
-        $client->request('GET', '/api/v1/versionen');
+        $client->request('GET', '/api/v1/product-versions');
 
         self::assertSame(['Aktiv'], $this->names($this->decodeJsonResponse($client)));
     }
@@ -104,11 +104,11 @@ final class ProductVersionCatalogApiTest extends WebTestCase
         $client = self::createClient();
         $productVersion = ProductVersionFactory::createOne(['name' => 'Aktiv']);
 
-        $client->request('GET', '/api/v1/versionen/' . $productVersion->getId()->toRfc4122());
+        $client->request('GET', '/api/v1/product-versions/' . $productVersion->getId()->toRfc4122());
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
-        self::assertSame(['id', 'name', 'modell'], array_keys($body));
+        self::assertSame(['id', 'name', 'productModel'], array_keys($body));
         self::assertSame('Aktiv', $body['name']);
     }
 
@@ -117,7 +117,7 @@ final class ProductVersionCatalogApiTest extends WebTestCase
         $client = self::createClient();
         $productVersion = ProductVersionFactory::new()->deleted()->create();
 
-        $client->request('GET', '/api/v1/versionen/' . $productVersion->getId()->toRfc4122());
+        $client->request('GET', '/api/v1/product-versions/' . $productVersion->getId()->toRfc4122());
 
         $this->assertProblem($client, Response::HTTP_NOT_FOUND, 'about:blank');
     }

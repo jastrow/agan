@@ -23,7 +23,7 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Katalog')]
-#[Route(path: '/api/v1/hersteller', name: 'api_v1_catalog_manufacturers_')]
+#[Route(path: '/api/v1/manufacturers', name: 'api_v1_catalog_manufacturers_')]
 #[Serialize(context: [AbstractNormalizer::GROUPS => [SerializerGroups::CATALOG]])]
 final readonly class ManufacturerController
 {

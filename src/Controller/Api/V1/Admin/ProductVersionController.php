@@ -30,7 +30,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route(path: '/api/v1/admin/versionen', name: 'api_v1_admin_product_versions_')]
+#[Route(path: '/api/v1/admin/product-versions', name: 'api_v1_admin_product_versions_')]
 #[Serialize]
 final readonly class ProductVersionController
 {

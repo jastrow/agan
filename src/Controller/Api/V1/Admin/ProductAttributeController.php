@@ -30,7 +30,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route(path: '/api/v1/admin/eigenschaften', name: 'api_v1_admin_product_attributes_')]
+#[Route(path: '/api/v1/admin/product-attributes', name: 'api_v1_admin_product_attributes_')]
 #[Serialize]
 final readonly class ProductAttributeController
 {
@@ -121,7 +121,7 @@ final readonly class ProductAttributeController
     #[ProblemResponse(
         status: Response::HTTP_CONFLICT,
         description: 'Datentyp nicht änderbar, weil Eigenschaftswerte existieren '
-        . '(type /problems/eigenschaft-datentyp-gesperrt)',
+        . '(type /problems/product-attribute-data-type-locked)',
     )]
     #[ProblemResponse(status: Response::HTTP_UNPROCESSABLE_ENTITY, description: self::INVALID_BODY)]
     public function update(Uuid $id, #[MapAdminPayload] ProductAttributeRequest $request): ProductAttributeResponse

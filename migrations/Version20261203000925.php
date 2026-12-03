@@ -20,8 +20,8 @@ final class Version20261203000925 extends AbstractMigration
 
     /** @var list<array{string, string, string, string, string}> ID, email, salutation, first name, last name */
     private const array CUSTOMERS = [
-        ['019ad000-0000-7000-8000-000000000901', 'login@agan.localhost', 'frau', 'Demo', 'Kundin'],
-        ['019ad000-0000-7000-8000-000000000902', 'login2@agan.localhost', 'herr', 'Demo', 'Kunde'],
+        ['019ad000-0000-7000-8000-000000000901', 'login@agan.localhost', 'ms', 'Demo', 'Kundin'],
+        ['019ad000-0000-7000-8000-000000000902', 'login2@agan.localhost', 'mr', 'Demo', 'Kunde'],
     ];
 
     public function getDescription(): string

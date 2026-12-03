@@ -15,7 +15,7 @@ final class ArticleReserved extends \DomainException
     public static function forPriceChange(\DateTimeImmutable $reservedUntil): self
     {
         return new self(message: \sprintf(
-            'Der Preis kann nicht geändert werden, solange die Ware gesperrt ist (lockedUntil: %s).',
+            'Der Preis kann nicht geändert werden, solange die Ware gesperrt ist (reservedUntil: %s).',
             $reservedUntil->format(\DATE_ATOM),
         ), reservedUntil: $reservedUntil);
     }
@@ -23,7 +23,7 @@ final class ArticleReserved extends \DomainException
     public static function forDeletion(\DateTimeImmutable $reservedUntil): self
     {
         return new self(message: \sprintf(
-            'Die Ware kann nicht gelöscht werden, solange sie gesperrt ist (lockedUntil: %s).',
+            'Die Ware kann nicht gelöscht werden, solange sie gesperrt ist (reservedUntil: %s).',
             $reservedUntil->format(\DATE_ATOM),
         ), reservedUntil: $reservedUntil);
     }

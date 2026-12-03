@@ -54,7 +54,7 @@ final class CustomerFactory extends PersistentObjectFactory
         return [
             'email' => self::faker()->unique()->safeEmail(),
             'password' => self::PASSWORD,
-            'salutation' => Salutation::from('herr'),
+            'salutation' => Salutation::from('mr'),
             'firstName' => self::faker()->firstName(),
             'lastName' => self::faker()->lastName(),
             'birthday' => new \DateTimeImmutable('1990-05-17'),

@@ -93,7 +93,7 @@ final class CartTest extends TestCase
             new Customer(
                 'a@example.com',
                 'hash',
-                Salutation::from('herr'),
+                Salutation::from('mr'),
                 'A',
                 'B',
                 new \DateTimeImmutable('1990-01-01'),

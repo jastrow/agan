@@ -15,14 +15,14 @@ final class ApiResponderTest extends KernelTestCase
     {
         $response = $this->responder()->json(new GroupFixture('a', 'b'), 200, [SerializerGroups::CATALOG]);
 
-        self::assertSame(['oeffentlich' => 'a'], json_decode((string) $response->getContent(), true));
+        self::assertSame(['public' => 'a'], json_decode((string) $response->getContent(), true));
     }
 
     public function testJsonWithoutGroupSerializesAllProperties(): void
     {
         $response = $this->responder()->json(new GroupFixture('a', 'b'));
 
-        self::assertSame(['oeffentlich' => 'a', 'intern' => 'b'], json_decode((string) $response->getContent(), true));
+        self::assertSame(['public' => 'a', 'internal' => 'b'], json_decode((string) $response->getContent(), true));
     }
 
     private function responder(): ApiResponder

@@ -82,7 +82,7 @@ final class LayoutFunctionsTest extends KernelTestCase
     {
         $session = new Session(new MockArraySessionStorage());
         $session->getFlashBag()->add('info', 'Text');
-        $session->getFlashBag()->add('cart_merge_rejected', [['articleId' => 'abc', 'reason' => 'verkauft']]);
+        $session->getFlashBag()->add('cart_merge_rejected', [['articleId' => 'abc', 'reason' => 'sold']]);
         $request = new Request();
         $request->setSession($session);
         $stack = new RequestStack();
@@ -92,7 +92,7 @@ final class LayoutFunctionsTest extends KernelTestCase
         // Order in the layout: messages first – the rejections must not get lost.
         self::assertSame(['info' => ['Text']], $functions->flashMessages());
         self::assertSame(
-            [['articleId' => 'abc', 'reason' => 'verkauft', 'label' => 'Eine Ware']],
+            [['articleId' => 'abc', 'reason' => 'sold', 'label' => 'Eine Ware']],
             $functions->cartRejections(),
         );
         self::assertSame([], $functions->cartRejections());
@@ -111,7 +111,7 @@ final class LayoutFunctionsTest extends KernelTestCase
         $unknown = '0199aaaa-bbbb-7ccc-8ddd-eeeeffff0000';
         $session = new Session(new MockArraySessionStorage());
         $session->getFlashBag()->add('cart_merge_rejected', [
-            ['articleId' => $unknown, 'reason' => 'nicht_gefunden'],
+            ['articleId' => $unknown, 'reason' => 'not_found'],
         ]);
         $request = new Request();
         $request->setSession($session);
@@ -121,7 +121,7 @@ final class LayoutFunctionsTest extends KernelTestCase
         $rejections = ($this->functions($stack))->cartRejections();
 
         self::assertSame(
-            [['articleId' => $unknown, 'reason' => 'nicht_gefunden', 'label' => 'Eine Ware']],
+            [['articleId' => $unknown, 'reason' => 'not_found', 'label' => 'Eine Ware']],
             $rejections,
         );
     }
@@ -131,7 +131,7 @@ final class LayoutFunctionsTest extends KernelTestCase
         $article = ArticleFactory::createOne();
         $id = $article->getId()->toRfc4122();
         $session = new Session(new MockArraySessionStorage());
-        $session->getFlashBag()->add('cart_merge_rejected', [['articleId' => $id, 'reason' => 'verkauft']]);
+        $session->getFlashBag()->add('cart_merge_rejected', [['articleId' => $id, 'reason' => 'sold']]);
         $request = new Request();
         $request->setSession($session);
         $stack = new RequestStack();
@@ -141,7 +141,7 @@ final class LayoutFunctionsTest extends KernelTestCase
 
         $expected = $article->getManufacturer()->getName() . ' ' . $article->getProductModel()->getName()
             . ' ' . $article->getProductVersion()->getName();
-        self::assertSame([['articleId' => $id, 'reason' => 'verkauft', 'label' => $expected]], $rejections);
+        self::assertSame([['articleId' => $id, 'reason' => 'sold', 'label' => $expected]], $rejections);
     }
 
     private function functions(RequestStack $stack): LayoutFunctions

@@ -23,7 +23,7 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Bestellung')]
-#[Route(path: '/api/v1/me/bestellungen', name: 'api_v1_me_orders_')]
+#[Route(path: '/api/v1/me/orders', name: 'api_v1_me_orders_')]
 final readonly class OrderController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (application/problem+json, type '
@@ -31,7 +31,7 @@ final readonly class OrderController
     private const string TOO_MANY = 'Höchstens 5 Versuche pro Stunde (type /problems/too-many-requests, '
         . 'Header Retry-After); auch abgelehnte Versuche zählen';
     private const string NOT_FOUND = 'Bestellung unbekannt oder gehört nicht zum eigenen Konto '
-        . '(type /problems/bestellung-nicht-gefunden)';
+        . '(type /problems/order-not-found)';
     private const string ARTICLES_SCHEMA_REF = '#/components/schemas/ArticlesNotOrderableProblemDetails';
 
     public function __construct(
@@ -46,7 +46,7 @@ final readonly class OrderController
     #[OA\Post(summary: 'Bestellung aus dem eigenen Warenkorb starten und die Waren 60 Minuten sperren')]
     #[OA\Response(
         response: Response::HTTP_CREATED,
-        description: 'Bestellung gestartet; alle Waren sind bis lockedUntil gesperrt (kein Location-Header)',
+        description: 'Bestellung gestartet; alle Waren sind bis reservedUntil gesperrt (kein Location-Header)',
         content: new OA\JsonContent(
             ref: new Model(type: OrderResponse::class, groups: [SerializerGroups::ORDER]),
         ),
@@ -54,9 +54,9 @@ final readonly class OrderController
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(
         status: Response::HTTP_CONFLICT,
-        description: 'Warenkorb leer (type /problems/warenkorb-leer), Waren nicht bestellbar mit Liste waren '
-        . '(type /problems/waren-nicht-bestellbar), Warenkorb voll (type /problems/warenkorb-voll) oder '
-        . 'gleichzeitige Änderung (type /problems/bestellung-konflikt); es wird nichts gesperrt',
+        description: 'Warenkorb leer (type /problems/cart-empty), Waren nicht bestellbar mit Liste articles '
+        . '(type /problems/articles-not-orderable), Warenkorb voll (type /problems/cart-full) oder '
+        . 'gleichzeitige Änderung (type /problems/order-conflict); es wird nichts gesperrt',
         schemaRef: self::ARTICLES_SCHEMA_REF,
     )]
     #[ProblemResponse(status: Response::HTTP_TOO_MANY_REQUESTS, description: self::TOO_MANY)]
@@ -72,7 +72,7 @@ final readonly class OrderController
     }
 
     #[Route(
-        path: '/{id}/abschliessen',
+        path: '/{id}/complete',
         name: 'complete',
         requirements: ['id' => Requirement::UUID],
         methods: ['POST'],
@@ -90,10 +90,10 @@ final readonly class OrderController
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: self::NOT_FOUND)]
     #[ProblemResponse(
         status: Response::HTTP_CONFLICT,
-        description: 'Bestellung abgelaufen (type /problems/bestellung-abgelaufen), abgebrochen '
-        . '(type /problems/bestellung-abgebrochen), bereits abgeschlossen (type /problems/bestellung-abgeschlossen), '
-        . 'Waren nicht mehr bestellbar mit Liste waren (type /problems/waren-nicht-bestellbar) oder '
-        . 'gleichzeitige Änderung (type /problems/bestellung-konflikt)',
+        description: 'Bestellung abgelaufen (type /problems/order-expired), abgebrochen '
+        . '(type /problems/order-canceled), bereits abgeschlossen (type /problems/order-completed), '
+        . 'Waren nicht mehr bestellbar mit Liste articles (type /problems/articles-not-orderable) oder '
+        . 'gleichzeitige Änderung (type /problems/order-conflict)',
         schemaRef: self::ARTICLES_SCHEMA_REF,
     )]
     #[ProblemResponse(status: Response::HTTP_TOO_MANY_REQUESTS, description: self::TOO_MANY)]
@@ -113,8 +113,8 @@ final readonly class OrderController
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: self::NOT_FOUND)]
     #[ProblemResponse(
         status: Response::HTTP_CONFLICT,
-        description: 'Bestellung bereits abgeschlossen (type /problems/bestellung-abgeschlossen) '
-        . 'oder gleichzeitige Änderung (type /problems/bestellung-konflikt)',
+        description: 'Bestellung bereits abgeschlossen (type /problems/order-completed) '
+        . 'oder gleichzeitige Änderung (type /problems/order-conflict)',
     )]
     public function cancel(#[CurrentUser] Customer $customer, Uuid $id): Response
     {

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Postman;
 
 use App\Tests\Support\DemoAccessList;
+use App\Article\ArticleSorting;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\RouterInterface;
 
 final class PostmanCollectionMatchesRoutesTest extends KernelTestCase
@@ -125,8 +127,8 @@ final class PostmanCollectionMatchesRoutesTest extends KernelTestCase
 
         $blank = [
             'customerToken', 'customerRefreshToken', 'adminToken', 'adminRefreshToken',
-            'warentypId', 'eigenschaftId', 'herstellerId', 'modellId', 'versionId', 'farbeId',
-            'wareId', 'wareRevision', 'customerId', 'warenkorbId', 'positionId', 'bestellungId',
+            'productTypeId', 'productAttributeId', 'manufacturerId', 'productModelId', 'productVersionId', 'colorId',
+            'articleId', 'articleRevision', 'customerId', 'cartId', 'itemId', 'orderId',
             'verifyId', 'verifyPurpose', 'verifyNonce', 'verifyExpires', 'verifyToken', 'verifySignature',
             'resetToken',
         ];
@@ -134,6 +136,81 @@ final class PostmanCollectionMatchesRoutesTest extends KernelTestCase
             self::assertArrayHasKey($key, $values);
             self::assertSame('', $values[$key]['value'] ?? null, $key);
         }
+    }
+
+    public function testQueryKeysAndEnumValuesMatchTheBoundQueryDtos(): void
+    {
+        self::bootKernel();
+        $router = self::getContainer()->get(RouterInterface::class);
+        self::assertInstanceOf(RouterInterface::class, $router);
+
+        $allowedByRoute = [];
+        foreach ($router->getRouteCollection() as $route) {
+            $path = $route->getPath();
+            $controller = $route->getDefault('_controller');
+            if (!str_starts_with($path, self::API_PREFIX) || !\is_string($controller)) {
+                continue;
+            }
+            $key = preg_replace('/\{[^}]*\}/', '{}', $path);
+            foreach ($route->getMethods() as $method) {
+                $allowedByRoute[$method . ' ' . $key] = $this->queryProperties($controller);
+            }
+        }
+
+        $violations = [];
+        foreach ($this->requests($this->collection()['item']) as $item) {
+            $request = $this->assoc($item['request'] ?? null);
+            $url = $this->assoc($request['url'] ?? null);
+            $query = $url['query'] ?? [];
+            if ($query === []) {
+                continue;
+            }
+            $raw = \is_string($url['raw'] ?? null) ? $url['raw'] : '';
+            $withoutHost = explode('?', str_replace('{{baseUrl}}', '', $raw), 2)[0];
+            $path = rtrim((string) preg_replace('/\{\{[^}]*\}\}/', '{}', $withoutHost), '/');
+            $method = \is_string($request['method'] ?? null) ? $request['method'] : '';
+            $allowed = $allowedByRoute[$method . ' ' . $path] ?? [];
+            foreach ($this->asList($query) as $entry) {
+                $entry = $this->assoc($entry);
+                $name = \is_string($entry['key'] ?? null) ? $entry['key'] : '';
+                if (!\in_array($name, $allowed, true)) {
+                    $violations[] = \sprintf('%s: unbekannter Query-Key "%s"', $this->requestName($item), $name);
+                }
+                $value = \is_string($entry['value'] ?? null) ? $entry['value'] : '';
+                if ($name === 'sort' && ArticleSorting::tryFrom($value) === null) {
+                    $violations[] = \sprintf('%s: ungültiger sort-Wert "%s"', $this->requestName($item), $value);
+                }
+            }
+        }
+
+        self::assertSame([], $violations, implode("\n", $violations));
+    }
+
+    /**
+     * @return list<string> Properties of all DTOs bound via #[MapQueryString]
+     */
+    private function queryProperties(string $controller): array
+    {
+        [$class, $method] = explode('::', $controller) + [1 => '__invoke'];
+        if (!class_exists($class) || !method_exists($class, $method)) {
+            return [];
+        }
+        $names = [];
+        foreach ((new \ReflectionMethod($class, $method))->getParameters() as $parameter) {
+            $type = $parameter->getType();
+            if ($parameter->getAttributes(MapQueryString::class) === [] || !$type instanceof \ReflectionNamedType) {
+                continue;
+            }
+            $dto = $type->getName();
+            if (!class_exists($dto)) {
+                continue;
+            }
+            foreach ((new \ReflectionClass($dto))->getProperties() as $property) {
+                $names[] = $property->getName();
+            }
+        }
+
+        return $names;
     }
 
     /**

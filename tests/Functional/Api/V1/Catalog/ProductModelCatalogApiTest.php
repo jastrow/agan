@@ -35,7 +35,7 @@ final class ProductModelCatalogApiTest extends WebTestCase
             'productType' => $productType,
         ]);
 
-        $client->request('GET', '/api/v1/modelle');
+        $client->request('GET', '/api/v1/product-models');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
@@ -46,8 +46,8 @@ final class ProductModelCatalogApiTest extends WebTestCase
         self::assertSame([
             'id' => $firstModel->getId()->toRfc4122(),
             'name' => 'Anton',
-            'hersteller' => ['id' => $manufacturer->getId()->toRfc4122(), 'name' => 'Acme'],
-            'warentyp' => ['id' => $productType->getId()->toRfc4122(), 'name' => 'Rad'],
+            'manufacturer' => ['id' => $manufacturer->getId()->toRfc4122(), 'name' => 'Acme'],
+            'productType' => ['id' => $productType->getId()->toRfc4122(), 'name' => 'Rad'],
         ], $body['items'][0]);
     }
 
@@ -58,7 +58,7 @@ final class ProductModelCatalogApiTest extends WebTestCase
         ProductModelFactory::createOne(['name' => 'Treffer', 'manufacturer' => $manufacturer]);
         ProductModelFactory::createOne(['name' => 'Anderer']);
 
-        $client->request('GET', '/api/v1/modelle?hersteller=' . $manufacturer->getId()->toRfc4122());
+        $client->request('GET', '/api/v1/product-models?manufacturer=' . $manufacturer->getId()->toRfc4122());
 
         self::assertSame(['Treffer'], $this->names($this->decodeJsonResponse($client)));
     }
@@ -70,7 +70,7 @@ final class ProductModelCatalogApiTest extends WebTestCase
         ProductModelFactory::createOne(['name' => 'Treffer', 'productType' => $productType]);
         ProductModelFactory::createOne(['name' => 'Anderer']);
 
-        $client->request('GET', '/api/v1/modelle?warentyp=' . $productType->getId()->toRfc4122());
+        $client->request('GET', '/api/v1/product-models?productType=' . $productType->getId()->toRfc4122());
 
         self::assertSame(['Treffer'], $this->names($this->decodeJsonResponse($client)));
     }
@@ -90,8 +90,8 @@ final class ProductModelCatalogApiTest extends WebTestCase
 
         $client->request(
             'GET',
-            '/api/v1/modelle?hersteller=' . $manufacturer->getId()->toRfc4122()
-            . '&warentyp=' . $productType->getId()->toRfc4122(),
+            '/api/v1/product-models?manufacturer=' . $manufacturer->getId()->toRfc4122()
+            . '&productType=' . $productType->getId()->toRfc4122(),
         );
 
         $body = $this->decodeJsonResponse($client);
@@ -104,8 +104,8 @@ final class ProductModelCatalogApiTest extends WebTestCase
      */
     public static function filter(): iterable
     {
-        yield 'hersteller' => ['hersteller'];
-        yield 'warentyp' => ['warentyp'];
+        yield 'manufacturer' => ['manufacturer'];
+        yield 'productType' => ['productType'];
     }
 
     #[DataProvider('filter')]
@@ -113,7 +113,7 @@ final class ProductModelCatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/modelle?' . $field . '=keine-uuid');
+        $client->request('GET', '/api/v1/product-models?' . $field . '=keine-uuid');
 
         $this->assertValidationProblemForField($client, $field);
     }
@@ -124,7 +124,7 @@ final class ProductModelCatalogApiTest extends WebTestCase
         $client = self::createClient();
         ProductModelFactory::createOne();
 
-        $client->request('GET', '/api/v1/modelle?' . $field . '=' . Uuid::v7()->toRfc4122());
+        $client->request('GET', '/api/v1/product-models?' . $field . '=' . Uuid::v7()->toRfc4122());
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
@@ -140,13 +140,13 @@ final class ProductModelCatalogApiTest extends WebTestCase
         $manufacturer->markDeleted(new \DateTimeImmutable('2026-01-01'));
         save($manufacturer);
 
-        $client->request('GET', '/api/v1/modelle');
+        $client->request('GET', '/api/v1/product-models');
 
         $body = $this->decodeJsonResponse($client);
         self::assertSame(['Aktiv'], $this->names($body));
         self::assertIsArray($body['items']);
         self::assertIsArray($body['items'][0]);
-        self::assertSame('Weg', $body['items'][0]['hersteller']['name'] ?? null);
+        self::assertSame('Weg', $body['items'][0]['manufacturer']['name'] ?? null);
     }
 
     public function testShowReturnsActiveModelOfDeletedManufacturer(): void
@@ -157,11 +157,11 @@ final class ProductModelCatalogApiTest extends WebTestCase
         $manufacturer->markDeleted(new \DateTimeImmutable('2026-01-01'));
         save($manufacturer);
 
-        $client->request('GET', '/api/v1/modelle/' . $productModel->getId()->toRfc4122());
+        $client->request('GET', '/api/v1/product-models/' . $productModel->getId()->toRfc4122());
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
-        self::assertSame(['id', 'name', 'hersteller', 'warentyp'], array_keys($body));
+        self::assertSame(['id', 'name', 'manufacturer', 'productType'], array_keys($body));
         self::assertSame('Aktiv', $body['name']);
     }
 
@@ -170,7 +170,7 @@ final class ProductModelCatalogApiTest extends WebTestCase
         $client = self::createClient();
         $productModel = ProductModelFactory::new()->deleted()->create();
 
-        $client->request('GET', '/api/v1/modelle/' . $productModel->getId()->toRfc4122());
+        $client->request('GET', '/api/v1/product-models/' . $productModel->getId()->toRfc4122());
 
         $this->assertProblem($client, Response::HTTP_NOT_FOUND, 'about:blank');
     }
@@ -179,7 +179,7 @@ final class ProductModelCatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/modelle/' . Uuid::v7()->toRfc4122());
+        $client->request('GET', '/api/v1/product-models/' . Uuid::v7()->toRfc4122());
 
         $this->assertProblem($client, Response::HTTP_NOT_FOUND, 'about:blank');
     }
@@ -190,7 +190,7 @@ final class ProductModelCatalogApiTest extends WebTestCase
         ProductModelFactory::createOne(['name' => 'Aktiv']);
         ProductModelFactory::new()->deleted()->create(['name' => 'Weg']);
 
-        $client->request('GET', '/api/v1/modelle?geloescht=true&foo=bar');
+        $client->request('GET', '/api/v1/product-models?deleted=true&foo=bar');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         self::assertSame(['Aktiv'], $this->names($this->decodeJsonResponse($client)));
@@ -212,7 +212,7 @@ final class ProductModelCatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/modelle?' . $query);
+        $client->request('GET', '/api/v1/product-models?' . $query);
 
         $this->assertProblem($client, Response::HTTP_UNPROCESSABLE_ENTITY, '/problems/validation-failed');
     }

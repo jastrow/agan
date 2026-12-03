@@ -8,7 +8,6 @@ use App\Api\V1\Response\Admin\ReferenceResponse;
 use App\Api\V1\SerializerGroups;
 use App\Entity\ProductModel;
 use Symfony\Component\Serializer\Attribute\Groups;
-use Symfony\Component\Serializer\Attribute\SerializedName;
 
 final readonly class CatalogProductModelResponse
 {
@@ -18,10 +17,8 @@ final readonly class CatalogProductModelResponse
         #[Groups([SerializerGroups::CATALOG])]
         public string $name,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('hersteller')]
         public ReferenceResponse $manufacturer,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('warentyp')]
         public ReferenceResponse $productType,
     ) {
     }

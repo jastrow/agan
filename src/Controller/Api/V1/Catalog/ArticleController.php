@@ -26,7 +26,7 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Katalog')]
-#[Route(path: '/api/v1/waren', name: 'api_v1_catalog_articles_')]
+#[Route(path: '/api/v1/articles', name: 'api_v1_catalog_articles_')]
 #[Serialize(context: [AbstractNormalizer::GROUPS => [SerializerGroups::CATALOG]])]
 final readonly class ArticleController
 {
@@ -38,25 +38,25 @@ final readonly class ArticleController
 
     #[Route(path: '', name: 'list', methods: ['GET'])]
     #[OA\Parameter(
-        name: 'warentyp',
+        name: 'productType',
         description: 'Filter auf Warentyp-Id',
         in: 'query',
         schema: new OA\Schema(type: 'string', format: 'uuid'),
     )]
     #[OA\Parameter(
-        name: 'hersteller',
+        name: 'manufacturer',
         description: 'Filter auf Hersteller-Id',
         in: 'query',
         schema: new OA\Schema(type: 'string', format: 'uuid'),
     )]
     #[OA\Parameter(
-        name: 'modell',
+        name: 'productModel',
         description: 'Filter auf Modell-Id',
         in: 'query',
         schema: new OA\Schema(type: 'string', format: 'uuid'),
     )]
     #[OA\Parameter(
-        name: 'version',
+        name: 'productVersion',
         description: 'Filter auf Version-Id',
         in: 'query',
         schema: new OA\Schema(type: 'string', format: 'uuid'),

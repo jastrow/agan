@@ -32,7 +32,7 @@ final readonly class ProductAttributeMaintenance
         $productType = $this->referenceResolver->resolve(
             repository: $this->productTypeRepository,
             id: $request->productTypeId,
-            field: 'warentypId',
+            field: 'productTypeId',
             errors: $errors,
         );
         $errors->throwIfAny();
@@ -59,7 +59,7 @@ final readonly class ProductAttributeMaintenance
         $this->referenceResolver->assertAssignmentUnchanged(
             id: $request->productTypeId,
             expected: $productAttribute->getProductType()->getId(),
-            field: 'warentypId',
+            field: 'productTypeId',
             errors: $errors,
         );
         $errors->throwIfAny();

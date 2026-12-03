@@ -30,13 +30,13 @@ final class ArticleCatalogApiTest extends WebTestCase
 
     private const array INTERNAL_FIELDS = [
         'kaeufer',
-        'bestellungId',
-        'lockedUntil',
-        'lockedBestellungId',
-        'verkauftAm',
+        'orderId',
+        'reservedUntil',
+        'reservedByOrderId',
+        'soldAt',
         'revision',
-        'geaendertAm',
-        'geloeschtAm',
+        'updatedAt',
+        'deletedAt',
     ];
 
     public function testListWithoutTokenReturns200WithPage(): void
@@ -44,7 +44,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $client = self::createClient();
         ArticleFactory::createOne();
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
@@ -57,7 +57,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $client = self::createClient();
         ArticleFactory::createMany(21);
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
 
         $body = $this->decodeJsonResponse($client);
         self::assertIsArray($body['items']);
@@ -71,7 +71,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $free = ArticleFactory::createOne();
         ArticleFactory::new()->sold()->create();
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
 
         self::assertSame([$this->id($free)], $this->ids($this->decodeJsonResponse($client)));
     }
@@ -82,7 +82,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $free = ArticleFactory::createOne();
         ArticleFactory::new()->deleted()->create();
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
 
         self::assertSame([$this->id($free)], $this->ids($this->decodeJsonResponse($client)));
     }
@@ -92,13 +92,13 @@ final class ArticleCatalogApiTest extends WebTestCase
         $client = self::createClient();
         $article = ArticleFactory::new()->reserved()->create();
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
 
         $body = $this->decodeJsonResponse($client);
         self::assertSame([$this->id($article)], $this->ids($body));
         self::assertIsArray($body['items']);
         self::assertIsArray($body['items'][0]);
-        self::assertTrue($body['items'][0]['locked']);
+        self::assertTrue($body['items'][0]['reserved']);
     }
 
     public function testExpiredReservationIsNotLockedInCatalog(): void
@@ -108,14 +108,14 @@ final class ArticleCatalogApiTest extends WebTestCase
         ArticleFactory::new()->reserved(null, new \DateTimeImmutable('2026-06-15 10:00:00'))->create();
         $active = ArticleFactory::new()->reserved(null, new \DateTimeImmutable('2026-06-15 10:00:01'))->create();
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
 
         $body = $this->decodeJsonResponse($client);
         self::assertIsArray($body['items']);
         $locked = [];
         foreach ($body['items'] as $item) {
             self::assertIsArray($item);
-            $locked[(string) $item['id']] = $item['locked'];
+            $locked[(string) $item['id']] = $item['reserved'];
         }
         self::assertSame(1, \count(array_filter($locked)));
         self::assertTrue($locked[$this->id($active)]);
@@ -127,16 +127,16 @@ final class ArticleCatalogApiTest extends WebTestCase
         $reserved = ArticleFactory::new()->reserved()->create();
         ArticleFactory::new()->sold()->create();
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
         $listResponse = (string) $client->getResponse()->getContent();
-        $client->request('GET', '/api/v1/waren/' . $this->id($reserved));
+        $client->request('GET', '/api/v1/articles/' . $this->id($reserved));
         $detail = $this->decodeJsonResponse($client);
 
-        foreach (['lockedUntil', 'lockedBestellungId', 'bestellungId', 'lockedBy', 'bestellung'] as $field) {
+        foreach (['reservedUntil', 'reservedByOrderId', 'orderId', 'lockedBy', 'bestellung'] as $field) {
             self::assertStringNotContainsString('"' . $field . '"', $listResponse);
             self::assertArrayNotHasKey($field, $detail);
         }
-        self::assertTrue($detail['locked']);
+        self::assertTrue($detail['reserved']);
     }
 
     public function testListContainsArticleWithDeletedMasterData(): void
@@ -147,13 +147,13 @@ final class ArticleCatalogApiTest extends WebTestCase
         $color->markDeleted(new \DateTimeImmutable('2026-01-01'));
         save($color);
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
 
         $body = $this->decodeJsonResponse($client);
         self::assertSame([$this->id($article)], $this->ids($body));
         self::assertIsArray($body['items']);
         self::assertIsArray($body['items'][0]);
-        self::assertSame('Weg', $body['items'][0]['farbe']['name'] ?? null);
+        self::assertSame('Weg', $body['items'][0]['color']['name'] ?? null);
     }
 
     public function testDetailReturnsAllFieldsIncludingAttributes(): void
@@ -183,41 +183,43 @@ final class ArticleCatalogApiTest extends WebTestCase
                 'description' => 'Gut erhalten',
             ]);
 
-        $client->request('GET', '/api/v1/waren/' . $this->id($article));
+        $client->request('GET', '/api/v1/articles/' . $this->id($article));
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
         self::assertEqualsCanonicalizing(
-            ['id', 'warentyp', 'hersteller', 'modell', 'version', 'farbe', 'zustand', 'preis', 'beschreibung',
-                'eingestelltAm', 'locked', 'verkauft', 'eigenschaftswerte'],
+            [
+                'id', 'productType', 'manufacturer', 'productModel', 'productVersion', 'color', 'condition', 'price',
+                'description', 'listedAt', 'reserved', 'sold', 'attributeValues',
+            ],
             array_keys($body),
         );
         self::assertSame($this->id($article), $body['id']);
-        self::assertSame(['id' => $productType->getId()->toRfc4122(), 'name' => 'Handy'], $body['warentyp']);
-        self::assertSame(['id' => $manufacturer->getId()->toRfc4122(), 'name' => 'Acme'], $body['hersteller']);
-        self::assertSame(['id' => $productModel->getId()->toRfc4122(), 'name' => 'X1'], $body['modell']);
-        self::assertSame(['id' => $productVersion->getId()->toRfc4122(), 'name' => 'Pro'], $body['version']);
-        self::assertSame(['id' => $color->getId()->toRfc4122(), 'name' => 'Rot'], $body['farbe']);
-        self::assertSame($article->getCondition()->value, $body['zustand']);
-        self::assertSame(4999, $body['preis']);
-        self::assertSame('Gut erhalten', $body['beschreibung']);
-        self::assertSame($article->getListedAt()->format(\DATE_ATOM), $body['eingestelltAm']);
-        self::assertFalse($body['locked']);
-        self::assertFalse($body['verkauft']);
+        self::assertSame(['id' => $productType->getId()->toRfc4122(), 'name' => 'Handy'], $body['productType']);
+        self::assertSame(['id' => $manufacturer->getId()->toRfc4122(), 'name' => 'Acme'], $body['manufacturer']);
+        self::assertSame(['id' => $productModel->getId()->toRfc4122(), 'name' => 'X1'], $body['productModel']);
+        self::assertSame(['id' => $productVersion->getId()->toRfc4122(), 'name' => 'Pro'], $body['productVersion']);
+        self::assertSame(['id' => $color->getId()->toRfc4122(), 'name' => 'Rot'], $body['color']);
+        self::assertSame($article->getCondition()->value, $body['condition']);
+        self::assertSame(4999, $body['price']);
+        self::assertSame('Gut erhalten', $body['description']);
+        self::assertSame($article->getListedAt()->format(\DATE_ATOM), $body['listedAt']);
+        self::assertFalse($body['reserved']);
+        self::assertFalse($body['sold']);
         self::assertSame([
             [
-                'eigenschaftId' => $brand->getId()->toRfc4122(),
+                'productAttributeId' => $brand->getId()->toRfc4122(),
                 'name' => 'Anschluss',
-                'wert' => 'USB-C',
-                'einheit' => null,
+                'value' => 'USB-C',
+                'unit' => null,
             ],
             [
-                'eigenschaftId' => $storage->getId()->toRfc4122(),
+                'productAttributeId' => $storage->getId()->toRfc4122(),
                 'name' => 'Speicher',
-                'wert' => 128,
-                'einheit' => 'GB',
+                'value' => 128,
+                'unit' => 'GB',
             ],
-        ], $body['eigenschaftswerte']);
+        ], $body['attributeValues']);
     }
 
     public function testDetailContainsValueOfDeletedAttribute(): void
@@ -228,14 +230,14 @@ final class ArticleCatalogApiTest extends WebTestCase
         $productAttribute->markDeleted(new \DateTimeImmutable('2026-01-01'));
         save($productAttribute);
 
-        $client->request('GET', '/api/v1/waren/' . $this->id($article));
+        $client->request('GET', '/api/v1/articles/' . $this->id($article));
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
-        self::assertIsArray($body['eigenschaftswerte']);
-        self::assertIsArray($body['eigenschaftswerte'][0]);
-        self::assertSame('bleibt', $body['eigenschaftswerte'][0]['wert']);
-        self::assertSame('Alt', $body['eigenschaftswerte'][0]['name']);
+        self::assertIsArray($body['attributeValues']);
+        self::assertIsArray($body['attributeValues'][0]);
+        self::assertSame('bleibt', $body['attributeValues'][0]['value']);
+        self::assertSame('Alt', $body['attributeValues'][0]['name']);
     }
 
     public function testDetailSoldArticleReturns200WithSoldTrue(): void
@@ -243,10 +245,10 @@ final class ArticleCatalogApiTest extends WebTestCase
         $client = self::createClient();
         $article = ArticleFactory::new()->sold()->create();
 
-        $client->request('GET', '/api/v1/waren/' . $this->id($article));
+        $client->request('GET', '/api/v1/articles/' . $this->id($article));
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
-        self::assertTrue($this->decodeJsonResponse($client)['verkauft']);
+        self::assertTrue($this->decodeJsonResponse($client)['sold']);
     }
 
     public function testDetailDeletedArticleReturns404Problem(): void
@@ -254,7 +256,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $client = self::createClient();
         $article = ArticleFactory::new()->deleted()->create();
 
-        $client->request('GET', '/api/v1/waren/' . $this->id($article));
+        $client->request('GET', '/api/v1/articles/' . $this->id($article));
 
         $this->assertProblem($client, Response::HTTP_NOT_FOUND, 'about:blank');
     }
@@ -263,7 +265,7 @@ final class ArticleCatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/waren/' . Uuid::v7()->toRfc4122());
+        $client->request('GET', '/api/v1/articles/' . Uuid::v7()->toRfc4122());
 
         $this->assertProblem($client, Response::HTTP_NOT_FOUND, 'about:blank');
     }
@@ -277,12 +279,12 @@ final class ArticleCatalogApiTest extends WebTestCase
         $manufacturer->markDeleted(new \DateTimeImmutable('2026-01-01'));
         save($manufacturer);
 
-        $client->request('GET', '/api/v1/waren/' . $this->id($article));
+        $client->request('GET', '/api/v1/articles/' . $this->id($article));
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
-        self::assertIsArray($body['hersteller']);
-        self::assertSame($name, $body['hersteller']['name']);
+        self::assertIsArray($body['manufacturer']);
+        self::assertSame($name, $body['manufacturer']['name']);
     }
 
     public function testResponseNeverContainsInternalFields(): void
@@ -291,7 +293,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $sold = ArticleFactory::new()->sold()->create();
         $free = ArticleFactory::createOne();
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
         $listResponse = $this->decodeJsonResponse($client);
         self::assertIsArray($listResponse['items']);
         self::assertCount(1, $listResponse['items']);
@@ -299,7 +301,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $this->assertWithoutInternalFields($listResponse['items'][0]);
 
         foreach ([$free, $sold] as $article) {
-            $client->request('GET', '/api/v1/waren/' . $this->id($article));
+            $client->request('GET', '/api/v1/articles/' . $this->id($article));
             $this->assertWithoutInternalFields($this->decodeJsonResponse($client));
         }
     }
@@ -312,13 +314,13 @@ final class ArticleCatalogApiTest extends WebTestCase
 
         foreach (
             [
-            'warentyp' => $hit->getProductType()->getId(),
-            'hersteller' => $hit->getManufacturer()->getId(),
-            'modell' => $hit->getProductModel()->getId(),
-            'version' => $hit->getProductVersion()->getId(),
+            'productType' => $hit->getProductType()->getId(),
+            'manufacturer' => $hit->getManufacturer()->getId(),
+            'productModel' => $hit->getProductModel()->getId(),
+            'productVersion' => $hit->getProductVersion()->getId(),
             ] as $field => $id
         ) {
-            $client->request('GET', '/api/v1/waren?' . $field . '=' . $id->toRfc4122());
+            $client->request('GET', '/api/v1/articles?' . $field . '=' . $id->toRfc4122());
 
             self::assertSame([$this->id($hit)], $this->ids($this->decodeJsonResponse($client)), $field);
         }
@@ -331,7 +333,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $otherArticle = ArticleFactory::createOne();
 
         $client->request('GET', \sprintf(
-            '/api/v1/waren?warentyp=%s&hersteller=%s',
+            '/api/v1/articles?productType=%s&manufacturer=%s',
             $hit->getProductType()->getId()->toRfc4122(),
             $otherArticle->getManufacturer()->getId()->toRfc4122(),
         ));
@@ -339,7 +341,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         self::assertSame([], $this->ids($this->decodeJsonResponse($client)));
 
         $client->request('GET', \sprintf(
-            '/api/v1/waren?warentyp=%s&hersteller=%s&modell=%s',
+            '/api/v1/articles?productType=%s&manufacturer=%s&productModel=%s',
             $hit->getProductType()->getId()->toRfc4122(),
             $hit->getManufacturer()->getId()->toRfc4122(),
             $hit->getProductModel()->getId()->toRfc4122(),
@@ -360,7 +362,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $b = ArticleFactory::createOne(['productVersion' => $productVersion, 'listedAt' => $february]);
         ArticleFactory::createOne(['productVersion' => $otherVersion]);
 
-        $client->request('GET', '/api/v1/waren?version=' . $productVersion->getId()->toRfc4122());
+        $client->request('GET', '/api/v1/articles?productVersion=' . $productVersion->getId()->toRfc4122());
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         self::assertSame([$this->id($b), $this->id($a)], $this->ids($this->decodeJsonResponse($client)));
@@ -380,15 +382,15 @@ final class ArticleCatalogApiTest extends WebTestCase
         ArticleFactory::new()->sold()->create(['productVersion' => $productVersion]);
         ArticleFactory::new()->deleted()->create(['productVersion' => $productVersion]);
 
-        $client->request('GET', '/api/v1/waren?version=' . $productVersion->getId()->toRfc4122());
+        $client->request('GET', '/api/v1/articles?productVersion=' . $productVersion->getId()->toRfc4122());
 
         $body = $this->decodeJsonResponse($client);
         self::assertSame([$this->id($reserved), $this->id($active)], $this->ids($body));
         self::assertIsArray($body['items']);
         self::assertIsArray($body['items'][0]);
         self::assertIsArray($body['items'][1]);
-        self::assertTrue($body['items'][0]['locked']);
-        self::assertFalse($body['items'][1]['locked']);
+        self::assertTrue($body['items'][0]['reserved']);
+        self::assertFalse($body['items'][1]['reserved']);
     }
 
     public function testVersionAndModelActAsIntersection(): void
@@ -399,14 +401,14 @@ final class ArticleCatalogApiTest extends WebTestCase
         $versionId = $hit->getProductVersion()->getId()->toRfc4122();
 
         $client->request('GET', \sprintf(
-            '/api/v1/waren?version=%s&modell=%s',
+            '/api/v1/articles?productVersion=%s&productModel=%s',
             $versionId,
             $hit->getProductModel()->getId()->toRfc4122(),
         ));
         self::assertSame([$this->id($hit)], $this->ids($this->decodeJsonResponse($client)));
 
         $client->request('GET', \sprintf(
-            '/api/v1/waren?version=%s&modell=%s',
+            '/api/v1/articles?productVersion=%s&productModel=%s',
             $versionId,
             $articleOfOtherModel->getProductModel()->getId()->toRfc4122(),
         ));
@@ -425,7 +427,7 @@ final class ArticleCatalogApiTest extends WebTestCase
 
         $versionId = $productVersion->getId()->toRfc4122();
 
-        $client->request('GET', '/api/v1/waren?sort=preis_asc&limit=2&page=2&version=' . $versionId);
+        $client->request('GET', '/api/v1/articles?sort=price_asc&limit=2&page=2&productVersion=' . $versionId);
 
         $body = $this->decodeJsonResponse($client);
         self::assertSame([$this->id($expensive)], $this->ids($body));
@@ -437,10 +439,10 @@ final class ArticleCatalogApiTest extends WebTestCase
      */
     public static function filterFields(): iterable
     {
-        yield 'warentyp' => ['warentyp'];
-        yield 'hersteller' => ['hersteller'];
-        yield 'modell' => ['modell'];
-        yield 'version' => ['version'];
+        yield 'productType' => ['productType'];
+        yield 'manufacturer' => ['manufacturer'];
+        yield 'productModel' => ['productModel'];
+        yield 'productVersion' => ['productVersion'];
     }
 
     #[DataProvider('filterFields')]
@@ -449,7 +451,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $client = self::createClient();
         ArticleFactory::createOne();
 
-        $client->request('GET', '/api/v1/waren?' . $field . '=' . Uuid::v7()->toRfc4122());
+        $client->request('GET', '/api/v1/articles?' . $field . '=' . Uuid::v7()->toRfc4122());
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
@@ -462,7 +464,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $client = self::createClient();
         $article = ArticleFactory::createOne();
 
-        $client->request('GET', '/api/v1/waren?foo=bar&verkauft=true');
+        $client->request('GET', '/api/v1/articles?foo=bar&sold=true');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         self::assertSame([$this->id($article)], $this->ids($this->decodeJsonResponse($client)));
@@ -477,7 +479,7 @@ final class ArticleCatalogApiTest extends WebTestCase
             ArticleFactory::createOne(['price' => 200]),
         ];
 
-        $client->request('GET', '/api/v1/waren?sort=preis_asc');
+        $client->request('GET', '/api/v1/articles?sort=price_asc');
 
         self::assertSame([$this->id($b), $this->id($c), $this->id($a)], $this->ids($this->decodeJsonResponse($client)));
     }
@@ -491,7 +493,7 @@ final class ArticleCatalogApiTest extends WebTestCase
             ArticleFactory::createOne(['price' => 200]),
         ];
 
-        $client->request('GET', '/api/v1/waren?sort=preis_desc');
+        $client->request('GET', '/api/v1/articles?sort=price_desc');
 
         self::assertSame([$this->id($a), $this->id($c), $this->id($b)], $this->ids($this->decodeJsonResponse($client)));
     }
@@ -502,7 +504,7 @@ final class ArticleCatalogApiTest extends WebTestCase
         $oldArticle = ArticleFactory::createOne(['listedAt' => new \DateTimeImmutable('2026-01-01')]);
         $newArticle = ArticleFactory::createOne(['listedAt' => new \DateTimeImmutable('2026-02-01')]);
 
-        $client->request('GET', '/api/v1/waren');
+        $client->request('GET', '/api/v1/articles');
 
         self::assertSame(
             [$this->id($newArticle), $this->id($oldArticle)],
@@ -515,10 +517,10 @@ final class ArticleCatalogApiTest extends WebTestCase
      */
     public static function invalidQueries(): iterable
     {
-        yield 'warentyp' => ['warentyp=abc', 'warentyp'];
-        yield 'hersteller' => ['hersteller=1', 'hersteller'];
-        yield 'modell' => ['modell=x', 'modell'];
-        yield 'version' => ['version=abc', 'version'];
+        yield 'productType' => ['productType=abc', 'productType'];
+        yield 'manufacturer' => ['manufacturer=1', 'manufacturer'];
+        yield 'productModel' => ['productModel=x', 'productModel'];
+        yield 'productVersion' => ['productVersion=abc', 'productVersion'];
         yield 'sort' => ['sort=name_asc', 'sort'];
     }
 
@@ -527,7 +529,7 @@ final class ArticleCatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/waren?' . $query);
+        $client->request('GET', '/api/v1/articles?' . $query);
 
         $this->assertValidationProblemForField($client, $field);
     }
@@ -550,7 +552,7 @@ final class ArticleCatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/waren?page=1000');
+        $client->request('GET', '/api/v1/articles?page=1000');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
@@ -562,7 +564,7 @@ final class ArticleCatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/v1/waren?' . $query);
+        $client->request('GET', '/api/v1/articles?' . $query);
 
         $this->assertProblem($client, Response::HTTP_UNPROCESSABLE_ENTITY, '/problems/validation-failed');
     }
@@ -571,7 +573,7 @@ final class ArticleCatalogApiTest extends WebTestCase
     {
         $client = self::createClient();
         $article = ArticleFactory::createOne();
-        $uris = ['/api/v1/waren', '/api/v1/waren/' . $this->id($article)];
+        $uris = ['/api/v1/articles', '/api/v1/articles/' . $this->id($article)];
         $expected = [];
         foreach ($uris as $uri) {
             $client->request('GET', $uri);

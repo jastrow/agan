@@ -30,9 +30,9 @@ final class MasterDataNameApiTest extends WebTestCase
      */
     public static function resources(): iterable
     {
-        yield 'hersteller' => ['/api/v1/admin/hersteller', ManufacturerFactory::class];
-        yield 'warentypen' => ['/api/v1/admin/warentypen', ProductTypeFactory::class];
-        yield 'farben' => ['/api/v1/admin/farben', ColorFactory::class];
+        yield 'manufacturer' => ['/api/v1/admin/manufacturers', ManufacturerFactory::class];
+        yield 'product-types' => ['/api/v1/admin/product-types', ProductTypeFactory::class];
+        yield 'colors' => ['/api/v1/admin/colors', ColorFactory::class];
     }
 
     /**
@@ -57,9 +57,9 @@ final class MasterDataNameApiTest extends WebTestCase
         self::assertCount(20, $body['items']);
         $first = $body['items'][0];
         self::assertIsArray($first);
-        self::assertSame(['id', 'name', 'geloeschtAm'], array_keys($first));
+        self::assertSame(['id', 'name', 'deletedAt'], array_keys($first));
         self::assertSame('Name 01', $first['name']);
-        self::assertNull($first['geloeschtAm']);
+        self::assertNull($first['deletedAt']);
     }
 
     /**
@@ -75,7 +75,7 @@ final class MasterDataNameApiTest extends WebTestCase
         $activeList = $this->adminApiRequest($client, 'GET', $path);
         self::assertSame(['Aktiv'], $this->names($activeList));
 
-        $deletedList = $this->adminApiRequest($client, 'GET', $path . '?geloescht=true');
+        $deletedList = $this->adminApiRequest($client, 'GET', $path . '?deleted=true');
         self::assertSame(['Weg'], $this->names($deletedList));
         self::assertSame(1, $deletedList['total']);
     }
@@ -95,8 +95,8 @@ final class MasterDataNameApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         self::assertSame('Weg', $body['name']);
-        self::assertIsString($body['geloeschtAm']);
-        self::assertStringStartsWith('2026-01-02T03:04:05', $body['geloeschtAm']);
+        self::assertIsString($body['deletedAt']);
+        self::assertStringStartsWith('2026-01-02T03:04:05', $body['deletedAt']);
     }
 
     #[DataProvider('resources')]
@@ -118,7 +118,7 @@ final class MasterDataNameApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
         self::assertSame('Neu', $body['name']);
-        self::assertNull($body['geloeschtAm']);
+        self::assertNull($body['deletedAt']);
         self::assertIsString($body['id']);
         self::assertResponseHeaderSame('Location', $path . '/' . $body['id']);
     }
@@ -153,10 +153,10 @@ final class MasterDataNameApiTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $this->adminApiRequest($client, 'POST', $path, ['name' => 'Neu', 'locked' => true]);
+        $this->adminApiRequest($client, 'POST', $path, ['name' => 'Neu', 'reserved' => true]);
 
-        $messages = $this->assertValidationProblemForField($client, 'locked');
-        self::assertSame(['Dieses Feld ist nicht erlaubt.'], $messages['locked']);
+        $messages = $this->assertValidationProblemForField($client, 'reserved');
+        self::assertSame(['Dieses Feld ist nicht erlaubt.'], $messages['reserved']);
     }
 
     /**
@@ -172,7 +172,7 @@ final class MasterDataNameApiTest extends WebTestCase
         $body = $this->adminApiRequest($client, 'PUT', $path . '/' . $id, ['name' => 'Neu']);
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
-        self::assertSame(['id' => $id, 'name' => 'Neu', 'geloeschtAm' => null], $body);
+        self::assertSame(['id' => $id, 'name' => 'Neu', 'deletedAt' => null], $body);
     }
 
     /**
@@ -190,7 +190,7 @@ final class MasterDataNameApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         self::assertSame('', (string) $client->getResponse()->getContent());
         $body = $this->adminApiRequest($client, 'GET', $url);
-        self::assertIsString($body['geloeschtAm']);
+        self::assertIsString($body['deletedAt']);
     }
 
     /**

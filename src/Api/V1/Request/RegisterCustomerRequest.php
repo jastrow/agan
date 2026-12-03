@@ -27,7 +27,7 @@ final readonly class RegisterCustomerRequest
             new Assert\NotBlank(message: 'Anrede fehlt'),
             new Assert\Choice(
                 callback: [Salutation::class, 'values'],
-                message: 'Anrede muss herr, frau oder divers sein',
+                message: 'Anrede muss mr, ms oder diverse sein',
             ),
         ])]
         public string $salutation = '',

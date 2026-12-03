@@ -26,13 +26,13 @@ final class ArticleFormErrorsTest extends TestCase
         $form = $this->formData();
         $input = $this->input();
         $violations = $this->violations([
-            'versionId' => 'Version weg',
-            'farbeId' => 'Farbe weg',
-            'zustand' => 'Zustand weg',
-            'preis' => 'Preis weg',
-            'beschreibung' => 'Text weg',
-            'eigenschaftswerte[1].wert' => 'Wert falsch',
-            'eigenschaftswerte[0].eigenschaftId' => 'Eigenschaft falsch',
+            'productVersionId' => 'Version weg',
+            'colorId' => 'Farbe weg',
+            'condition' => 'Zustand weg',
+            'price' => 'Preis weg',
+            'description' => 'Text weg',
+            'attributeValues[1].value' => 'Wert falsch',
+            'attributeValues[0].productAttributeId' => 'Eigenschaft falsch',
         ]);
 
         new ArticleFormErrors()->mapToForm($form, $violations, $input);
@@ -51,7 +51,7 @@ final class ArticleFormErrorsTest extends TestCase
     {
         $form = $this->formData();
 
-        $violations = $this->violations(['eigenschaftswerte' => 'Sammelfehler']);
+        $violations = $this->violations(['attributeValues' => 'Sammelfehler']);
         new ArticleFormErrors()->mapToForm($form, $violations, $this->input());
 
         self::assertSame('Sammelfehler', $this->message($form->get('eigenschaftswerte')));
@@ -71,7 +71,7 @@ final class ArticleFormErrorsTest extends TestCase
     {
         $form = $this->formData();
 
-        $violations = $this->violations(['eigenschaftswerte[7].wert' => 'Fern']);
+        $violations = $this->violations(['attributeValues[7].value' => 'Fern']);
         new ArticleFormErrors()->mapToForm($form, $violations, $this->input());
 
         self::assertSame('Fern', $this->message($form->get('eigenschaftswerte')));

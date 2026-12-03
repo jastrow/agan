@@ -9,7 +9,6 @@ use App\Api\V1\Response\Admin\ReferenceResponse;
 use App\Api\V1\SerializerGroups;
 use App\Entity\Article;
 use Symfony\Component\Serializer\Attribute\Groups;
-use Symfony\Component\Serializer\Attribute\SerializedName;
 
 final readonly class CatalogArticleResponse
 {
@@ -20,40 +19,28 @@ final readonly class CatalogArticleResponse
         #[Groups([SerializerGroups::CATALOG])]
         public string $id,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('warentyp')]
         public ReferenceResponse $productType,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('hersteller')]
         public ReferenceResponse $manufacturer,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('modell')]
         public ReferenceResponse $productModel,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('version')]
         public ReferenceResponse $productVersion,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('farbe')]
         public ReferenceResponse $color,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('zustand')]
         public string $condition,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('preis')]
         public int $price,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('beschreibung')]
         public string $description,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('eingestelltAm')]
         public string $listedAt,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('locked')]
         public bool $reserved,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('verkauft')]
         public bool $sold,
         #[Groups([SerializerGroups::CATALOG])]
-        #[SerializedName('eigenschaftswerte')]
         public array $attributeValues,
     ) {
     }

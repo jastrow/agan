@@ -43,7 +43,7 @@ final class OrderCompleterTest extends KernelTestCase
 
         self::assertSame($order, $result);
         self::assertSame(
-            ['status' => 'bestellt', 'completed_at' => '2026-06-15 10:20:00', 'total' => 4000],
+            ['status' => 'completed', 'completed_at' => '2026-06-15 10:20:00', 'total' => 4000],
             $this->orderRow($order),
         );
         foreach ([$a, $b] as $article) {
@@ -98,7 +98,7 @@ final class OrderCompleterTest extends KernelTestCase
             $this->completer()->complete(Buyer::customer($customer), $order->getId());
             self::fail('BestellungAbgelaufen erwartet.');
         } catch (OrderExpired) {
-            self::assertSame('in_bestellung', $this->orderRow($order)['status']);
+            self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertFalse($this->articleRow($article)['sold']);
             self::assertTrue($this->em()->isOpen());
         }
@@ -161,7 +161,7 @@ final class OrderCompleterTest extends KernelTestCase
             $this->completer()->complete(Buyer::customer($otherCustomer), $order->getId());
             self::fail('BestellungNichtGefunden erwartet.');
         } catch (OrderNotFound) {
-            self::assertSame('in_bestellung', $this->orderRow($order)['status']);
+            self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertFalse($this->articleRow($article)['sold']);
         }
     }
@@ -175,7 +175,7 @@ final class OrderCompleterTest extends KernelTestCase
             $this->completer()->complete(Buyer::customer(CustomerFactory::createOne()), $order->getId());
             self::fail('BestellungNichtGefunden erwartet.');
         } catch (OrderNotFound) {
-            self::assertSame('in_bestellung', $this->orderRow($order)['status']);
+            self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertFalse($this->articleRow($article)['sold']);
             self::assertSame($order->getId()->toRfc4122(), $this->articleRow($article)['reserved_by_id']);
         }
@@ -203,7 +203,7 @@ final class OrderCompleterTest extends KernelTestCase
             self::assertCount(1, $e->getArticles());
             self::assertTrue($e->getArticles()[0]['articleId']->equals($b->getId()));
             self::assertSame(UnavailabilityReason::Deleted, $e->getArticles()[0]['reason']);
-            self::assertSame('in_bestellung', $this->orderRow($order)['status']);
+            self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertFalse($this->articleRow($a)['sold']);
             self::assertSame($order->getId()->toRfc4122(), $this->articleRow($a)['reserved_by_id']);
             self::assertTrue($this->em()->isOpen());

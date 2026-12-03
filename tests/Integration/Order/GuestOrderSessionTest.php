@@ -47,7 +47,7 @@ final class GuestOrderSessionTest extends KernelTestCase
 
         self::assertNull($order->getCustomer());
         self::assertSame($order->getId()->toRfc4122(), $session->get('order'));
-        self::assertSame('in_bestellung', $this->orderRow($order)['status']);
+        self::assertSame('in_progress', $this->orderRow($order)['status']);
         self::assertSame($order->getId()->toRfc4122(), $this->articleRow($article)['reserved_by_id']);
         self::assertSame($customersBefore, $this->em()->getRepository(Customer::class)->count([]));
     }
@@ -95,7 +95,7 @@ final class GuestOrderSessionTest extends KernelTestCase
                 $this->addToAssertionCount(1);
             }
         }
-        self::assertSame('in_bestellung', $this->orderRow($order)['status']);
+        self::assertSame('in_progress', $this->orderRow($order)['status']);
     }
 
     public function testCustomerOrderIsNotReachableViaGuestSession(): void
@@ -121,7 +121,7 @@ final class GuestOrderSessionTest extends KernelTestCase
         $newOrder = $service->start();
 
         self::assertNotSame($oldOrder->getId()->toRfc4122(), $newOrder->getId()->toRfc4122());
-        self::assertSame('abgebrochen', $this->orderRow($oldOrder)['status']);
+        self::assertSame('canceled', $this->orderRow($oldOrder)['status']);
         self::assertSame($newOrder->getId()->toRfc4122(), $session->get('order'));
         self::assertSame($newOrder->getId()->toRfc4122(), $this->articleRow($article)['reserved_by_id']);
     }
@@ -137,7 +137,7 @@ final class GuestOrderSessionTest extends KernelTestCase
 
         $service->cancel($order->getId());
 
-        self::assertSame('abgebrochen', $this->orderRow($order)['status']);
+        self::assertSame('canceled', $this->orderRow($order)['status']);
         self::assertNull($this->articleRow($article)['reserved_by_id']);
         self::assertFalse($session->has('order'));
         self::assertCount(1, $cart->items());

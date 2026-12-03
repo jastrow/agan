@@ -12,7 +12,7 @@ final class ArticleConditionTest extends TestCase
     public function testHasExactlyFiveLevels(): void
     {
         self::assertSame(
-            ['neu', 'sehr_gut', 'gut', 'akzeptabel', 'defekt'],
+            ['new', 'very_good', 'good', 'acceptable', 'defective'],
             array_map(static fn (ArticleCondition $z): string => $z->value, ArticleCondition::cases()),
         );
     }

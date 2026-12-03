@@ -24,7 +24,15 @@ final class AdminArticleAccessTest extends WebTestCase
      */
     public static function routes(): iterable
     {
-        $resources = ['hersteller', 'warentypen', 'farben', 'modelle', 'versionen', 'eigenschaften', 'waren'];
+        $resources = [
+            'manufacturers',
+            'product-types',
+            'colors',
+            'product-models',
+            'product-versions',
+            'product-attributes',
+            'articles',
+        ];
         foreach ($resources as $resource) {
             $base = '/api/v1/admin/' . $resource;
             yield $resource . ' List' => ['GET', $base];

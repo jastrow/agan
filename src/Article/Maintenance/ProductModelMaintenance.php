@@ -31,13 +31,13 @@ final readonly class ProductModelMaintenance
         $manufacturer = $this->referenceResolver->resolve(
             repository: $this->manufacturerRepository,
             id: $request->manufacturerId,
-            field: 'herstellerId',
+            field: 'manufacturerId',
             errors: $errors,
         );
         $productType = $this->referenceResolver->resolve(
             repository: $this->productTypeRepository,
             id: $request->productTypeId,
-            field: 'warentypId',
+            field: 'productTypeId',
             errors: $errors,
         );
         $errors->throwIfAny();
@@ -58,13 +58,13 @@ final readonly class ProductModelMaintenance
         $this->referenceResolver->assertAssignmentUnchanged(
             id: $request->manufacturerId,
             expected: $productModel->getManufacturer()->getId(),
-            field: 'herstellerId',
+            field: 'manufacturerId',
             errors: $errors,
         );
         $this->referenceResolver->assertAssignmentUnchanged(
             id: $request->productTypeId,
             expected: $productModel->getProductType()->getId(),
-            field: 'warentypId',
+            field: 'productTypeId',
             errors: $errors,
         );
         $errors->throwIfAny();

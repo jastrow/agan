@@ -366,7 +366,7 @@ final class VerifyEmailTest extends WebTestCase
         $client->jsonRequest('POST', self::REGISTER_URI, [
             'email' => self::EMAIL,
             'password' => CustomerFactory::PASSWORD,
-            'salutation' => 'herr',
+            'salutation' => 'mr',
             'firstName' => 'Max',
             'lastName' => 'Muster',
             'birthday' => '1990-05-17',

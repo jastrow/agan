@@ -8,7 +8,6 @@ use App\Api\V1\SerializerGroups;
 use App\Cart\View\OwnCart;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Groups;
-use Symfony\Component\Serializer\Attribute\SerializedName;
 
 final readonly class CartResponse
 {
@@ -20,15 +19,12 @@ final readonly class CartResponse
         #[OA\Property(format: 'uuid')]
         public string $id,
         #[Groups([SerializerGroups::CART])]
-        #[SerializedName('positionen')]
         public array $items,
         #[Groups([SerializerGroups::CART])]
         #[OA\Property(description: 'Summe der Snapshot-Preise verfügbarer Positionen in Cent')]
-        #[SerializedName('summe')]
         public int $total,
         #[Groups([SerializerGroups::CART])]
         #[OA\Property(description: 'Anzahl aller Positionen')]
-        #[SerializedName('anzahl')]
         public int $count,
     ) {
     }

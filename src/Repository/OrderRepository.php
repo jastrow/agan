@@ -23,7 +23,7 @@ final class OrderRepository extends ServiceEntityRepository
         parent::__construct(registry: $registry, entityClass: Order::class);
     }
 
-    /** Running order (`in_bestellung`) of the customer; at most one per customer. */
+    /** Running order (`in_progress`) of the customer; at most one per customer. */
     public function findInProgressForCustomer(Customer $customer): ?Order
     {
         return $this->inProgressQuery($customer)->getQuery()->getOneOrNullResult();

@@ -29,7 +29,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route(path: '/api/v1/admin/farben', name: 'api_v1_admin_colors_')]
+#[Route(path: '/api/v1/admin/colors', name: 'api_v1_admin_colors_')]
 #[Serialize]
 final readonly class ColorController
 {

@@ -138,7 +138,7 @@ final class RegistrationTest extends WebTestCase
         $client->request('POST', '/registrierung', ['registrierung' => [
             'email' => self::EMAIL,
             'password' => ['first' => self::PASSWORD, 'second' => self::PASSWORD],
-            'salutation' => 'herr',
+            'salutation' => 'mr',
             'firstName' => 'Max',
             'lastName' => 'Muster',
             'birthday' => '1990-05-17',
@@ -200,7 +200,7 @@ final class RegistrationTest extends WebTestCase
                 'registrierung[email]' => self::EMAIL,
                 'registrierung[password][first]' => self::PASSWORD,
                 'registrierung[password][second]' => self::PASSWORD,
-                'registrierung[salutation]' => 'herr',
+                'registrierung[salutation]' => 'mr',
                 'registrierung[firstName]' => 'Max',
                 'registrierung[lastName]' => 'Muster',
                 'registrierung[birthday]' => '1990-05-17',

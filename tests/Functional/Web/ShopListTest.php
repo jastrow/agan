@@ -107,13 +107,13 @@ final class ShopListTest extends WebTestCase
         $cheap = ArticleFactory::createOne(['price' => 10000]);
         $medium = ArticleFactory::createOne(['price' => 20000]);
 
-        $client->request('GET', '/?sort=preis_asc');
+        $client->request('GET', '/?sort=price_asc');
         self::assertSame(
             array_map(static fn ($w): string => 'ware-' . $w->getId()->toRfc4122(), [$cheap, $medium, $expensive]),
             $this->articleIds($client->getCrawler()),
         );
 
-        $client->request('GET', '/?sort=preis_desc');
+        $client->request('GET', '/?sort=price_desc');
         self::assertSame(
             array_map(static fn ($w): string => 'ware-' . $w->getId()->toRfc4122(), [$expensive, $medium, $cheap]),
             $this->articleIds($client->getCrawler()),
@@ -134,11 +134,11 @@ final class ShopListTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/?sort=preis_asc');
+        $client->request('GET', '/?sort=price_asc');
 
         self::assertSelectorCount(3, '#shop-sortierung a');
-        self::assertSelectorExists('#shop-sortierung a.active[href*="preis_asc"]');
-        self::assertSelectorExists('#shop-sortierung a[href*="preis_desc"]');
+        self::assertSelectorExists('#shop-sortierung a.active[href*="price_asc"]');
+        self::assertSelectorExists('#shop-sortierung a[href*="price_desc"]');
         self::assertSelectorTextContains('#shop-sortierung', 'Neueste');
     }
 
@@ -150,12 +150,12 @@ final class ShopListTest extends WebTestCase
         }
         $mostExpensive = ArticleFactory::createOne(['price' => 99000]);
 
-        $crawler = $client->request('GET', '/?sort=preis_asc');
+        $crawler = $client->request('GET', '/?sort=price_asc');
         self::assertCount(20, $this->articleIds($crawler));
         $link = $crawler->filter('.pagination a.page-link')->reduce(
             static fn ($n): bool => $n->text() === '2',
         )->first();
-        self::assertStringContainsString('sort=preis_asc', (string) $link->attr('href'));
+        self::assertStringContainsString('sort=price_asc', (string) $link->attr('href'));
 
         $crawler = $client->click($link->link());
         self::assertSame(['ware-' . $mostExpensive->getId()->toRfc4122()], $this->articleIds($crawler));
@@ -166,10 +166,10 @@ final class ShopListTest extends WebTestCase
         $client = static::createClient();
         ArticleFactory::createMany(21);
 
-        $client->request('GET', '/?sort=preis_asc');
+        $client->request('GET', '/?sort=price_asc');
 
         self::assertSelectorCount(1, '#shop-sortierung a[aria-current="page"]');
-        self::assertSelectorExists('#shop-sortierung a.active[aria-current="page"][href*="preis_asc"]');
+        self::assertSelectorExists('#shop-sortierung a.active[aria-current="page"][href*="price_asc"]');
         self::assertSelectorExists('.pagination .active a[aria-current="page"]');
         self::assertSelectorExists('.pagination .disabled a[aria-disabled="true"][tabindex="-1"]');
     }

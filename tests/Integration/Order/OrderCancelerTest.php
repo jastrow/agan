@@ -33,7 +33,7 @@ final class OrderCancelerTest extends KernelTestCase
 
         $this->canceler()->cancel(Buyer::customer($customer), $order->getId());
 
-        self::assertSame('abgebrochen', $this->orderRow($order)['status']);
+        self::assertSame('canceled', $this->orderRow($order)['status']);
         foreach ([$a, $b] as $article) {
             self::assertNull($this->articleRow($article)['reserved_by_id']);
             self::assertNull($this->articleRow($article)['reserved_until']);
@@ -59,7 +59,7 @@ final class OrderCancelerTest extends KernelTestCase
 
         $this->canceler()->cancel(Buyer::customer($customer), $order->getId());
 
-        self::assertSame('abgebrochen', $this->orderRow($order)['status']);
+        self::assertSame('canceled', $this->orderRow($order)['status']);
     }
 
     public function testExpiredInProgressOrderCanBeCanceled(): void
@@ -70,7 +70,7 @@ final class OrderCancelerTest extends KernelTestCase
 
         $this->canceler()->cancel(Buyer::guest($order->getId()), $order->getId());
 
-        self::assertSame('abgebrochen', $this->orderRow($order)['status']);
+        self::assertSame('canceled', $this->orderRow($order)['status']);
         self::assertNull($this->articleRow($article)['reserved_by_id']);
     }
 
@@ -83,7 +83,7 @@ final class OrderCancelerTest extends KernelTestCase
 
         $this->canceler()->cancel(Buyer::guest($oldOrder->getId()), $oldOrder->getId());
 
-        self::assertSame('abgebrochen', $this->orderRow($oldOrder)['status']);
+        self::assertSame('canceled', $this->orderRow($oldOrder)['status']);
         self::assertSame($newOrder->getId()->toRfc4122(), $this->articleRow($article)['reserved_by_id']);
         self::assertSame('2026-06-15 12:30:00', $this->articleRow($article)['reserved_until']);
     }
@@ -98,7 +98,7 @@ final class OrderCancelerTest extends KernelTestCase
             $this->canceler()->cancel(Buyer::customer(CustomerFactory::createOne()), $order->getId());
             self::fail('BestellungNichtGefunden erwartet.');
         } catch (OrderNotFound) {
-            self::assertSame('in_bestellung', $this->orderRow($order)['status']);
+            self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertSame($order->getId()->toRfc4122(), $this->articleRow($article)['reserved_by_id']);
         }
     }
@@ -112,7 +112,7 @@ final class OrderCancelerTest extends KernelTestCase
             $this->canceler()->cancel(Buyer::customer(CustomerFactory::createOne()), $order->getId());
             self::fail('BestellungNichtGefunden erwartet.');
         } catch (OrderNotFound) {
-            self::assertSame('in_bestellung', $this->orderRow($order)['status']);
+            self::assertSame('in_progress', $this->orderRow($order)['status']);
             self::assertSame($order->getId()->toRfc4122(), $this->articleRow($article)['reserved_by_id']);
         }
     }

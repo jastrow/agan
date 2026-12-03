@@ -57,7 +57,7 @@ final class GuestCartMergeListenerTest extends KernelTestCase
 
         self::assertSame(1, $this->itemCount($customer));
         self::assertSame(
-            [[['articleId' => $deleted->getId()->toRfc4122(), 'reason' => 'nicht_gefunden']]],
+            [[['articleId' => $deleted->getId()->toRfc4122(), 'reason' => 'not_found']]],
             $this->session->getFlashBag()->get('cart_merge_rejected'),
         );
         self::assertSame([], $this->session->get('cart', []));

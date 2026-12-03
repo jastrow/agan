@@ -29,7 +29,7 @@ final readonly class ProductVersionMaintenance
         $productModel = $this->referenceResolver->resolve(
             repository: $this->productModelRepository,
             id: $request->productModelId,
-            field: 'modellId',
+            field: 'productModelId',
             errors: $errors,
         );
         $errors->throwIfAny();
@@ -50,7 +50,7 @@ final readonly class ProductVersionMaintenance
         $this->referenceResolver->assertAssignmentUnchanged(
             id: $request->productModelId,
             expected: $productVersion->getProductModel()->getId(),
-            field: 'modellId',
+            field: 'productModelId',
             errors: $errors,
         );
         $errors->throwIfAny();

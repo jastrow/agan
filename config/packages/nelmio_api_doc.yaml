@@ -38,18 +38,18 @@ nelmio_api_doc:
                                 - /problems/reset-token-invalid
                                 - /problems/reset-token-expired
                                 - /problems/revision-conflict
-                                - /problems/ware-verkauft
-                                - /problems/ware-gesperrt
-                                - /problems/ware-nicht-gefunden
-                                - /problems/warenkorb-voll
-                                - /problems/warenkorb-leer
-                                - /problems/waren-nicht-bestellbar
-                                - /problems/bestellung-konflikt
-                                - /problems/bestellung-nicht-gefunden
-                                - /problems/bestellung-abgelaufen
-                                - /problems/bestellung-abgebrochen
-                                - /problems/bestellung-abgeschlossen
-                                - /problems/eigenschaft-datentyp-gesperrt
+                                - /problems/article-sold
+                                - /problems/article-reserved
+                                - /problems/article-not-found
+                                - /problems/cart-full
+                                - /problems/cart-empty
+                                - /problems/articles-not-orderable
+                                - /problems/order-conflict
+                                - /problems/order-not-found
+                                - /problems/order-expired
+                                - /problems/order-canceled
+                                - /problems/order-completed
+                                - /problems/product-attribute-data-type-locked
                                 - /problems/concurrent-modification
                         title: { type: string }
                         status: { type: integer }
@@ -72,18 +72,18 @@ nelmio_api_doc:
                     allOf:
                         - $ref: '#/components/schemas/ProblemDetails'
                         - type: object
-                          required: [waren]
+                          required: [articles]
                           properties:
-                              waren:
+                              articles:
                                   type: array
                                   items:
                                       type: object
-                                      required: [wareId, grund]
+                                      required: [articleId, reason]
                                       properties:
-                                          wareId: { type: string, format: uuid }
-                                          grund:
+                                          articleId: { type: string, format: uuid }
+                                          reason:
                                               type: string
-                                              enum: [unbekannt, geloescht, verkauft, gesperrt]
+                                              enum: [unknown, deleted, sold, reserved]
         # Login and refresh have no controller (security authenticator) and are described here.
         paths:
             /api/v1/auth/login:

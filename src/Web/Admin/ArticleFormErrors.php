@@ -12,12 +12,9 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
 /** Maps violations of the business logic (paths of the ArticleInput) to the fields of the article form. */
 final readonly class ArticleFormErrors
 {
-    /** Violation path (input or entity `Article`) → form field (HTML name stays German). */
+    /** Violation path (input or entity `Article`) → form field (HTML name stays German until F16d). */
     private const array FIELDS = [
-        'farbeId' => 'farbeId',
-        'zustand' => 'zustand',
-        'preis' => 'preis',
-        'beschreibung' => 'beschreibung',
+        'colorId' => 'farbeId',
         'condition' => 'zustand',
         'price' => 'preis',
         'description' => 'beschreibung',
@@ -43,7 +40,7 @@ final readonly class ArticleFormErrors
      */
     private function target(FormInterface $form, string $path, ArticleInput $input): FormInterface
     {
-        if ($path === 'versionId') {
+        if ($path === 'productVersionId') {
             return $form->get('version');
         }
         if (isset(self::FIELDS[$path])) {
@@ -52,7 +49,7 @@ final readonly class ArticleFormErrors
 
         $values = $form->has('eigenschaftswerte') ? $form->get('eigenschaftswerte') : $form;
         $isAttributeValue = preg_match(
-            pattern: '/^eigenschaftswerte\[(\d+)\]\.(?:wert|eigenschaftId)$/',
+            pattern: '/^attributeValues\[(\d+)\]\.(?:value|productAttributeId)$/',
             subject: $path,
             matches: $matches,
         ) === 1;
@@ -64,7 +61,7 @@ final readonly class ArticleFormErrors
 
             return $values;
         }
-        if (str_starts_with(haystack: $path, needle: 'eigenschaftswerte')) {
+        if (str_starts_with(haystack: $path, needle: 'attributeValues')) {
             return $values;
         }
 

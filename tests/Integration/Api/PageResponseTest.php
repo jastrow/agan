@@ -28,7 +28,7 @@ final class PageResponseTest extends KernelTestCase
             ->serialize($page, 'json', [AbstractNormalizer::GROUPS => [SerializerGroups::CATALOG]]);
 
         self::assertSame(
-            ['items' => [['oeffentlich' => 'a']], 'page' => 1, 'limit' => 20, 'total' => 1],
+            ['items' => [['public' => 'a']], 'page' => 1, 'limit' => 20, 'total' => 1],
             json_decode($json, true),
         );
     }

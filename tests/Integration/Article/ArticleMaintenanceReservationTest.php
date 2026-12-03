@@ -107,7 +107,7 @@ final class ArticleMaintenanceReservationTest extends KernelTestCase
         return new ArticleInput(
             productVersionId: $article->getProductVersion()->getId()->toRfc4122(),
             colorId: $article->getColor()->getId()->toRfc4122(),
-            condition: ArticleCondition::from('gut'),
+            condition: ArticleCondition::from('good'),
             price: $price,
             description: $description,
         );

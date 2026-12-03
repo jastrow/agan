@@ -17,7 +17,7 @@ final class ArticleRequestTest extends TestCase
         $request = new ArticleRequest(
             productVersionId: '11111111-1111-4111-8111-111111111111',
             colorId: '22222222-2222-4222-8222-222222222222',
-            condition: 'gut',
+            condition: 'good',
             price: 1999,
             description: 'Text',
             attributeValues: [
@@ -31,7 +31,7 @@ final class ArticleRequestTest extends TestCase
 
         self::assertSame('11111111-1111-4111-8111-111111111111', $input->productVersionId);
         self::assertSame('22222222-2222-4222-8222-222222222222', $input->colorId);
-        self::assertSame(ArticleCondition::from('gut'), $input->condition);
+        self::assertSame(ArticleCondition::from('good'), $input->condition);
         self::assertSame(1999, $input->price);
         self::assertSame('Text', $input->description);
         self::assertEquals(

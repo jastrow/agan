@@ -98,7 +98,7 @@ final class CustomerTest extends TestCase
         return new Customer(
             $email,
             '$argon2id$hash',
-            Salutation::from('herr'),
+            Salutation::from('mr'),
             'Max',
             'Muster',
             new \DateTimeImmutable('1990-05-17'),

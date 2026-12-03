@@ -6,16 +6,14 @@ namespace App\Api\V1\Response\Admin;
 
 use App\Entity\MasterDataItem;
 use OpenApi\Attributes as OA;
-use Symfony\Component\Serializer\Attribute\SerializedName;
 
-// `geloeschtAm` is always included (null for active entries); nelmio otherwise treats nullable as optional.
-#[OA\Schema(required: ['geloeschtAm'])]
+// `deletedAt` is always included (null for active entries); nelmio otherwise treats nullable as optional.
+#[OA\Schema(required: ['deletedAt'])]
 final readonly class MasterDataResponse
 {
     public function __construct(
         public string $id,
         public string $name,
-        #[SerializedName('geloeschtAm')]
         public ?string $deletedAt,
     ) {
     }

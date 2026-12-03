@@ -8,10 +8,9 @@ use App\Api\V1\SerializerGroups;
 use App\Entity\Order;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Groups;
-use Symfony\Component\Serializer\Attribute\SerializedName;
 
 // `abgeschlossenAm` is always included (null possible); nelmio otherwise treats nullable as optional.
-#[OA\Schema(required: ['abgeschlossenAm'])]
+#[OA\Schema(required: ['completedAt'])]
 final readonly class OrderResponse
 {
     /**
@@ -21,25 +20,20 @@ final readonly class OrderResponse
         #[Groups([SerializerGroups::ORDER])]
         public string $id,
         #[Groups([SerializerGroups::ORDER])]
-        #[OA\Property(enum: ['in_bestellung', 'bestellt', 'abgebrochen'])]
+        #[OA\Property(enum: ['in_progress', 'completed', 'canceled'])]
         public string $status,
         #[Groups([SerializerGroups::ORDER])]
-        #[SerializedName('erstelltAm')]
         public string $createdAt,
         #[Groups([SerializerGroups::ORDER])]
         #[OA\Property(description: 'Ende der Sperre und des Bestellvorgangs')]
-        #[SerializedName('lockedUntil')]
         public string $reservedUntil,
         #[Groups([SerializerGroups::ORDER])]
         #[OA\Property(description: 'Zeitpunkt von Abschluss oder Abbruch; null, solange die Bestellung läuft')]
-        #[SerializedName('abgeschlossenAm')]
         public ?string $completedAt,
         #[Groups([SerializerGroups::ORDER])]
         #[OA\Property(description: 'Summe der Bestellpreise in Cent')]
-        #[SerializedName('summe')]
         public int $total,
         #[Groups([SerializerGroups::ORDER])]
-        #[SerializedName('positionen')]
         public array $items,
     ) {
     }

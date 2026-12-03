@@ -7,7 +7,7 @@ namespace App\Order;
 /** "Expired" is not a status but derived from `expiresAt`. */
 enum OrderStatus: string
 {
-    case InProgress = 'in_bestellung';
-    case Completed = 'bestellt';
-    case Canceled = 'abgebrochen';
+    case InProgress = 'in_progress';
+    case Completed = 'completed';
+    case Canceled = 'canceled';
 }

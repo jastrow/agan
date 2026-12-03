@@ -102,7 +102,7 @@ final class ProductAttributeValue
 
         if (!$matches) {
             $context->buildViolation('Der Wert passt nicht zum Datentyp der Eigenschaft.')
-                ->atPath('wert')
+                ->atPath('value')
                 ->addViolation();
         }
     }

@@ -83,7 +83,7 @@ final class ArticleCreateTest extends WebTestCase
         $crawler = $client->request('GET', $this->newUrl($data));
         $form = $crawler->selectButton('Speichern')->form([
             'ware[farbeId]' => $color->getId()->toRfc4122(),
-            'ware[zustand]' => 'neu',
+            'ware[zustand]' => 'new',
             'ware[preis]' => '19.99',
             'ware[beschreibung]' => '  Neu im Karton  ',
             'ware[eigenschaftswerte][' . $data->storage->getId()->toRfc4122() . ']' => '128',
@@ -113,7 +113,7 @@ final class ArticleCreateTest extends WebTestCase
         $crawler = $client->request('GET', $this->newUrl($data));
         $client->submit($crawler->selectButton('Speichern')->form([
             'ware[farbeId]' => $color->getId()->toRfc4122(),
-            'ware[zustand]' => 'gut',
+            'ware[zustand]' => 'good',
             'ware[preis]' => '10',
             'ware[beschreibung]' => 'Text',
         ]));

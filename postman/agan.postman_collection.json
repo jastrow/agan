@@ -953,14 +953,14 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/warentypen",
+                            "raw": "{{baseUrl}}/api/v1/product-types",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "warentypen"
+                                "product-types"
                             ]
                         }
                     }
@@ -989,15 +989,15 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/warentypen/{{warentypId}}",
+                            "raw": "{{baseUrl}}/api/v1/product-types/{{productTypeId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "warentypen",
-                                "{{warentypId}}"
+                                "product-types",
+                                "{{productTypeId}}"
                             ]
                         }
                     }
@@ -1026,14 +1026,14 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/hersteller",
+                            "raw": "{{baseUrl}}/api/v1/manufacturers",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "hersteller"
+                                "manufacturer"
                             ]
                         }
                     }
@@ -1062,15 +1062,15 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/hersteller/{{herstellerId}}",
+                            "raw": "{{baseUrl}}/api/v1/manufacturers/{{manufacturerId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "hersteller",
-                                "{{herstellerId}}"
+                                "manufacturer",
+                                "{{manufacturerId}}"
                             ]
                         }
                     }
@@ -1099,24 +1099,24 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/modelle",
+                            "raw": "{{baseUrl}}/api/v1/product-models",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "modelle"
+                                "product-models"
                             ],
                             "query": [
                                 {
-                                    "key": "hersteller",
-                                    "value": "{{herstellerId}}",
+                                    "key": "manufacturer",
+                                    "value": "{{manufacturerId}}",
                                     "disabled": true
                                 },
                                 {
-                                    "key": "warentyp",
-                                    "value": "{{warentypId}}",
+                                    "key": "productType",
+                                    "value": "{{productTypeId}}",
                                     "disabled": true
                                 }
                             ]
@@ -1147,15 +1147,15 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/modelle/{{modellId}}",
+                            "raw": "{{baseUrl}}/api/v1/product-models/{{productModelId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "modelle",
-                                "{{modellId}}"
+                                "product-models",
+                                "{{productModelId}}"
                             ]
                         }
                     }
@@ -1184,19 +1184,19 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/versionen",
+                            "raw": "{{baseUrl}}/api/v1/product-versions",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "versionen"
+                                "product-versions"
                             ],
                             "query": [
                                 {
-                                    "key": "modell",
-                                    "value": "{{modellId}}",
+                                    "key": "productModel",
+                                    "value": "{{productModelId}}",
                                     "disabled": true
                                 }
                             ]
@@ -1227,15 +1227,15 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/versionen/{{versionId}}",
+                            "raw": "{{baseUrl}}/api/v1/product-versions/{{productVersionId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "versionen",
-                                "{{versionId}}"
+                                "product-versions",
+                                "{{productVersionId}}"
                             ]
                         }
                     }
@@ -1264,14 +1264,14 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/farben",
+                            "raw": "{{baseUrl}}/api/v1/colors",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "farben"
+                                "colors"
                             ]
                         }
                     }
@@ -1300,15 +1300,15 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/farben/{{farbeId}}",
+                            "raw": "{{baseUrl}}/api/v1/colors/{{colorId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "farben",
-                                "{{farbeId}}"
+                                "colors",
+                                "{{colorId}}"
                             ]
                         }
                     }
@@ -1328,7 +1328,7 @@
                                     "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                     "    const j = pm.response.json();",
                                     "    if (Array.isArray(j.items) && j.items.length > 0) {",
-                                    "        pm.environment.set(\"wareId\", j.items[0].id);",
+                                    "        pm.environment.set(\"articleId\", j.items[0].id);",
                                     "    }",
                                     "}"
                                 ]
@@ -1344,39 +1344,39 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/waren",
+                            "raw": "{{baseUrl}}/api/v1/articles",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "waren"
+                                "articles"
                             ],
                             "query": [
                                 {
-                                    "key": "warentyp",
-                                    "value": "{{warentypId}}",
+                                    "key": "productType",
+                                    "value": "{{productTypeId}}",
                                     "disabled": true
                                 },
                                 {
-                                    "key": "hersteller",
-                                    "value": "{{herstellerId}}",
+                                    "key": "manufacturer",
+                                    "value": "{{manufacturerId}}",
                                     "disabled": true
                                 },
                                 {
-                                    "key": "modell",
-                                    "value": "{{modellId}}",
+                                    "key": "productModel",
+                                    "value": "{{productModelId}}",
                                     "disabled": true
                                 },
                                 {
-                                    "key": "version",
-                                    "value": "{{versionId}}",
+                                    "key": "productVersion",
+                                    "value": "{{productVersionId}}",
                                     "disabled": true
                                 },
                                 {
                                     "key": "sort",
-                                    "value": "preis_asc",
+                                    "value": "price_asc",
                                     "disabled": true
                                 },
                                 {
@@ -1391,7 +1391,7 @@
                                 }
                             ]
                         },
-                        "description": "Setzt wareId auf die erste gelistete Ware, falls vorhanden."
+                        "description": "Setzt articleId auf die erste gelistete Ware, falls vorhanden."
                     }
                 },
                 {
@@ -1418,15 +1418,15 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/waren/{{wareId}}",
+                            "raw": "{{baseUrl}}/api/v1/articles/{{articleId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
                                 "api",
                                 "v1",
-                                "waren",
-                                "{{wareId}}"
+                                "articles",
+                                "{{articleId}}"
                             ]
                         }
                     }
@@ -1474,7 +1474,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/warentypen",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-types",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1482,11 +1482,11 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "warentypen"
+                                        "product-types"
                                     ],
                                     "query": [
                                         {
-                                            "key": "geloescht",
+                                            "key": "deleted",
                                             "value": "false",
                                             "disabled": true
                                         },
@@ -1518,7 +1518,7 @@
                                             "",
                                             "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                             "    const j = pm.response.json();",
-                                            "    pm.environment.set(\"warentypId\", j.id);",
+                                            "    pm.environment.set(\"productTypeId\", j.id);",
                                             "}"
                                         ]
                                     }
@@ -1537,7 +1537,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/warentypen",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-types",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1545,7 +1545,7 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "warentypen"
+                                        "product-types"
                                     ]
                                 },
                                 "body": {
@@ -1557,7 +1557,7 @@
                                         }
                                     }
                                 },
-                                "description": "Speichert die neue ID in warentypId."
+                                "description": "Speichert die neue ID in productTypeId."
                             }
                         },
                         {
@@ -1584,7 +1584,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/warentypen/{{warentypId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-types/{{productTypeId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1592,8 +1592,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "warentypen",
-                                        "{{warentypId}}"
+                                        "product-types",
+                                        "{{productTypeId}}"
                                     ]
                                 }
                             }
@@ -1626,7 +1626,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/warentypen/{{warentypId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-types/{{productTypeId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1634,8 +1634,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "warentypen",
-                                        "{{warentypId}}"
+                                        "product-types",
+                                        "{{productTypeId}}"
                                     ]
                                 },
                                 "body": {
@@ -1678,7 +1678,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/eigenschaften",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-attributes",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1686,11 +1686,11 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "eigenschaften"
+                                        "product-attributes"
                                     ],
                                     "query": [
                                         {
-                                            "key": "geloescht",
+                                            "key": "deleted",
                                             "value": "false",
                                             "disabled": true
                                         },
@@ -1722,7 +1722,7 @@
                                             "",
                                             "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                             "    const j = pm.response.json();",
-                                            "    pm.environment.set(\"eigenschaftId\", j.id);",
+                                            "    pm.environment.set(\"productAttributeId\", j.id);",
                                             "}"
                                         ]
                                     }
@@ -1741,7 +1741,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/eigenschaften",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-attributes",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1749,19 +1749,19 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "eigenschaften"
+                                        "product-attributes"
                                     ]
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"name\": \"Speicher {{$timestamp}}\",\n    \"warentypId\": \"{{warentypId}}\",\n    \"datentyp\": \"text\",\n    \"einheit\": \"GB\",\n    \"pflicht\": false\n}",
+                                    "raw": "{\n    \"name\": \"Speicher {{$timestamp}}\",\n    \"productTypeId\": \"{{productTypeId}}\",\n    \"dataType\": \"text\",\n    \"unit\": \"GB\",\n    \"required\": false\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
                                         }
                                     }
                                 },
-                                "description": "Speichert die neue ID in eigenschaftId."
+                                "description": "Speichert die neue ID in productAttributeId."
                             }
                         },
                         {
@@ -1788,7 +1788,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/eigenschaften/{{eigenschaftId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-attributes/{{productAttributeId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1796,8 +1796,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "eigenschaften",
-                                        "{{eigenschaftId}}"
+                                        "product-attributes",
+                                        "{{productAttributeId}}"
                                     ]
                                 }
                             }
@@ -1830,7 +1830,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/eigenschaften/{{eigenschaftId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-attributes/{{productAttributeId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1838,13 +1838,13 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "eigenschaften",
-                                        "{{eigenschaftId}}"
+                                        "product-attributes",
+                                        "{{productAttributeId}}"
                                     ]
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"name\": \"Speicher geändert {{$timestamp}}\",\n    \"warentypId\": \"{{warentypId}}\",\n    \"datentyp\": \"text\",\n    \"einheit\": \"GB\",\n    \"pflicht\": false\n}",
+                                    "raw": "{\n    \"name\": \"Speicher geändert {{$timestamp}}\",\n    \"productTypeId\": \"{{productTypeId}}\",\n    \"dataType\": \"text\",\n    \"unit\": \"GB\",\n    \"required\": false\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
@@ -1882,7 +1882,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/hersteller",
+                                    "raw": "{{baseUrl}}/api/v1/admin/manufacturers",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1890,11 +1890,11 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "hersteller"
+                                        "manufacturer"
                                     ],
                                     "query": [
                                         {
-                                            "key": "geloescht",
+                                            "key": "deleted",
                                             "value": "false",
                                             "disabled": true
                                         },
@@ -1926,7 +1926,7 @@
                                             "",
                                             "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                             "    const j = pm.response.json();",
-                                            "    pm.environment.set(\"herstellerId\", j.id);",
+                                            "    pm.environment.set(\"manufacturerId\", j.id);",
                                             "}"
                                         ]
                                     }
@@ -1945,7 +1945,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/hersteller",
+                                    "raw": "{{baseUrl}}/api/v1/admin/manufacturers",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -1953,7 +1953,7 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "hersteller"
+                                        "manufacturer"
                                     ]
                                 },
                                 "body": {
@@ -1965,7 +1965,7 @@
                                         }
                                     }
                                 },
-                                "description": "Speichert die neue ID in herstellerId."
+                                "description": "Speichert die neue ID in manufacturerId."
                             }
                         },
                         {
@@ -1992,7 +1992,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/hersteller/{{herstellerId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/manufacturers/{{manufacturerId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2000,8 +2000,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "hersteller",
-                                        "{{herstellerId}}"
+                                        "manufacturer",
+                                        "{{manufacturerId}}"
                                     ]
                                 }
                             }
@@ -2034,7 +2034,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/hersteller/{{herstellerId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/manufacturers/{{manufacturerId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2042,8 +2042,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "hersteller",
-                                        "{{herstellerId}}"
+                                        "manufacturer",
+                                        "{{manufacturerId}}"
                                     ]
                                 },
                                 "body": {
@@ -2086,7 +2086,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/modelle",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-models",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2094,11 +2094,11 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "modelle"
+                                        "product-models"
                                     ],
                                     "query": [
                                         {
-                                            "key": "geloescht",
+                                            "key": "deleted",
                                             "value": "false",
                                             "disabled": true
                                         },
@@ -2130,7 +2130,7 @@
                                             "",
                                             "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                             "    const j = pm.response.json();",
-                                            "    pm.environment.set(\"modellId\", j.id);",
+                                            "    pm.environment.set(\"productModelId\", j.id);",
                                             "}"
                                         ]
                                     }
@@ -2149,7 +2149,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/modelle",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-models",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2157,19 +2157,19 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "modelle"
+                                        "product-models"
                                     ]
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"name\": \"Postman-Modell {{$timestamp}}\",\n    \"herstellerId\": \"{{herstellerId}}\",\n    \"warentypId\": \"{{warentypId}}\"\n}",
+                                    "raw": "{\n    \"name\": \"Postman-Modell {{$timestamp}}\",\n    \"manufacturerId\": \"{{manufacturerId}}\",\n    \"productTypeId\": \"{{productTypeId}}\"\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
                                         }
                                     }
                                 },
-                                "description": "Speichert die neue ID in modellId."
+                                "description": "Speichert die neue ID in productModelId."
                             }
                         },
                         {
@@ -2196,7 +2196,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/modelle/{{modellId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-models/{{productModelId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2204,8 +2204,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "modelle",
-                                        "{{modellId}}"
+                                        "product-models",
+                                        "{{productModelId}}"
                                     ]
                                 }
                             }
@@ -2238,7 +2238,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/modelle/{{modellId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-models/{{productModelId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2246,13 +2246,13 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "modelle",
-                                        "{{modellId}}"
+                                        "product-models",
+                                        "{{productModelId}}"
                                     ]
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"name\": \"Postman-Modell geändert {{$timestamp}}\",\n    \"herstellerId\": \"{{herstellerId}}\",\n    \"warentypId\": \"{{warentypId}}\"\n}",
+                                    "raw": "{\n    \"name\": \"Postman-Modell geändert {{$timestamp}}\",\n    \"manufacturerId\": \"{{manufacturerId}}\",\n    \"productTypeId\": \"{{productTypeId}}\"\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
@@ -2290,7 +2290,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/versionen",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-versions",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2298,11 +2298,11 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "versionen"
+                                        "product-versions"
                                     ],
                                     "query": [
                                         {
-                                            "key": "geloescht",
+                                            "key": "deleted",
                                             "value": "false",
                                             "disabled": true
                                         },
@@ -2334,7 +2334,7 @@
                                             "",
                                             "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                             "    const j = pm.response.json();",
-                                            "    pm.environment.set(\"versionId\", j.id);",
+                                            "    pm.environment.set(\"productVersionId\", j.id);",
                                             "}"
                                         ]
                                     }
@@ -2353,7 +2353,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/versionen",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-versions",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2361,19 +2361,19 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "versionen"
+                                        "product-versions"
                                     ]
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"name\": \"Postman-Version {{$timestamp}}\",\n    \"modellId\": \"{{modellId}}\"\n}",
+                                    "raw": "{\n    \"name\": \"Postman-Version {{$timestamp}}\",\n    \"productModelId\": \"{{productModelId}}\"\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
                                         }
                                     }
                                 },
-                                "description": "Speichert die neue ID in versionId."
+                                "description": "Speichert die neue ID in productVersionId."
                             }
                         },
                         {
@@ -2400,7 +2400,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/versionen/{{versionId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-versions/{{productVersionId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2408,8 +2408,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "versionen",
-                                        "{{versionId}}"
+                                        "product-versions",
+                                        "{{productVersionId}}"
                                     ]
                                 }
                             }
@@ -2442,7 +2442,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/versionen/{{versionId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-versions/{{productVersionId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2450,13 +2450,13 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "versionen",
-                                        "{{versionId}}"
+                                        "product-versions",
+                                        "{{productVersionId}}"
                                     ]
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"name\": \"Postman-Version geändert {{$timestamp}}\",\n    \"modellId\": \"{{modellId}}\"\n}",
+                                    "raw": "{\n    \"name\": \"Postman-Version geändert {{$timestamp}}\",\n    \"productModelId\": \"{{productModelId}}\"\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
@@ -2494,7 +2494,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/farben",
+                                    "raw": "{{baseUrl}}/api/v1/admin/colors",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2502,11 +2502,11 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "farben"
+                                        "colors"
                                     ],
                                     "query": [
                                         {
-                                            "key": "geloescht",
+                                            "key": "deleted",
                                             "value": "false",
                                             "disabled": true
                                         },
@@ -2538,7 +2538,7 @@
                                             "",
                                             "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                             "    const j = pm.response.json();",
-                                            "    pm.environment.set(\"farbeId\", j.id);",
+                                            "    pm.environment.set(\"colorId\", j.id);",
                                             "}"
                                         ]
                                     }
@@ -2557,7 +2557,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/farben",
+                                    "raw": "{{baseUrl}}/api/v1/admin/colors",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2565,7 +2565,7 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "farben"
+                                        "colors"
                                     ]
                                 },
                                 "body": {
@@ -2577,7 +2577,7 @@
                                         }
                                     }
                                 },
-                                "description": "Speichert die neue ID in farbeId."
+                                "description": "Speichert die neue ID in colorId."
                             }
                         },
                         {
@@ -2604,7 +2604,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/farben/{{farbeId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/colors/{{colorId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2612,8 +2612,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "farben",
-                                        "{{farbeId}}"
+                                        "colors",
+                                        "{{colorId}}"
                                     ]
                                 }
                             }
@@ -2646,7 +2646,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/farben/{{farbeId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/colors/{{colorId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2654,8 +2654,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "farben",
-                                        "{{farbeId}}"
+                                        "colors",
+                                        "{{colorId}}"
                                     ]
                                 },
                                 "body": {
@@ -2698,7 +2698,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/waren",
+                                    "raw": "{{baseUrl}}/api/v1/admin/articles",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2706,16 +2706,16 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "waren"
+                                        "articles"
                                     ],
                                     "query": [
                                         {
-                                            "key": "geloescht",
+                                            "key": "deleted",
                                             "value": "false",
                                             "disabled": true
                                         },
                                         {
-                                            "key": "verkauft",
+                                            "key": "sold",
                                             "value": "false",
                                             "disabled": true
                                         },
@@ -2747,8 +2747,8 @@
                                             "",
                                             "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                             "    const j = pm.response.json();",
-                                            "    pm.environment.set(\"wareId\", j.id);",
-                                            "    pm.environment.set(\"wareRevision\", j.revision);",
+                                            "    pm.environment.set(\"articleId\", j.id);",
+                                            "    pm.environment.set(\"articleRevision\", j.revision);",
                                             "}"
                                         ]
                                     }
@@ -2767,7 +2767,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/waren",
+                                    "raw": "{{baseUrl}}/api/v1/admin/articles",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2775,19 +2775,19 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "waren"
+                                        "articles"
                                     ]
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"versionId\": \"{{versionId}}\",\n    \"farbeId\": \"{{farbeId}}\",\n    \"zustand\": \"gut\",\n    \"preis\": 49900,\n    \"beschreibung\": \"Postman-Testware\",\n    \"eigenschaftswerte\": [\n        {\n            \"eigenschaftId\": \"{{eigenschaftId}}\",\n            \"wert\": \"128\"\n        }\n    ]\n}",
+                                    "raw": "{\n    \"productVersionId\": \"{{productVersionId}}\",\n    \"colorId\": \"{{colorId}}\",\n    \"condition\": \"good\",\n    \"price\": 49900,\n    \"description\": \"Postman-Testware\",\n    \"attributeValues\": [\n        {\n            \"productAttributeId\": \"{{productAttributeId}}\",\n            \"value\": \"128\"\n        }\n    ]\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
                                         }
                                     }
                                 },
-                                "description": "Speichert die neue ID in wareId. Speichert zusätzlich revision in wareRevision. Voraussetzung: Version, Farbe und Eigenschaft wurden zuvor angelegt."
+                                "description": "Speichert die neue ID in articleId. Speichert zusätzlich revision in articleRevision. Voraussetzung: Version, Farbe und Eigenschaft wurden zuvor angelegt."
                             }
                         },
                         {
@@ -2814,7 +2814,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/waren/{{wareId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/articles/{{articleId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2822,8 +2822,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "waren",
-                                        "{{wareId}}"
+                                        "articles",
+                                        "{{articleId}}"
                                     ]
                                 }
                             }
@@ -2842,7 +2842,7 @@
                                             "",
                                             "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                             "    const j = pm.response.json();",
-                                            "    pm.environment.set(\"wareRevision\", j.revision);",
+                                            "    pm.environment.set(\"articleRevision\", j.revision);",
                                             "}"
                                         ]
                                     }
@@ -2861,7 +2861,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/waren/{{wareId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/articles/{{articleId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2869,20 +2869,20 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "waren",
-                                        "{{wareId}}"
+                                        "articles",
+                                        "{{articleId}}"
                                     ]
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"versionId\": \"{{versionId}}\",\n    \"farbeId\": \"{{farbeId}}\",\n    \"zustand\": \"gut\",\n    \"preis\": 45900,\n    \"beschreibung\": \"Postman-Testware\",\n    \"eigenschaftswerte\": [\n        {\n            \"eigenschaftId\": \"{{eigenschaftId}}\",\n            \"wert\": \"128\"\n        }\n    ],\n    \"revision\": {{wareRevision}}\n}",
+                                    "raw": "{\n    \"productVersionId\": \"{{productVersionId}}\",\n    \"colorId\": \"{{colorId}}\",\n    \"condition\": \"good\",\n    \"price\": 45900,\n    \"description\": \"Postman-Testware\",\n    \"attributeValues\": [\n        {\n            \"productAttributeId\": \"{{productAttributeId}}\",\n            \"value\": \"128\"\n        }\n    ],\n    \"revision\": {{articleRevision}}\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
                                         }
                                     }
                                 },
-                                "description": "Optimistisches Sperren: revision muss zur aktuellen Revision passen (wareRevision, aus Anlegen/Ändern)."
+                                "description": "Optimistisches Sperren: revision muss zur aktuellen Revision passen (articleRevision, aus Anlegen/Ändern)."
                             }
                         }
                     ]
@@ -2915,7 +2915,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/waren/{{wareId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/articles/{{articleId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2923,8 +2923,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "waren",
-                                        "{{wareId}}"
+                                        "articles",
+                                        "{{articleId}}"
                                     ]
                                 },
                                 "description": "Soft Delete."
@@ -2954,7 +2954,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/farben/{{farbeId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/colors/{{colorId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -2962,8 +2962,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "farben",
-                                        "{{farbeId}}"
+                                        "colors",
+                                        "{{colorId}}"
                                     ]
                                 },
                                 "description": "Soft Delete."
@@ -2993,7 +2993,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/versionen/{{versionId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-versions/{{productVersionId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -3001,8 +3001,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "versionen",
-                                        "{{versionId}}"
+                                        "product-versions",
+                                        "{{productVersionId}}"
                                     ]
                                 },
                                 "description": "Soft Delete."
@@ -3032,7 +3032,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/modelle/{{modellId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-models/{{productModelId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -3040,8 +3040,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "modelle",
-                                        "{{modellId}}"
+                                        "product-models",
+                                        "{{productModelId}}"
                                     ]
                                 },
                                 "description": "Soft Delete."
@@ -3071,7 +3071,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/hersteller/{{herstellerId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/manufacturers/{{manufacturerId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -3079,8 +3079,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "hersteller",
-                                        "{{herstellerId}}"
+                                        "manufacturer",
+                                        "{{manufacturerId}}"
                                     ]
                                 },
                                 "description": "Soft Delete."
@@ -3110,7 +3110,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/eigenschaften/{{eigenschaftId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-attributes/{{productAttributeId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -3118,8 +3118,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "eigenschaften",
-                                        "{{eigenschaftId}}"
+                                        "product-attributes",
+                                        "{{productAttributeId}}"
                                     ]
                                 },
                                 "description": "Soft Delete."
@@ -3149,7 +3149,7 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/api/v1/admin/warentypen/{{warentypId}}",
+                                    "raw": "{{baseUrl}}/api/v1/admin/product-types/{{productTypeId}}",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
@@ -3157,8 +3157,8 @@
                                         "api",
                                         "v1",
                                         "admin",
-                                        "warentypen",
-                                        "{{warentypId}}"
+                                        "product-types",
+                                        "{{productTypeId}}"
                                     ]
                                 },
                                 "description": "Soft Delete."
@@ -3211,7 +3211,7 @@
                                     "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                     "    const j = pm.response.json();",
                                     "    if (j.items && j.items.length > 0) {",
-                                    "        pm.environment.set(\"warenkorbId\", j.items[0].id);",
+                                    "        pm.environment.set(\"cartId\", j.items[0].id);",
                                     "    }",
                                     "}"
                                 ]
@@ -3227,7 +3227,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe",
+                            "raw": "{{baseUrl}}/api/v1/me/carts",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3235,10 +3235,10 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkoerbe"
+                                "carts"
                             ]
                         },
-                        "description": "Listet die eigenen Warenkörbe. Speichert die ID des ersten Warenkorbs in warenkorbId, falls vorhanden."
+                        "description": "Listet die eigenen Warenkörbe. Speichert die ID des ersten Warenkorbs in cartId, falls vorhanden."
                     }
                 },
                 {
@@ -3255,7 +3255,7 @@
                                     "",
                                     "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                     "    const j = pm.response.json();",
-                                    "    pm.environment.set(\"warenkorbId\", j.id);",
+                                    "    pm.environment.set(\"cartId\", j.id);",
                                     "}"
                                 ]
                             }
@@ -3270,7 +3270,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe",
+                            "raw": "{{baseUrl}}/api/v1/me/carts",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3278,10 +3278,10 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkoerbe"
+                                "carts"
                             ]
                         },
-                        "description": "Legt einen Warenkorb an (201) bzw. liefert den bestehenden (200). Speichert die ID in warenkorbId."
+                        "description": "Legt einen Warenkorb an (201) bzw. liefert den bestehenden (200). Speichert die ID in cartId."
                     }
                 },
                 {
@@ -3308,7 +3308,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/{{warenkorbId}}",
+                            "raw": "{{baseUrl}}/api/v1/me/carts/{{cartId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3316,8 +3316,8 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkoerbe",
-                                "{{warenkorbId}}"
+                                "carts",
+                                "{{cartId}}"
                             ]
                         }
                     }
@@ -3336,9 +3336,9 @@
                                     "",
                                     "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                     "    const j = pm.response.json();",
-                                    "    const pos = (j.positionen || []).find(p => p.wareId === pm.environment.get(\"wareId\"));",
+                                    "    const pos = (j.items || []).find(p => p.articleId === pm.environment.get(\"articleId\"));",
                                     "    if (pos) {",
-                                    "        pm.environment.set(\"positionId\", pos.id);",
+                                    "        pm.environment.set(\"itemId\", pos.id);",
                                     "    }",
                                     "}"
                                 ]
@@ -3358,7 +3358,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/{{warenkorbId}}/positionen",
+                            "raw": "{{baseUrl}}/api/v1/me/carts/{{cartId}}/items",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3366,21 +3366,21 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkoerbe",
-                                "{{warenkorbId}}",
-                                "positionen"
+                                "carts",
+                                "{{cartId}}",
+                                "items"
                             ]
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"wareId\": \"{{wareId}}\"\n}",
+                            "raw": "{\n    \"articleId\": \"{{articleId}}\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
                                 }
                             }
                         },
-                        "description": "201 bei neuer Position, 200 wenn die Ware schon im Warenkorb liegt. Speichert die Positions-ID der Ware in positionId. Voraussetzung: wareId gesetzt (Katalog: Waren auflisten oder Waren-Pflege). Voraussetzung: warenkorbId gesetzt (Warenkorb anlegen oder auflisten)."
+                        "description": "201 bei neuer Position, 200 wenn die Ware schon im Warenkorb liegt. Speichert die Positions-ID der Ware in itemId. Voraussetzung: articleId gesetzt (Katalog: Waren auflisten oder Waren-Pflege). Voraussetzung: cartId gesetzt (Warenkorb anlegen oder auflisten)."
                     }
                 },
                 {
@@ -3407,7 +3407,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/{{warenkorbId}}/positionen/{{positionId}}",
+                            "raw": "{{baseUrl}}/api/v1/me/carts/{{cartId}}/items/{{itemId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3415,10 +3415,10 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkoerbe",
-                                "{{warenkorbId}}",
-                                "positionen",
-                                "{{positionId}}"
+                                "carts",
+                                "{{cartId}}",
+                                "items",
+                                "{{itemId}}"
                             ]
                         }
                     }
@@ -3447,7 +3447,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/warenkoerbe/{{warenkorbId}}",
+                            "raw": "{{baseUrl}}/api/v1/me/carts/{{cartId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3455,8 +3455,8 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "warenkoerbe",
-                                "{{warenkorbId}}"
+                                "carts",
+                                "{{cartId}}"
                             ]
                         }
                     }
@@ -3490,7 +3490,7 @@
                                     "",
                                     "if (pm.response.code >= 200 && pm.response.code < 300) {",
                                     "    const j = pm.response.json();",
-                                    "    pm.environment.set(\"bestellungId\", j.id);",
+                                    "    pm.environment.set(\"orderId\", j.id);",
                                     "}"
                                 ]
                             }
@@ -3505,7 +3505,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/bestellungen",
+                            "raw": "{{baseUrl}}/api/v1/me/orders",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3513,10 +3513,10 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "bestellungen"
+                                "orders"
                             ]
                         },
-                        "description": "Startet die Bestellung aus dem Warenkorb und sperrt die Waren 60 Minuten. Speichert die ID in bestellungId."
+                        "description": "Startet die Bestellung aus dem Warenkorb und sperrt die Waren 60 Minuten. Speichert die ID in orderId."
                     }
                 },
                 {
@@ -3543,7 +3543,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/bestellungen/{{bestellungId}}/abschliessen",
+                            "raw": "{{baseUrl}}/api/v1/me/orders/{{orderId}}/complete",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3551,9 +3551,9 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "bestellungen",
-                                "{{bestellungId}}",
-                                "abschliessen"
+                                "orders",
+                                "{{orderId}}",
+                                "complete"
                             ]
                         }
                     }
@@ -3582,7 +3582,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/api/v1/me/bestellungen/{{bestellungId}}",
+                            "raw": "{{baseUrl}}/api/v1/me/orders/{{orderId}}",
                             "host": [
                                 "{{baseUrl}}"
                             ],
@@ -3590,8 +3590,8 @@
                                 "api",
                                 "v1",
                                 "me",
-                                "bestellungen",
-                                "{{bestellungId}}"
+                                "orders",
+                                "{{orderId}}"
                             ]
                         }
                     }

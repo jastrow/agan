@@ -18,7 +18,7 @@ final class CartMergeResultTest extends TestCase
         $result = new CartMergeResult([Uuid::v7()], [new Rejection($id, RejectionReason::Sold)]);
 
         self::assertTrue($result->hasRejections());
-        self::assertSame([['articleId' => $id->toRfc4122(), 'reason' => 'verkauft']], $result->toArray());
+        self::assertSame([['articleId' => $id->toRfc4122(), 'reason' => 'sold']], $result->toArray());
     }
 
     public function testWithoutRejectionsHasNoRejections(): void

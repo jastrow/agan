@@ -131,7 +131,7 @@ final class Order
     /**
      * The check for expiry and the selling of the articles lie with the service.
      *
-     * @throws \LogicException if the order is no longer `in_bestellung`
+     * @throws \LogicException if the order is no longer `in_progress`
      */
     public function complete(\DateTimeImmutable $now): void
     {
@@ -141,7 +141,7 @@ final class Order
     /**
      * Releases the reservations of its own articles; foreign reservations stay untouched.
      *
-     * @throws \LogicException if the order is no longer `in_bestellung`
+     * @throws \LogicException if the order is no longer `in_progress`
      */
     public function cancel(\DateTimeImmutable $now): void
     {

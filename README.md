@@ -42,13 +42,13 @@ Vollständig mit Schemas: Swagger-UI unter `/api/doc` oder Postman (siehe unten)
 
 | Bereich | Endpunkte |
 |---|---|
-| Öffentlich (Katalog) | `GET /api/v1/{waren,warentypen,hersteller,modelle,versionen,farben}` und `.../{id}` |
+| Öffentlich (Katalog) | `GET /api/v1/{articles,product-types,manufacturers,product-models,product-versions,colors}` und `.../{id}` |
 | Customer-Auth | `POST /api/v1/customers` (Registrierung), `POST /api/v1/customers/verify-email`, `.../verify-email/resend`, `POST /api/v1/auth/login`, `.../token/refresh`, `.../logout`, `.../password-reset`, `.../password-reset/confirm` |
 | Customer-Konto | `GET/PATCH/DELETE /api/v1/me`, `PUT /api/v1/me/password` |
-| Warenkorb | `GET/POST /api/v1/me/warenkoerbe`, `GET/DELETE /api/v1/me/warenkoerbe/{id}`, `POST .../{id}/positionen`, `DELETE .../{id}/positionen/{positionId}` |
-| Bestellung | `POST /api/v1/me/bestellungen`, `POST .../{id}/abschliessen`, `DELETE .../{id}` |
+| Warenkorb | `GET/POST /api/v1/me/carts`, `GET/DELETE /api/v1/me/carts/{id}`, `POST .../{id}/items`, `DELETE .../{id}/items/{itemId}` |
+| Bestellung | `POST /api/v1/me/orders`, `POST .../{id}/complete`, `DELETE .../{id}` |
 | Admin-Auth | `POST /api/v1/admin/login`, `.../token/refresh`, `.../logout`, `GET /api/v1/admin/me` |
-| Admin-Pflege (CRUD) | `GET/POST /api/v1/admin/{waren,warentypen,eigenschaften,hersteller,modelle,versionen,farben}`, `GET/PUT/DELETE .../{id}` |
+| Admin-Pflege (CRUD) | `GET/POST /api/v1/admin/{articles,product-types,product-attributes,manufacturers,product-models,product-versions,colors}`, `GET/PUT/DELETE .../{id}` |
 
 ## Befehle
 
@@ -179,14 +179,14 @@ Dateien: `postman/agan.postman_collection.json` und `postman/agan-local.postman_
 2. Oben rechts das Environment **agan local** wählen (`baseUrl` = `http://localhost:8080`, Demo-Zugänge siehe oben).
 3. Reihenfolge:
    - Anmelden: `Auth / Customer-Login` und `Admin / Admin-Login`. Die Scripts schreiben `customerToken`/`customerRefreshToken` bzw. `adminToken`/`adminRefreshToken` ins Environment; die Ordner-Auth (Bearer) nutzt sie automatisch.
-   - `Waren-Pflege`: Unterordner von oben nach unten anlegen (Warentypen, Eigenschaften, Hersteller, Modelle, Versionen, Farben, Waren); die IDs landen in Variablen (`warentypId` … `wareId`, `wareRevision`). Zum Schluss `Aufräumen (Löschen)`.
-   - `Katalog` (öffentlich, setzt `wareId`), dann `Warenkorb`, dann `Bestellung`.
+   - `Waren-Pflege`: Unterordner von oben nach unten anlegen (Warentypen, Eigenschaften, Hersteller, Modelle, Versionen, Farben, Waren); die IDs landen in Variablen (`productTypeId` … `articleId`, `articleRevision`). Zum Schluss `Aufräumen (Löschen)`.
+   - `Katalog` (öffentlich, setzt `articleId`), dann `Warenkorb`, dann `Bestellung`.
 4. Das Token gilt 15 Minuten. Danach `Auth / Customer-Refresh` bzw. `Admin / Admin-Refresh` senden; sie überschreiben die Token-Variable.
 5. Mail-Abläufe (Registrierung, E-Mail bestätigen, Passwort-Reset): Mails liegen in Mailpit (http://localhost:8025, Login `login` / `login1234!`). Die Parameter des Links (`id`, `purpose`, `nonce`, `expires`, `token`, `signature`) bzw. der Reset-Token von Hand in die Variablen `verifyId` … `verifySignature` bzw. `resetToken` eintragen; die Beschreibung am Request nennt den Schritt.
 6. Login-Throttling: 5 Fehlversuche je 15 Minuten; danach kurz warten.
 7. `Customer / Konto löschen` entfernt den Demo-Customer (Zurücksetzen siehe Demo-Zugänge).
 
-Der Test `tests/Integration/Postman/PostmanCollectionAbgleichTest.php` stellt sicher, dass jede Route unter `/api/v1` in der Collection vorkommt.
+Der Test `tests/Integration/Postman/PostmanCollectionMatchesRoutesTest.php` stellt sicher, dass jede Route unter `/api/v1` in der Collection vorkommt.
 
 ## Fokus
 

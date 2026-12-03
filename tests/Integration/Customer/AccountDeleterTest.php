@@ -52,7 +52,7 @@ final class AccountDeleterTest extends KernelTestCase
 
         $this->deleter()->delete($customer);
 
-        self::assertSame('abgebrochen', $this->orderRow($order)['status']);
+        self::assertSame('canceled', $this->orderRow($order)['status']);
         self::assertNull($this->articleRow($article)['reserved_by_id']);
         self::assertNull($this->articleRow($article)['reserved_until']);
     }
@@ -67,7 +67,7 @@ final class AccountDeleterTest extends KernelTestCase
 
         $this->deleter()->delete($customer);
 
-        self::assertSame('bestellt', $this->orderRow($order)['status']);
+        self::assertSame('completed', $this->orderRow($order)['status']);
         self::assertTrue($this->articleRow($article)['sold']);
     }
 
@@ -80,7 +80,7 @@ final class AccountDeleterTest extends KernelTestCase
 
         $this->deleter()->delete($customer);
 
-        self::assertSame('in_bestellung', $this->orderRow($order)['status']);
+        self::assertSame('in_progress', $this->orderRow($order)['status']);
     }
 
     private function deleter(): AccountDeleter

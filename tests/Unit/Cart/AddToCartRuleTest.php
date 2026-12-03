@@ -86,9 +86,9 @@ final class AddToCartRuleTest extends TestCase
         self::assertSame(RejectionReason::NotFound, AddToCartVerdict::NotFound->toRejectionReason());
         self::assertSame(RejectionReason::Sold, AddToCartVerdict::Sold->toRejectionReason());
         self::assertSame(RejectionReason::LimitReached, AddToCartVerdict::LimitReached->toRejectionReason());
-        self::assertSame('nicht_gefunden', RejectionReason::NotFound->value);
-        self::assertSame('verkauft', RejectionReason::Sold->value);
-        self::assertSame('limit', RejectionReason::LimitReached->value);
+        self::assertSame('not_found', RejectionReason::NotFound->value);
+        self::assertSame('sold', RejectionReason::Sold->value);
+        self::assertSame('limit_reached', RejectionReason::LimitReached->value);
     }
 
     public function testThrowsIfRejected(): void

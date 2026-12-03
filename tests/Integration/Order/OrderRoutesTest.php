@@ -10,7 +10,7 @@ use Symfony\Component\Routing\RouterInterface;
 /** Ordering via the API is possible only for logged-in customers; guests have no HTTP route (epic 2). */
 final class OrderRoutesTest extends KernelTestCase
 {
-    private const string PREFIX = '/api/v1/me/bestellungen';
+    private const string PREFIX = '/api/v1/me/orders';
 
     public function testAllOrderRoutesLiveUnderCustomerPrefix(): void
     {
@@ -24,8 +24,8 @@ final class OrderRoutesTest extends KernelTestCase
                 continue;
             }
             $controller = $route->getDefault('_controller');
-            $isOrderRoute = str_contains($route->getPath(), 'bestell')
-                || (\is_string($controller) && str_contains($controller, 'Bestellung'));
+            $isOrderRoute = str_contains($route->getPath(), '/orders')
+                || (\is_string($controller) && str_contains($controller, 'OrderController'));
             if ($isOrderRoute) {
                 $orderPaths[$name] = $route->getPath();
             }

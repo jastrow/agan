@@ -30,17 +30,17 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Admin')]
 #[Security(name: 'Bearer')]
-#[Route(path: '/api/v1/admin/waren', name: 'api_v1_admin_articles_')]
+#[Route(path: '/api/v1/admin/articles', name: 'api_v1_admin_articles_')]
 #[Serialize]
 final readonly class ArticleController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (type /problems/authentication-required)';
     private const string INVALID_BODY = 'Validierung fehlgeschlagen, Referenz unbekannt oder gelöscht, '
         . 'Eigenschaftswert ungültig oder unbekanntes Feld '
-        . '(z. B. locked, lockedUntil, lockedBestellungId, verkauft, verkauftAm, bestellungId)';
+        . '(z. B. reserved, reservedUntil, reservedByOrderId, sold, soldAt, orderId)';
     private const string CONFLICT = 'Revision veraltet (type /problems/revision-conflict) '
-        . 'oder Ware verkauft (type /problems/ware-verkauft) '
-        . 'oder Ware gesperrt und Preis geändert (type /problems/ware-gesperrt)';
+        . 'oder Ware verkauft (type /problems/article-sold) '
+        . 'oder Ware gesperrt und Preis geändert (type /problems/article-reserved)';
 
     public function __construct(
         private ArticleRepository $repository,
@@ -156,8 +156,8 @@ final readonly class ArticleController
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'Soft Delete durchgeführt')]
     #[ProblemResponse(status: Response::HTTP_UNAUTHORIZED, description: self::UNAUTHORIZED)]
     #[ProblemResponse(status: Response::HTTP_NOT_FOUND, description: 'Ware unbekannt oder bereits gelöscht')]
-    #[ProblemResponse(status: Response::HTTP_CONFLICT, description: 'Ware verkauft (type /problems/ware-verkauft) '
-        . 'oder gesperrt (type /problems/ware-gesperrt)')]
+    #[ProblemResponse(status: Response::HTTP_CONFLICT, description: 'Ware verkauft (type /problems/article-sold) '
+        . 'oder gesperrt (type /problems/article-reserved)')]
     public function delete(Uuid $id): Response
     {
         $this->maintenance->delete($this->findActiveOrFail($id));

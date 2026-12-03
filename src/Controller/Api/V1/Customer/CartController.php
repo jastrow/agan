@@ -29,7 +29,7 @@ use Symfony\Component\Uid\Uuid;
 
 #[OA\Tag(name: 'Warenkorb')]
 #[Security(name: 'Bearer')]
-#[Route(path: '/api/v1/me/warenkoerbe', name: 'api_v1_me_carts_')]
+#[Route(path: '/api/v1/me/carts', name: 'api_v1_me_carts_')]
 final readonly class CartController
 {
     private const string UNAUTHORIZED = 'Access-Token fehlt oder ist ungültig (application/problem+json, type '
@@ -122,7 +122,7 @@ final readonly class CartController
     }
 
     #[Route(
-        path: '/{id}/positionen',
+        path: '/{id}/items',
         name: 'items_add',
         requirements: ['id' => Requirement::UUID],
         methods: ['POST'],
@@ -147,12 +147,12 @@ final readonly class CartController
     #[ProblemResponse(
         status: Response::HTTP_NOT_FOUND,
         description: 'Warenkorb unbekannt oder fremd, oder Ware unbekannt/gelöscht '
-        . '(type /problems/ware-nicht-gefunden)',
+        . '(type /problems/article-not-found)',
     )]
     #[ProblemResponse(
         status: Response::HTTP_CONFLICT,
-        description: 'Ware verkauft (type /problems/ware-verkauft) oder Warenkorb voll, höchstens 50 Positionen '
-        . '(type /problems/warenkorb-voll)',
+        description: 'Ware verkauft (type /problems/article-sold) oder Warenkorb voll, höchstens 50 Positionen '
+        . '(type /problems/cart-full)',
     )]
     #[ProblemResponse(
         status: Response::HTTP_UNPROCESSABLE_ENTITY,
@@ -177,9 +177,9 @@ final readonly class CartController
     }
 
     #[Route(
-        path: '/{id}/positionen/{positionId}',
+        path: '/{id}/items/{itemId}',
         name: 'items_remove',
-        requirements: ['id' => Requirement::UUID, 'positionId' => Requirement::UUID],
+        requirements: ['id' => Requirement::UUID, 'itemId' => Requirement::UUID],
         methods: ['DELETE'],
     )]
     #[OA\Delete(summary: 'Position aus dem Warenkorb entfernen')]
@@ -189,11 +189,11 @@ final readonly class CartController
         status: Response::HTTP_NOT_FOUND,
         description: 'Warenkorb unbekannt oder fremd, oder Position unbekannt bzw. nicht in diesem Warenkorb',
     )]
-    public function removeItem(#[CurrentUser] Customer $customer, Uuid $id, Uuid $positionId): Response
+    public function removeItem(#[CurrentUser] Customer $customer, Uuid $id, Uuid $itemId): Response
     {
         if (
             !$this->cart->belongsToCustomer(customer: $customer, cartId: $id)
-            || !$this->cart->remove(customer: $customer, itemId: $positionId)
+            || !$this->cart->remove(customer: $customer, itemId: $itemId)
         ) {
             throw new NotFoundHttpException();
         }

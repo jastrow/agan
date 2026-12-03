@@ -75,10 +75,7 @@ final readonly class ProblemDetailsExceptionListener
 
         $validationFailed = $this->findValidationFailure($exception);
         if ($validationFailed !== null) {
-            return $this->responseFactory->fromViolations(
-                violations: $validationFailed->getViolations(),
-                payload: $validationFailed->getValue(),
-            );
+            return $this->responseFactory->fromViolations($validationFailed->getViolations());
         }
 
         if ($exception instanceof TooManyRequestsHttpException) {

@@ -6,11 +6,11 @@ namespace App\Article;
 
 enum ArticleCondition: string
 {
-    case New = 'neu';
-    case VeryGood = 'sehr_gut';
-    case Good = 'gut';
-    case Acceptable = 'akzeptabel';
-    case Defective = 'defekt';
+    case New = 'new';
+    case VeryGood = 'very_good';
+    case Good = 'good';
+    case Acceptable = 'acceptable';
+    case Defective = 'defective';
 
     public function label(): string
     {

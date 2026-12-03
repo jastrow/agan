@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Api\V1\Request\Admin;
 
 use App\Article\ProductAttributeDataType;
-use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -17,10 +16,8 @@ final readonly class ProductAttributeValueRequest
     public function __construct(
         #[Assert\NotBlank(message: 'Eigenschaft fehlt')]
         #[Assert\Uuid(message: 'Eigenschaft-ID ist keine gültige UUID')]
-        #[SerializedName('eigenschaftId')]
         public string $productAttributeId = '',
         #[Assert\NotNull(message: 'Wert fehlt')]
-        #[SerializedName('wert')]
         public int|string|null $value = null,
     ) {
     }

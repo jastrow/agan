@@ -37,10 +37,10 @@ final class UpdateProfileRequest
         new Assert\NotBlank(message: 'Anrede fehlt', allowNull: true),
         new Assert\Choice(
             callback: [Salutation::class, 'values'],
-            message: 'Anrede muss herr, frau oder divers sein',
+            message: 'Anrede muss mr, ms oder diverse sein',
         ),
     ])]
-    #[OA\Property(description: 'Anrede: herr, frau oder divers')]
+    #[OA\Property(description: 'Anrede: mr, ms oder diverse')]
     public string $salutation;
 
     #[Assert\NotBlank(message: 'Vorname fehlt', allowNull: true, normalizer: 'trim')]

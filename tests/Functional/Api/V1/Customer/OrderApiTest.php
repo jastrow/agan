@@ -27,8 +27,8 @@ final class OrderApiTest extends WebTestCase
     use ClockSensitiveTrait;
     use ProblemDetailsAssertionsTrait;
 
-    private const string URI = '/api/v1/me/bestellungen';
-    private const string CART_URI = '/api/v1/me/warenkoerbe';
+    private const string URI = '/api/v1/me/orders';
+    private const string CART_URI = '/api/v1/me/carts';
     private const string NOW = '2026-06-15 10:00:00';
     private const string UNKNOWN_ID = '0190a5c2-1111-7000-8000-000000000001';
 
@@ -48,34 +48,34 @@ final class OrderApiTest extends WebTestCase
         $body = $this->decodeJsonResponse($client);
         self::assertIsString($body['id']);
         self::assertTrue(Uuid::isValid($body['id']));
-        self::assertSame('in_bestellung', $body['status']);
-        self::assertSame(3500, $body['summe']);
-        self::assertArrayHasKey('abgeschlossenAm', $body);
-        self::assertNull($body['abgeschlossenAm']);
-        self::assertIsString($body['erstelltAm']);
-        self::assertIsString($body['lockedUntil']);
+        self::assertSame('in_progress', $body['status']);
+        self::assertSame(3500, $body['total']);
+        self::assertArrayHasKey('completedAt', $body);
+        self::assertNull($body['completedAt']);
+        self::assertIsString($body['createdAt']);
+        self::assertIsString($body['reservedUntil']);
         self::assertSame(
             (new \DateTimeImmutable(self::NOW))->getTimestamp(),
-            (new \DateTimeImmutable($body['erstelltAm']))->getTimestamp(),
+            (new \DateTimeImmutable($body['createdAt']))->getTimestamp(),
         );
         self::assertSame(
             (new \DateTimeImmutable(self::NOW))->modify('+60 minutes')->getTimestamp(),
-            (new \DateTimeImmutable($body['lockedUntil']))->getTimestamp(),
+            (new \DateTimeImmutable($body['reservedUntil']))->getTimestamp(),
         );
-        self::assertIsArray($body['positionen']);
-        self::assertCount(2, $body['positionen']);
+        self::assertIsArray($body['items']);
+        self::assertCount(2, $body['items']);
         $byArticle = [];
-        foreach ($body['positionen'] as $item) {
+        foreach ($body['items'] as $item) {
             self::assertIsArray($item);
-            self::assertIsString($item['wareId']);
-            $byArticle[$item['wareId']] = $item;
+            self::assertIsString($item['articleId']);
+            $byArticle[$item['articleId']] = $item;
         }
         self::assertSame(
             [
-                'wareId' => $a->getId()->toRfc4122(),
-                'preisSnapshot' => 1000,
-                'bestellpreis' => 1000,
-                'preisAbweichung' => false,
+                'articleId' => $a->getId()->toRfc4122(),
+                'priceSnapshot' => 1000,
+                'orderPrice' => 1000,
+                'priceChanged' => false,
             ],
             $byArticle[$a->getId()->toRfc4122()],
         );
@@ -92,16 +92,16 @@ final class OrderApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
         $body = $this->decodeJsonResponse($client);
-        self::assertSame(1500, $body['summe']);
-        self::assertIsArray($body['positionen']);
+        self::assertSame(1500, $body['total']);
+        self::assertIsArray($body['items']);
         self::assertSame(
             [
-                'wareId' => $article->getId()->toRfc4122(),
-                'preisSnapshot' => 1000,
-                'bestellpreis' => 1500,
-                'preisAbweichung' => true,
+                'articleId' => $article->getId()->toRfc4122(),
+                'priceSnapshot' => 1000,
+                'orderPrice' => 1500,
+                'priceChanged' => true,
             ],
-            $body['positionen'][0],
+            $body['items'][0],
         );
     }
 
@@ -112,7 +112,7 @@ final class OrderApiTest extends WebTestCase
 
         $this->startOrder($client, $customer);
 
-        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/warenkorb-leer');
+        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/cart-empty');
     }
 
     public function testStartWithSoldArticleReturns409WithArticleList(): void
@@ -125,10 +125,10 @@ final class OrderApiTest extends WebTestCase
 
         $this->startOrder($client, $customer);
 
-        $problem = $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/waren-nicht-bestellbar');
+        $problem = $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/articles-not-orderable');
         self::assertSame(
-            [['wareId' => $sold->getId()->toRfc4122(), 'grund' => 'verkauft']],
-            $problem['waren'],
+            [['articleId' => $sold->getId()->toRfc4122(), 'reason' => 'sold']],
+            $problem['articles'],
         );
     }
 
@@ -145,10 +145,10 @@ final class OrderApiTest extends WebTestCase
 
         $this->startOrder($client, $second);
 
-        $problem = $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/waren-nicht-bestellbar');
+        $problem = $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/articles-not-orderable');
         self::assertSame(
-            [['wareId' => $article->getId()->toRfc4122(), 'grund' => 'gesperrt']],
-            $problem['waren'],
+            [['articleId' => $article->getId()->toRfc4122(), 'reason' => 'reserved']],
+            $problem['articles'],
         );
     }
 
@@ -165,26 +165,26 @@ final class OrderApiTest extends WebTestCase
         self::assertIsString($cartId);
         $client->jsonRequest(
             'POST',
-            self::CART_URI . '/' . $cartId . '/positionen',
-            ['wareId' => $later->getId()->toRfc4122()],
+            self::CART_URI . '/' . $cartId . '/items',
+            ['articleId' => $later->getId()->toRfc4122()],
             $this->bearerHeaderFor($customer),
         );
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
-        $client->request('POST', self::URI . '/' . $id . '/abschliessen', server: $this->bearerHeaderFor($customer));
+        $client->request('POST', self::URI . '/' . $id . '/complete', server: $this->bearerHeaderFor($customer));
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
         $body = $this->decodeJsonResponse($client);
         self::assertSame($id, $body['id']);
-        self::assertSame('bestellt', $body['status']);
-        self::assertIsString($body['abgeschlossenAm']);
+        self::assertSame('completed', $body['status']);
+        self::assertIsString($body['completedAt']);
         self::assertEmailCount(0);
         $client->request('GET', self::CART_URI . '/' . $cartId, server: $this->bearerHeaderFor($customer));
         $cart = $this->decodeJsonResponse($client);
-        self::assertSame(1, $cart['anzahl']);
-        self::assertIsArray($cart['positionen']);
-        self::assertIsArray($cart['positionen'][0]);
-        self::assertSame($later->getId()->toRfc4122(), $cart['positionen'][0]['wareId']);
+        self::assertSame(1, $cart['count']);
+        self::assertIsArray($cart['items']);
+        self::assertIsArray($cart['items'][0]);
+        self::assertSame($later->getId()->toRfc4122(), $cart['items'][0]['articleId']);
     }
 
     public function testCompleteAfterExpiryReturns409OrderExpired(): void
@@ -196,9 +196,9 @@ final class OrderApiTest extends WebTestCase
         $id = $this->startOrderAndGetId($client, $customer);
         self::mockTime('2026-06-15 11:00:00');
 
-        $client->request('POST', self::URI . '/' . $id . '/abschliessen', server: $this->bearerHeaderFor($customer));
+        $client->request('POST', self::URI . '/' . $id . '/complete', server: $this->bearerHeaderFor($customer));
 
-        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/bestellung-abgelaufen');
+        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/order-expired');
     }
 
     public function testCancelReturns204AndIsIdempotent(): void
@@ -214,8 +214,8 @@ final class OrderApiTest extends WebTestCase
         $client->request('DELETE', self::URI . '/' . $id, server: $this->bearerHeaderFor($customer));
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
 
-        $client->request('POST', self::URI . '/' . $id . '/abschliessen', server: $this->bearerHeaderFor($customer));
-        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/bestellung-abgebrochen');
+        $client->request('POST', self::URI . '/' . $id . '/complete', server: $this->bearerHeaderFor($customer));
+        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/order-canceled');
     }
 
     public function testCancelCompletedOrderReturns409(): void
@@ -224,12 +224,12 @@ final class OrderApiTest extends WebTestCase
         $customer = CustomerFactory::new()->verified()->create();
         CartFactory::new()->forCustomer($customer)->withArticles(ArticleFactory::createOne())->create();
         $id = $this->startOrderAndGetId($client, $customer);
-        $client->request('POST', self::URI . '/' . $id . '/abschliessen', server: $this->bearerHeaderFor($customer));
+        $client->request('POST', self::URI . '/' . $id . '/complete', server: $this->bearerHeaderFor($customer));
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
 
         $client->request('DELETE', self::URI . '/' . $id, server: $this->bearerHeaderFor($customer));
 
-        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/bestellung-abgeschlossen');
+        $this->assertProblem($client, Response::HTTP_CONFLICT, '/problems/order-completed');
     }
 
     /**
@@ -237,7 +237,7 @@ final class OrderApiTest extends WebTestCase
      */
     public static function orderOperations(): iterable
     {
-        yield 'Complete' => ['POST', '/%s/abschliessen'];
+        yield 'Complete' => ['POST', '/%s/complete'];
         yield 'Cancel' => ['DELETE', '/%s'];
     }
 
@@ -251,7 +251,7 @@ final class OrderApiTest extends WebTestCase
         $uri = self::URI . sprintf($path, $otherOrder->getId()->toRfc4122());
         $client->request($method, $uri, server: $this->bearerHeaderFor($customer));
 
-        $this->assertProblem($client, Response::HTTP_NOT_FOUND, '/problems/bestellung-nicht-gefunden');
+        $this->assertProblem($client, Response::HTTP_NOT_FOUND, '/problems/order-not-found');
     }
 
     #[DataProvider('orderOperations')]
@@ -263,7 +263,7 @@ final class OrderApiTest extends WebTestCase
         $uri = self::URI . sprintf($path, self::UNKNOWN_ID);
         $client->request($method, $uri, server: $this->bearerHeaderFor($customer));
 
-        $this->assertProblem($client, Response::HTTP_NOT_FOUND, '/problems/bestellung-nicht-gefunden');
+        $this->assertProblem($client, Response::HTTP_NOT_FOUND, '/problems/order-not-found');
     }
 
     #[DataProvider('orderOperations')]
@@ -283,7 +283,7 @@ final class OrderApiTest extends WebTestCase
     public static function operations(): iterable
     {
         yield 'Start' => ['POST', self::URI];
-        yield 'Complete' => ['POST', self::URI . '/' . self::UNKNOWN_ID . '/abschliessen'];
+        yield 'Complete' => ['POST', self::URI . '/' . self::UNKNOWN_ID . '/complete'];
         yield 'Cancel' => ['DELETE', self::URI . '/' . self::UNKNOWN_ID];
     }
 
@@ -389,7 +389,7 @@ final class OrderApiTest extends WebTestCase
 
     private function completeUnknown(KernelBrowser $client, Customer $customer): void
     {
-        $uri = self::URI . '/' . self::UNKNOWN_ID . '/abschliessen';
+        $uri = self::URI . '/' . self::UNKNOWN_ID . '/complete';
         $client->request('POST', $uri, server: $this->bearerHeaderFor($customer));
     }
 

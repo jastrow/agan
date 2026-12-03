@@ -6,9 +6,9 @@ namespace App\Article;
 
 enum ArticleSorting: string
 {
-    case ListedAtDesc = 'eingestelltAm_desc';
-    case PriceAsc = 'preis_asc';
-    case PriceDesc = 'preis_desc';
+    case ListedAtDesc = 'listed_at_desc';
+    case PriceAsc = 'price_asc';
+    case PriceDesc = 'price_desc';
 
     public function label(): string
     {
