@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Web;
 
-use App\Tests\Factory\WareFactory;
-use App\Tests\Support\GastWarenkorbTrait;
+use App\Tests\Factory\ArticleFactory;
 use App\Tests\Factory\CustomerFactory;
 use App\Tests\Support\CustomerWebLoginTrait;
+use App\Tests\Support\GuestCartTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class WebSessionApiTest extends WebTestCase
 {
     use CustomerWebLoginTrait;
-    use GastWarenkorbTrait;
+    use GuestCartTrait;
 
-    public function testApiMitWebSessionOhneJwtIst401UndSetztKeinSessionCookie(): void
+    public function testApiWithWebSessionWithoutJwtIs401AndSetsNoSessionCookie(): void
     {
         $client = static::createClient();
-        $this->gastWarenkorbFuellen($client, [WareFactory::createOne()]);
+        $this->fillGuestCart($client, [ArticleFactory::createOne()]);
         $client->request('GET', '/');
 
         $client->request('GET', '/api/v1/me/warenkoerbe');
@@ -27,11 +27,11 @@ final class WebSessionApiTest extends WebTestCase
         self::assertCount(0, $client->getResponse()->headers->getCookies());
     }
 
-    public function testApiMitAngemeldeterWebSessionOhneJwtIst401(): void
+    public function testApiWithLoggedInWebSessionWithoutJwtIs401(): void
     {
         $client = static::createClient();
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
-        $this->customerEinloggen($client, 'max@example.com');
+        $this->customerLogin($client, 'max@example.com');
 
         $client->request('GET', '/api/v1/me');
 

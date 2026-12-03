@@ -14,8 +14,8 @@ final readonly class RefreshTokenRevoker
     }
 
     /**
-     * Entwertet nur ein Token des Eigentümers. Unbekannte oder fremde Tokens bleiben unangetastet,
-     * damit die Antwort nicht verrät, ob ein Token existiert.
+     * Revokes only a token of the owner. Unknown or foreign tokens stay untouched
+     * so that the response does not reveal whether a token exists.
      */
     public function revokeOwnedBy(string $refreshToken, UserInterface $owner): void
     {

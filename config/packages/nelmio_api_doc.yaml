@@ -15,7 +15,7 @@ nelmio_api_doc:
                     type: http
                     scheme: bearer
                     bearerFormat: JWT
-            # Fehlerformat RFC 9457; type-Werte entsprechen App\Api\Problem\ProblemType, about:blank für allgemeine HTTP-Fehler.
+            # Error format RFC 9457; type values match App\Api\Problem\ProblemType, about:blank for generic HTTP errors.
             schemas:
                 ProblemDetails:
                     type: object
@@ -68,7 +68,7 @@ nelmio_api_doc:
                                       properties:
                                           field: { type: string }
                                           message: { type: string }
-                WarenNichtBestellbarProblemDetails:
+                ArticlesNotOrderableProblemDetails:
                     allOf:
                         - $ref: '#/components/schemas/ProblemDetails'
                         - type: object
@@ -84,7 +84,7 @@ nelmio_api_doc:
                                           grund:
                                               type: string
                                               enum: [unbekannt, geloescht, verkauft, gesperrt]
-        # Login und Refresh haben keinen Controller (Security-Authenticator) und werden hier beschrieben.
+        # Login and refresh have no controller (security authenticator) and are described here.
         paths:
             /api/v1/auth/login:
                 post:
@@ -228,7 +228,7 @@ nelmio_api_doc:
                                 application/problem+json:
                                     schema:
                                         $ref: '#/components/schemas/ProblemDetails'
-    # Swagger-UI-Assets lokal über AssetMapper (/assets/bundles/nelmioapidoc/...), kein CDN
+    # Swagger UI assets served locally via AssetMapper (/assets/bundles/nelmioapidoc/...), no CDN
     html_config:
         assets_mode: bundle
     areas:

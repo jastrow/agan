@@ -6,9 +6,7 @@ namespace App\Api\Problem;
 
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Stabile `type`-Werte (RFC 9457) aller fachlichen API-Fehler.
- */
+/** Stable `type` values (RFC 9457) of all domain API errors. */
 enum ProblemType: string
 {
     case ValidationFailed = '/problems/validation-failed';
@@ -24,18 +22,18 @@ enum ProblemType: string
     case ResetTokenInvalid = '/problems/reset-token-invalid';
     case ResetTokenExpired = '/problems/reset-token-expired';
     case RevisionConflict = '/problems/revision-conflict';
-    case WareVerkauft = '/problems/ware-verkauft';
-    case WareGesperrt = '/problems/ware-gesperrt';
-    case WareNichtGefunden = '/problems/ware-nicht-gefunden';
-    case WarenkorbVoll = '/problems/warenkorb-voll';
-    case WarenkorbLeer = '/problems/warenkorb-leer';
-    case WarenNichtBestellbar = '/problems/waren-nicht-bestellbar';
-    case BestellungKonflikt = '/problems/bestellung-konflikt';
-    case BestellungNichtGefunden = '/problems/bestellung-nicht-gefunden';
-    case BestellungAbgelaufen = '/problems/bestellung-abgelaufen';
-    case BestellungAbgebrochen = '/problems/bestellung-abgebrochen';
-    case BestellungAbgeschlossen = '/problems/bestellung-abgeschlossen';
-    case EigenschaftDatentypGesperrt = '/problems/eigenschaft-datentyp-gesperrt';
+    case ArticleSold = '/problems/ware-verkauft';
+    case ArticleReserved = '/problems/ware-gesperrt';
+    case ArticleNotFound = '/problems/ware-nicht-gefunden';
+    case CartFull = '/problems/warenkorb-voll';
+    case CartEmpty = '/problems/warenkorb-leer';
+    case ArticlesNotOrderable = '/problems/waren-nicht-bestellbar';
+    case OrderConflict = '/problems/bestellung-konflikt';
+    case OrderNotFound = '/problems/bestellung-nicht-gefunden';
+    case OrderExpired = '/problems/bestellung-abgelaufen';
+    case OrderCanceled = '/problems/bestellung-abgebrochen';
+    case OrderCompleted = '/problems/bestellung-abgeschlossen';
+    case ProductAttributeDataTypeLocked = '/problems/eigenschaft-datentyp-gesperrt';
     case ConcurrentModification = '/problems/concurrent-modification';
 
     public function status(): int
@@ -46,19 +44,19 @@ enum ProblemType: string
             self::AuthenticationRequired,
             self::RefreshTokenInvalid => Response::HTTP_UNAUTHORIZED,
             self::TooManyRequests => Response::HTTP_TOO_MANY_REQUESTS,
-            self::WareNichtGefunden,
-            self::BestellungNichtGefunden => Response::HTTP_NOT_FOUND,
+            self::ArticleNotFound,
+            self::OrderNotFound => Response::HTTP_NOT_FOUND,
             self::RevisionConflict,
-            self::WareVerkauft,
-            self::WareGesperrt,
-            self::WarenkorbVoll,
-            self::WarenkorbLeer,
-            self::WarenNichtBestellbar,
-            self::BestellungKonflikt,
-            self::BestellungAbgelaufen,
-            self::BestellungAbgebrochen,
-            self::BestellungAbgeschlossen,
-            self::EigenschaftDatentypGesperrt,
+            self::ArticleSold,
+            self::ArticleReserved,
+            self::CartFull,
+            self::CartEmpty,
+            self::ArticlesNotOrderable,
+            self::OrderConflict,
+            self::OrderExpired,
+            self::OrderCanceled,
+            self::OrderCompleted,
+            self::ProductAttributeDataTypeLocked,
             self::ConcurrentModification => Response::HTTP_CONFLICT,
             self::VerificationLinkInvalid,
             self::VerificationLinkExpired,
@@ -86,18 +84,18 @@ enum ProblemType: string
             self::ResetTokenInvalid => 'Reset-Token ungültig',
             self::ResetTokenExpired => 'Reset-Token abgelaufen',
             self::RevisionConflict => 'Revision veraltet',
-            self::WareVerkauft => 'Ware bereits verkauft',
-            self::WareGesperrt => 'Ware gesperrt',
-            self::WareNichtGefunden => 'Ware nicht gefunden',
-            self::WarenkorbVoll => 'Warenkorb voll',
-            self::WarenkorbLeer => 'Warenkorb leer',
-            self::WarenNichtBestellbar => 'Waren nicht bestellbar',
-            self::BestellungKonflikt => 'Gleichzeitige Änderung der Bestellung',
-            self::BestellungNichtGefunden => 'Bestellung nicht gefunden',
-            self::BestellungAbgelaufen => 'Bestellung abgelaufen',
-            self::BestellungAbgebrochen => 'Bestellung abgebrochen',
-            self::BestellungAbgeschlossen => 'Bestellung bereits abgeschlossen',
-            self::EigenschaftDatentypGesperrt => 'Datentyp der Eigenschaft gesperrt',
+            self::ArticleSold => 'Ware bereits verkauft',
+            self::ArticleReserved => 'Ware gesperrt',
+            self::ArticleNotFound => 'Ware nicht gefunden',
+            self::CartFull => 'Warenkorb voll',
+            self::CartEmpty => 'Warenkorb leer',
+            self::ArticlesNotOrderable => 'Waren nicht bestellbar',
+            self::OrderConflict => 'Gleichzeitige Änderung der Bestellung',
+            self::OrderNotFound => 'Bestellung nicht gefunden',
+            self::OrderExpired => 'Bestellung abgelaufen',
+            self::OrderCanceled => 'Bestellung abgebrochen',
+            self::OrderCompleted => 'Bestellung bereits abgeschlossen',
+            self::ProductAttributeDataTypeLocked => 'Datentyp der Eigenschaft gesperrt',
             self::ConcurrentModification => 'Gleichzeitige Änderung',
         };
     }

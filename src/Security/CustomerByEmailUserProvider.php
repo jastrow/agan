@@ -11,9 +11,9 @@ use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * Login-Provider (`CustomerRepository::loadUserByIdentifier`). Die Firewall `main` fragt beim Session-Refresh
- * auch diesen Provider (über `form_login`); gelöschte Customer dürfen dort nicht „durchrutschen“,
- * sonst bliebe eine zweite Sitzung nach dem Löschen angemeldet.
+ * Login provider (`CustomerRepository::loadUserByIdentifier`). The firewall `main` also asks this provider
+ * on session refresh (via `form_login`); deleted customers must not "slip through" there,
+ * otherwise a second session would stay logged in after deletion.
  *
  * @extends EntityUserProvider<Customer>
  */

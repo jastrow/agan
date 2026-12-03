@@ -40,7 +40,7 @@ final readonly class DeleteAccountController
     )]
     public function __invoke(
         #[CurrentUser] Customer $customer,
-        // mapWhenEmpty: Ein leerer Body ergibt dieselbe 422 (currentPassword fehlt) wie ein leeres JSON-Objekt.
+        // mapWhenEmpty: an empty body yields the same 422 (currentPassword missing) as an empty JSON object.
         #[MapRequestPayload(acceptFormat: 'json', mapWhenEmpty: true)] DeleteAccountRequest $request,
     ): Response {
         $this->accountDeleter->delete($customer);

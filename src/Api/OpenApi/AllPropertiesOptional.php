@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Api\OpenApi;
 
 /**
- * Markiert ein Request-DTO für Teil-Aktualisierungen: Im OpenAPI-Schema ist kein Feld required.
+ * Marks a request DTO for partial updates: no field is required in the OpenAPI schema.
  *
- * Nötig, weil NelmioApiDoc jede nicht-nullable Property ohne Default als required ausweist; bei PATCH
- * bleiben nicht gesendete Felder aber bewusst nicht initialisiert (siehe AllPropertiesOptionalProcessor).
+ * Needed because NelmioApiDoc reports every non-nullable property without a default as required; with PATCH
+ * fields that are not sent deliberately stay uninitialized (see AllPropertiesOptionalProcessor).
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class AllPropertiesOptional

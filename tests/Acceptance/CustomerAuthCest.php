@@ -8,34 +8,34 @@ use App\Tests\Support\AcceptanceTester;
 
 final class CustomerAuthCest
 {
-    private const string PASSWORT = 'Sicheres-Passwort-2026!';
+    private const string PASSWORD = 'Sicheres-Passwort-2026!';
 
-    public function registriertBestaetigtPerMailpitLinkUndMeldetSichAn(AcceptanceTester $I): void
+    public function registersConfirmsViaMailpitLinkAndLogsIn(AcceptanceTester $I): void
     {
-        $email = $this->eindeutigeEmail();
-        $this->registrieren($I, $email);
+        $email = $this->uniqueEmail();
+        $this->register($I, $email);
         $I->seeCurrentUrlEquals('/login');
 
-        $I->amOnUrl($I->grabBestaetigungsLinkFor($email));
+        $I->amOnUrl($I->grabVerificationLinkFor($email));
         $I->seeCurrentUrlEquals('/login');
         $I->see('bestätigt');
 
-        $this->anmelden($I, $email, false);
+        $this->login($I, $email, false);
         $I->seeCurrentUrlEquals('/');
         $I->see('Max Muster', 'nav');
         $I->see('Abmelden', 'nav');
     }
 
-    public function angemeldetBleibenHaeltLoginNachSessionVerlust(AcceptanceTester $I): void
+    public function rememberMeKeepsLoginAfterSessionLoss(AcceptanceTester $I): void
     {
-        $email = $this->eindeutigeEmail();
-        $this->registrieren($I, $email);
-        $I->amOnUrl($I->grabBestaetigungsLinkFor($email));
-        $this->anmelden($I, $email, true);
+        $email = $this->uniqueEmail();
+        $this->register($I, $email);
+        $I->amOnUrl($I->grabVerificationLinkFor($email));
+        $this->login($I, $email, true);
         $I->see('Max Muster', 'nav');
 
         $I->seeCookie('REMEMBERME');
-        // Test-Umgebung nutzt mock_file-Sessions (Cookie MOCKSESSID)
+        // Test environment uses mock_file sessions (cookie MOCKSESSID)
         $I->seeCookie('MOCKSESSID');
         $I->resetCookie('MOCKSESSID');
         $I->dontSeeCookie('MOCKSESSID');
@@ -44,33 +44,33 @@ final class CustomerAuthCest
         $I->seeCookie('REMEMBERME');
     }
 
-    private function eindeutigeEmail(): string
+    private function uniqueEmail(): string
     {
         return 'acceptance-' . bin2hex(random_bytes(6)) . '@example.test';
     }
 
-    private function registrieren(AcceptanceTester $I, string $email): void
+    private function register(AcceptanceTester $I, string $email): void
     {
         $I->amOnPage('/registrierung');
         $I->fillField('registrierung[email]', $email);
-        $I->fillField('registrierung[password][first]', self::PASSWORT);
-        $I->fillField('registrierung[password][second]', self::PASSWORT);
+        $I->fillField('registrierung[password][first]', self::PASSWORD);
+        $I->fillField('registrierung[password][second]', self::PASSWORD);
         $I->selectOption('registrierung[salutation]', 'herr');
         $I->fillField('registrierung[firstName]', 'Max');
         $I->fillField('registrierung[lastName]', 'Muster');
-        // Datumsfeld: Tastatureingabe ist browserlokal abhängig, daher Wert direkt setzen
+        // Date field: keyboard input depends on the browser locale, so set the value directly
         $I->executeJS("document.getElementById('registrierung_birthday').value = '1990-05-17';");
         $I->click('Registrieren', 'form');
-        // Turbo sendet das Formular asynchron
+        // Turbo submits the form asynchronously
         $I->waitForElement('#_username', 10);
     }
 
-    private function anmelden(AcceptanceTester $I, string $email, bool $angemeldetBleiben): void
+    private function login(AcceptanceTester $I, string $email, bool $rememberMe): void
     {
         $I->amOnPage('/login');
         $I->fillField('_username', $email);
-        $I->fillField('_password', self::PASSWORT);
-        if ($angemeldetBleiben) {
+        $I->fillField('_password', self::PASSWORD);
+        if ($rememberMe) {
             $I->checkOption('_remember_me');
         }
         $I->click('Anmelden', 'form');

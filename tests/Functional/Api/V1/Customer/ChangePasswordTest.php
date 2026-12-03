@@ -91,9 +91,9 @@ final class ChangePasswordTest extends WebTestCase
      */
     public static function missingOrWrongCurrentPasswordProvider(): iterable
     {
-        yield 'currentPassword fehlt' => [['newPassword' => self::NEW_PASSWORD]];
-        yield 'currentPassword leer' => [['currentPassword' => '', 'newPassword' => self::NEW_PASSWORD]];
-        yield 'currentPassword falsch' => [
+        yield 'currentPassword missing' => [['newPassword' => self::NEW_PASSWORD]];
+        yield 'currentPassword empty' => [['currentPassword' => '', 'newPassword' => self::NEW_PASSWORD]];
+        yield 'currentPassword wrong' => [
             ['currentPassword' => self::WRONG_PASSWORD, 'newPassword' => self::NEW_PASSWORD],
         ];
     }
@@ -120,11 +120,11 @@ final class ChangePasswordTest extends WebTestCase
      */
     public static function invalidNewPasswordProvider(): iterable
     {
-        yield 'newPassword fehlt' => [null];
-        yield 'newPassword leer' => [''];
-        yield 'kürzer als 12 Zeichen' => ['Kurz-2026!x'];
-        yield '12 Zeichen, aber zu schwach' => ['aaaaaaaaaaaa'];
-        yield 'länger als 4096 Zeichen' => [str_repeat('Ab1!', 1025)];
+        yield 'newPassword missing' => [null];
+        yield 'newPassword empty' => [''];
+        yield 'shorter than 12 characters' => ['Kurz-2026!x'];
+        yield '12 characters but too weak' => ['aaaaaaaaaaaa'];
+        yield 'longer than 4096 characters' => [str_repeat('Ab1!', 1025)];
     }
 
     #[DataProvider('invalidNewPasswordProvider')]
@@ -153,9 +153,7 @@ final class ChangePasswordTest extends WebTestCase
         $this->loginViaApi($client, self::EMAIL);
     }
 
-    /**
-     * Anzahl gespeicherter Reset-Requests (Tabelle der Entity `ResetPasswordRequest`), je Test isoliert.
-     */
+    /** Number of stored reset requests (table of the entity `ResetPasswordRequest`), isolated per test. */
     private function countResetRequests(): int
     {
         $connection = self::getContainer()->get(Connection::class);

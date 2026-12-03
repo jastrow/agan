@@ -1,11 +1,11 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}{{ titel }}{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block body %}
-    <h1>{{ titel }}</h1>
-    {% if konflikt %}
-        <p><a href="{{ path('admin_waren_bearbeiten', {id: ware.id.toRfc4122}) }}">Neu laden</a></p>
+    <h1>{{ title }}</h1>
+    {% if conflict %}
+        <p><a href="{{ path('admin_articles_edit', {id: article.id.toRfc4122}) }}">Neu laden</a></p>
     {% endif %}
     {{ form_start(form) }}
         {{ form_errors(form) }}
@@ -21,6 +21,6 @@
         {% endif %}
         {{ form_rest(form) }}
         <button type="submit" class="btn btn-primary">Speichern</button>
-        <a href="{{ path('admin_waren_liste') }}" class="btn btn-link">Abbrechen</a>
+        <a href="{{ path('admin_articles_list') }}" class="btn btn-link">Abbrechen</a>
     {{ form_end(form) }}
 {% endblock %}

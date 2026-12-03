@@ -35,9 +35,9 @@ final class AdultValidatorTest extends ConstraintValidatorTestCase
      */
     public static function underageBirthdayProvider(): iterable
     {
-        yield 'heute geboren' => ['2026-06-15'];
-        yield 'morgen 18' => ['2008-06-16'];
-        yield 'deutlich jünger' => ['2015-01-01'];
+        yield 'born today' => ['2026-06-15'];
+        yield 'turns 18 tomorrow' => ['2008-06-16'];
+        yield 'clearly younger' => ['2015-01-01'];
     }
 
     #[DataProvider('underageBirthdayProvider')]

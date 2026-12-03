@@ -9,8 +9,8 @@ use App\Customer\VerificationLink;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Query-Parameter des Bestätigungslinks, unverändert als Strings (Grundlage der Signaturprüfung).
- * Defaults '' statt null: fehlende Felder landen bei NotBlank und erhalten eine deutsche Feldmeldung.
+ * Query parameters of the confirmation link, unchanged as strings (basis of the signature check).
+ * Defaults '' instead of null: missing fields end up at NotBlank and get a German field message.
  */
 final readonly class VerifyEmailRequest
 {
@@ -39,7 +39,7 @@ final readonly class VerifyEmailRequest
     ) {
     }
 
-    public function zuEingabe(): VerificationLink
+    public function toInput(): VerificationLink
     {
         return new VerificationLink(
             id: $this->id,

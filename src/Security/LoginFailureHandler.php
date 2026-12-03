@@ -16,8 +16,8 @@ use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthentication
 use Symfony\Component\Security\Http\Authentication\AuthenticationFailureHandlerInterface;
 
 /**
- * Einheitliche Antwort für jeden fehlgeschlagenen Login (falsches Passwort, unbekannt, unbestätigt,
- * gelöscht), damit der Kontostatus nicht erkennbar ist. Nur die Drosselung meldet sich als 429.
+ * Uniform response for every failed login (wrong password, unknown, unconfirmed,
+ * deleted) so that the account status is not recognizable. Only throttling reports as 429.
  */
 final readonly class LoginFailureHandler implements AuthenticationFailureHandlerInterface
 {
@@ -25,7 +25,7 @@ final readonly class LoginFailureHandler implements AuthenticationFailureHandler
 
     public function __construct(
         private ProblemDetailsResponseFactory $responseFactory,
-        // Limiter des login_throttling der Firewall api_login (security.yaml); die Exception kennt nur Minuten.
+        // Limiter of the login_throttling of the firewall api_login (security.yaml); the exception only knows minutes.
         #[Autowire(service: 'security.login_throttling.api_login.limiter')]
         private PeekableRequestRateLimiterInterface $loginLimiter,
         private ClockInterface $clock,

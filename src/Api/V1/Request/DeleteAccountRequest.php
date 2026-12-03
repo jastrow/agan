@@ -7,9 +7,7 @@ namespace App\Api\V1\Request;
 use Symfony\Component\Security\Core\Validator\Constraints as SecurityAssert;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * Bestätigung der Kontolöschung mit dem aktuellen Passwort. Default '' statt null: fehlendes Feld → NotBlank.
- */
+/** Confirmation of the account deletion with the current password. Default '' instead of null: missing field → NotBlank. */
 final readonly class DeleteAccountRequest
 {
     public function __construct(

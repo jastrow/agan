@@ -13,22 +13,22 @@ final class RememberMeTest extends WebTestCase
 {
     use CustomerWebLoginTrait;
 
-    public function testCookieWirdNurMitCheckboxGesetzt(): void
+    public function testCookieIsOnlySetWithCheckbox(): void
     {
         $client = self::createClient();
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
 
-        $this->customerEinloggen($client, 'max@example.com');
+        $this->customerLogin($client, 'max@example.com');
 
         self::assertNull($client->getCookieJar()->get('REMEMBERME'));
     }
 
-    public function testCookieIstHttponlyLaxUnd30Tage(): void
+    public function testCookieIsHttpOnlyLaxAnd30Days(): void
     {
         $client = self::createClient();
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
 
-        $this->customerAnmelden($client, 'max@example.com', angemeldetBleiben: true);
+        $this->submitCustomerLogin($client, 'max@example.com', rememberMe: true);
 
         $cookie = $this->cookie($client->getResponse()->headers->getCookies());
         self::assertNotNull($cookie);
@@ -37,7 +37,7 @@ final class RememberMeTest extends WebTestCase
         self::assertEqualsWithDelta(time() + 2592000, $cookie->getExpiresTime(), 120);
     }
 
-    public function testCookieIstSecureBeiHttps(): void
+    public function testCookieIsSecureOnHttps(): void
     {
         $client = self::createClient();
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
@@ -55,7 +55,7 @@ final class RememberMeTest extends WebTestCase
         self::assertTrue($cookie->isSecure());
     }
 
-    public function testWiederanmeldungOhneSessionZeigtNamenImHeader(): void
+    public function testReloginWithoutSessionShowsNameInHeader(): void
     {
         $client = self::createClient();
         CustomerFactory::new()->verified()->create([
@@ -63,7 +63,7 @@ final class RememberMeTest extends WebTestCase
             'firstName' => 'Max',
             'lastName' => 'Muster',
         ]);
-        $this->customerAnmelden($client, 'max@example.com', angemeldetBleiben: true);
+        $this->submitCustomerLogin($client, 'max@example.com', rememberMe: true);
 
         $client->getCookieJar()->expire('MOCKSESSID');
         self::assertNotNull($client->getCookieJar()->get('REMEMBERME'));

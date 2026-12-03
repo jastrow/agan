@@ -89,7 +89,7 @@ final class AdminRefreshLogoutTest extends WebTestCase
         $client->jsonRequest('POST', self::ADMIN_REFRESH_URI, ['refreshToken' => $tokens['refreshToken']]);
         $this->assertProblem($client, Response::HTTP_UNAUTHORIZED, '/problems/refresh-token-invalid');
 
-        // Andere Admin-Sitzungen bleiben gültig.
+        // Other admin sessions stay valid.
         $client->jsonRequest('POST', self::ADMIN_REFRESH_URI, ['refreshToken' => $otherSession['refreshToken']]);
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
     }
@@ -141,10 +141,10 @@ final class AdminRefreshLogoutTest extends WebTestCase
     public function testFailedRefreshDoesNotConsumeAdminLoginThrottle(): void
     {
         $client = self::createClient();
-        // Zähler des Login-Throttlings liegt im Kernel; ein Reboot würde ihn verwerfen.
+        // The login throttling counter lives in the kernel; a reboot would discard it.
         $client->disableReboot();
 
-        // Mehr als das globale IP-Limit des Login-Throttlings (5 × max_attempts = 25).
+        // More than the global IP limit of the login throttling (5 × max_attempts = 25).
         for ($attempt = 1; $attempt <= 30; ++$attempt) {
             $client->jsonRequest('POST', self::ADMIN_REFRESH_URI, ['refreshToken' => 'unbekanntes-refresh-token']);
             $this->assertProblem($client, Response::HTTP_UNAUTHORIZED, '/problems/refresh-token-invalid');

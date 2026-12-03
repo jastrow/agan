@@ -7,12 +7,12 @@ namespace App\Tests\Unit\Security;
 use App\Customer\Salutation;
 use App\Entity\Customer;
 use App\Security\CustomerChecker;
-use App\Security\DemoZugang;
-use Symfony\Component\Uid\Uuid;
+use App\Security\DemoAccess;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Exception\AccountStatusException;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
+use Symfony\Component\Uid\Uuid;
 
 final class CustomerCheckerTest extends TestCase
 {
@@ -44,7 +44,7 @@ final class CustomerCheckerTest extends TestCase
 
     public function testDemoCustomerIsAllowedInDev(): void
     {
-        $customer = $this->createDemoCustomer(DemoZugang::CUSTOMER_IDS[0]);
+        $customer = $this->createDemoCustomer(DemoAccess::CUSTOMER_IDS[0]);
 
         (new CustomerChecker('dev'))->checkPreAuth($customer);
 
@@ -74,7 +74,7 @@ final class CustomerCheckerTest extends TestCase
     public static function nonDevDemoCases(): iterable
     {
         foreach (['prod', 'test'] as $environment) {
-            foreach (DemoZugang::CUSTOMER_IDS as $id) {
+            foreach (DemoAccess::CUSTOMER_IDS as $id) {
                 yield $environment . ' ' . $id => [$environment, $id];
             }
         }
@@ -99,8 +99,8 @@ final class CustomerCheckerTest extends TestCase
     }
 
     /**
-     * Eine CustomUserMessage…-Exception würde ihre Meldung trotz `expose_security_errors: none`
-     * an den Client geben und den Kontostatus verraten; erwartet ist die generische 401.
+     * A CustomUserMessage… exception would hand its message to the client despite `expose_security_errors: none`
+     * and reveal the account status; the generic 401 is expected.
      */
     private function assertRejectedWithGenericAccountStatus(Customer $customer, string $environment = 'dev'): void
     {
@@ -121,7 +121,7 @@ final class CustomerCheckerTest extends TestCase
         return new Customer(
             'max.muster@example.com',
             '$argon2id$hash',
-            Salutation::Herr,
+            Salutation::Mr,
             'Max',
             'Muster',
             new \DateTimeImmutable('1990-05-17'),

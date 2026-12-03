@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
-/**
- * Signierter Zweck eines Bestätigungslinks: legt fest, welche Adresse (email oder pendingEmail) bestätigt wird.
- */
+/** Signed purpose of a confirmation link: determines which address (email or pendingEmail) is confirmed. */
 enum EmailVerificationPurpose: string
 {
     case Registration = 'registration';

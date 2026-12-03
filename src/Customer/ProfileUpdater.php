@@ -16,8 +16,8 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 /**
- * Übernimmt die gesendeten Profilfelder. Eine echte E-Mail-Änderung wird erst nach allen Prüfungen
- * als pendingEmail gespeichert und an die neue Adresse zur Bestätigung geschickt.
+ * Applies the sent profile fields. A real email change is stored as pendingEmail only after all checks
+ * and sent to the new address for confirmation.
  */
 final readonly class ProfileUpdater
 {
@@ -33,9 +33,9 @@ final readonly class ProfileUpdater
     }
 
     /**
-     * @throws EmailChangeLimitExceeded bei mehr als der erlaubten Anzahl E-Mail-Änderungen
-     * @throws CurrentPasswordInvalid   bei fehlendem/falschem aktuellem Passwort
-     * @throws EmailAlreadyTaken        wenn die neue E-Mail vergeben ist
+     * @throws EmailChangeLimitExceeded if more than the allowed number of email changes
+     * @throws CurrentPasswordInvalid   if the current password is missing/wrong
+     * @throws EmailAlreadyTaken        if the new email is taken
      */
     public function update(Customer $customer, ProfileChange $change): void
     {
@@ -59,13 +59,11 @@ final readonly class ProfileUpdater
         }
 
         $customer->requestEmailChange($newEmail);
-        // Speichert Profil, pendingEmail und neue Nonce in einem flush und verschickt danach die Mail.
+        // Saves profile, pendingEmail and new nonce in one flush and sends the mail afterwards.
         $this->emailVerificationSender->sendForEmailChange($customer);
     }
 
-    /**
-     * Gleiche Adresse in anderer Schreibweise ist keine Änderung (kein Passwort, keine Mail).
-     */
+    /** The same address in a different spelling is not a change (no password, no mail). */
     private function requestedEmailChange(Customer $customer, ProfileChange $change): ?string
     {
         if ($change->email === null) {
@@ -89,9 +87,7 @@ final readonly class ProfileUpdater
         throw new EmailChangeLimitExceeded(retryAfterSeconds: max(0, $retryAfterSeconds));
     }
 
-    /**
-     * Passwort zuerst: Ohne gültiges Passwort verrät die Antwort nicht, ob eine Adresse vergeben ist.
-     */
+    /** Password first: without a valid password the response does not reveal whether an address is taken. */
     private function assertEmailChangeAllowed(
         Customer $customer,
         ProfileChange $change,

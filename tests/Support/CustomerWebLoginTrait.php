@@ -7,34 +7,32 @@ namespace App\Tests\Support;
 use App\Tests\Factory\CustomerFactory;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
-/**
- * Web-Session als Customer über das echte Login-Formular (Muster `AdminWebLoginTrait`).
- */
+/** Web session as customer via the real login form (pattern of `AdminWebLoginTrait`). */
 trait CustomerWebLoginTrait
 {
-    /** Sendet das Formular ohne Erwartung an das Ergebnis. */
-    private function customerAnmelden(
+    /** Submits the form without expecting a particular result. */
+    private function submitCustomerLogin(
         KernelBrowser $client,
         string $email,
-        string $passwort = CustomerFactory::PASSWORD,
-        bool $angemeldetBleiben = false,
-        string $loginPfad = '/login',
+        string $password = CustomerFactory::PASSWORD,
+        bool $rememberMe = false,
+        string $loginPath = '/login',
     ): void {
-        $client->request('GET', $loginPfad);
-        $werte = ['_username' => $email, '_password' => $passwort];
-        if ($angemeldetBleiben) {
-            $werte['_remember_me'] = true;
+        $client->request('GET', $loginPath);
+        $values = ['_username' => $email, '_password' => $password];
+        if ($rememberMe) {
+            $values['_remember_me'] = true;
         }
-        $client->submitForm('Anmelden', $werte);
+        $client->submitForm('Anmelden', $values);
     }
 
-    private function customerEinloggen(
+    private function customerLogin(
         KernelBrowser $client,
         string $email,
-        string $passwort = CustomerFactory::PASSWORD,
-        bool $angemeldetBleiben = false,
+        string $password = CustomerFactory::PASSWORD,
+        bool $rememberMe = false,
     ): void {
-        $this->customerAnmelden($client, $email, $passwort, $angemeldetBleiben);
+        $this->submitCustomerLogin($client, $email, $password, $rememberMe);
         self::assertResponseRedirects('/');
     }
 }

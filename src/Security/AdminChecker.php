@@ -7,14 +7,14 @@ namespace App\Security;
 use App\Security\Exception\AdminMisconfigured;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
-use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Demo-Hash außerhalb dev und UUID-Username werden abgelehnt (gleiche generische 401).
- * Ein UUID-Username würde Admin und Customer (JWT-Claim = Customer-UUID) verwechselbar machen.
+ * Demo hash outside dev and UUID usernames are rejected (same generic 401).
+ * A UUID username would make admin and customer (JWT claim = customer UUID) confusable.
  */
 final readonly class AdminChecker implements UserCheckerInterface
 {
@@ -26,10 +26,10 @@ final readonly class AdminChecker implements UserCheckerInterface
 
     public function checkPreAuth(UserInterface $user): void
     {
-        $demoAusserhalbDev = 'dev' !== $this->environment && $user instanceof PasswordAuthenticatedUserInterface
-            && DemoZugang::ADMIN_PASSWORD_HASH === $user->getPassword();
+        $demoOutsideDev = 'dev' !== $this->environment && $user instanceof PasswordAuthenticatedUserInterface
+            && DemoAccess::ADMIN_PASSWORD_HASH === $user->getPassword();
 
-        if (!$demoAusserhalbDev && !Uuid::isValid($user->getUserIdentifier())) {
+        if (!$demoOutsideDev && !Uuid::isValid($user->getUserIdentifier())) {
             return;
         }
 

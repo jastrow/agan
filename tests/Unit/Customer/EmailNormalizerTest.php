@@ -15,11 +15,11 @@ final class EmailNormalizerTest extends TestCase
      */
     public static function emailProvider(): iterable
     {
-        yield 'bereits normalisiert' => ['max.muster@example.com', 'max.muster@example.com'];
-        yield 'Großbuchstaben' => ['Max.Muster@Example.COM', 'max.muster@example.com'];
-        yield 'Leerzeichen außen' => ['  max.muster@example.com  ', 'max.muster@example.com'];
-        yield 'Tab und Zeilenumbruch außen' => ["\tMax.Muster@Example.com\n", 'max.muster@example.com'];
-        yield 'Umlaute (multibyte)' => ['ÄÖÜ@Exämple.DE', 'äöü@exämple.de'];
+        yield 'already normalized' => ['max.muster@example.com', 'max.muster@example.com'];
+        yield 'uppercase' => ['Max.Muster@Example.COM', 'max.muster@example.com'];
+        yield 'surrounding spaces' => ['  max.muster@example.com  ', 'max.muster@example.com'];
+        yield 'surrounding tab and line break' => ["\tMax.Muster@Example.com\n", 'max.muster@example.com'];
+        yield 'umlauts (multibyte)' => ['ÄÖÜ@Exämple.DE', 'äöü@exämple.de'];
     }
 
     #[DataProvider('emailProvider')]

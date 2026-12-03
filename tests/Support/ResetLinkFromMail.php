@@ -7,9 +7,7 @@ namespace App\Tests\Support;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
 
-/**
- * Liest den Reset-Link und den Reset-Token aus dem Text einer Passwort-zurücksetzen-Mail.
- */
+/** Reads the reset link and the reset token from the text of a password reset mail. */
 final class ResetLinkFromMail
 {
     private const string LINK_PATTERN = '~https?://\S+/passwort-zuruecksetzen\?\S+~';

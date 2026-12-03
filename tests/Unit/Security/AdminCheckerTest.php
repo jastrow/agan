@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Security;
 
 use App\Security\AdminChecker;
-use App\Security\DemoZugang;
+use App\Security\DemoAccess;
 use App\Security\Exception\AdminMisconfigured;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +35,7 @@ final class AdminCheckerTest extends TestCase
 
     public function testDemoHashIsAllowedInDev(): void
     {
-        (new AdminChecker('dev'))->checkPreAuth(new InMemoryUser('admin', DemoZugang::ADMIN_PASSWORD_HASH));
+        (new AdminChecker('dev'))->checkPreAuth(new InMemoryUser('admin', DemoAccess::ADMIN_PASSWORD_HASH));
 
         $this->addToAssertionCount(1);
     }
@@ -43,7 +43,7 @@ final class AdminCheckerTest extends TestCase
     #[DataProvider('nonDevEnvironments')]
     public function testDemoHashIsRejectedOutsideDev(string $environment): void
     {
-        $user = new InMemoryUser('admin', DemoZugang::ADMIN_PASSWORD_HASH);
+        $user = new InMemoryUser('admin', DemoAccess::ADMIN_PASSWORD_HASH);
 
         try {
             (new AdminChecker($environment))->checkPreAuth($user);

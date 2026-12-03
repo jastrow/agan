@@ -2,7 +2,7 @@
 id: E1-F16a
 titel: Namenskonzept und Mapping Deutsch → Englisch
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F15
   - E2-F5c

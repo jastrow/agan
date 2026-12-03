@@ -46,7 +46,7 @@ final class LoginTest extends WebTestCase
         self::assertNotSame('', $tokens['refreshToken']);
         self::assertNull($client->getCookieJar()->get('MOCKSESSID'));
         self::assertCount(0, $client->getResponse()->headers->getCookies());
-        self::assertSame(0, $this->anzahlWarenkoerbe());
+        self::assertSame(0, $this->cartCount());
 
         $client->request('GET', self::PROFILE_URI, server: $this->bearerHeader($tokens['token']));
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
@@ -121,7 +121,7 @@ final class LoginTest extends WebTestCase
     {
         $client = self::createClient();
         $customer = CustomerFactory::new()->verified()->create(['email' => self::EMAIL]);
-        // Lexik prüft `exp` gegen time(); MockClock wirkt dort nicht. Daher korrekt signiertes, abgelaufenes Token.
+        // Lexik checks `exp` against time(); MockClock has no effect there. Hence a correctly signed, expired token.
         $issuedAt = time() - self::ACCESS_TOKEN_TTL_SECONDS - 60;
         $expiredToken = $this->encoder()->encode([
             'username' => $customer->getUserIdentifier(),
@@ -236,7 +236,7 @@ final class LoginTest extends WebTestCase
     public function testSixthFailedAttemptReturns429WithRetryAfter(): void
     {
         $client = self::createClient();
-        // Zähler des Login-Throttlings liegt im Kernel; ein Reboot würde ihn verwerfen.
+        // The login throttling counter lives in the kernel; a reboot would discard it.
         $client->disableReboot();
         CustomerFactory::new()->verified()->create(['email' => self::EMAIL]);
 
@@ -296,7 +296,7 @@ final class LoginTest extends WebTestCase
         );
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
 
-        // Fremdes Token darf durch den Logout eines anderen Customers nicht entwertet werden.
+        // A foreign token must not be invalidated by the logout of another customer.
         $client->jsonRequest('POST', self::REFRESH_URI, ['refreshToken' => $foreignRefreshToken]);
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
     }
@@ -318,10 +318,10 @@ final class LoginTest extends WebTestCase
     public function testFailedJwtAndRefreshAttemptsDoNotConsumeLoginThrottle(): void
     {
         $client = self::createClient();
-        // Zähler des Login-Throttlings liegt im Kernel; ein Reboot würde ihn verwerfen.
+        // The login throttling counter lives in the kernel; a reboot would discard it.
         $client->disableReboot();
         CustomerFactory::new()->verified()->create(['email' => self::EMAIL]);
-        // Mehr als das globale IP-Limit des Login-Throttlings (5 × max_attempts = 25).
+        // More than the global IP limit of the login throttling (5 × max_attempts = 25).
         $failedAttemptsPerAuthenticator = 30;
 
         for ($attempt = 1; $attempt <= $failedAttemptsPerAuthenticator; ++$attempt) {
@@ -342,10 +342,10 @@ final class LoginTest extends WebTestCase
      */
     public static function protectedRouteProvider(): iterable
     {
-        yield 'Profil anzeigen' => ['GET', self::PROFILE_URI];
-        yield 'Profil ändern' => ['PATCH', self::PROFILE_URI];
-        yield 'Konto löschen' => ['DELETE', self::PROFILE_URI];
-        yield 'Passwort ändern' => ['PUT', self::PROFILE_URI . '/password'];
+        yield 'Show profile' => ['GET', self::PROFILE_URI];
+        yield 'Change profile' => ['PATCH', self::PROFILE_URI];
+        yield 'Delete account' => ['DELETE', self::PROFILE_URI];
+        yield 'Change password' => ['PUT', self::PROFILE_URI . '/password'];
         yield 'Logout' => ['POST', self::LOGOUT_URI];
     }
 
@@ -429,11 +429,11 @@ final class LoginTest extends WebTestCase
         $entityManager->flush();
     }
 
-    private function anzahlWarenkoerbe(): int
+    private function cartCount(): int
     {
         $connection = self::getContainer()->get(Connection::class);
         self::assertInstanceOf(Connection::class, $connection);
 
-        return (int) $connection->fetchOne('SELECT COUNT(*) FROM warenkorb');
+        return (int) $connection->fetchOne('SELECT COUNT(*) FROM cart');
     }
 }

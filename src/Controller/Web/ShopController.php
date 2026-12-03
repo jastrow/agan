@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Web;
 
-use App\Repository\WareRepository;
-use App\Ware\WarenSortierung;
-use App\Web\Seitenwahl;
+use App\Article\ArticleSorting;
+use App\Repository\ArticleRepository;
+use App\Web\PageSelection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,39 +17,39 @@ use Symfony\Component\Uid\Uuid;
 
 final class ShopController extends AbstractController
 {
-    public function __construct(private readonly WareRepository $wareRepository)
+    public function __construct(private readonly ArticleRepository $articleRepository)
     {
     }
 
     #[Route(path: '/', name: 'web_shop', methods: ['GET'])]
-    public function liste(Request $request): Response
+    public function list(Request $request): Response
     {
-        $sortierung = WarenSortierung::tryFrom($request->query->getString('sort'))
-            ?? WarenSortierung::EingestelltAmDesc;
-        $seitenwahl = Seitenwahl::ausRequest($request);
-        $seite = $this->wareRepository->findeKatalogSeite(
-            page: $seitenwahl->seite,
-            limit: $seitenwahl->limit,
-            sortierung: $sortierung,
+        $sorting = ArticleSorting::tryFrom($request->query->getString('sort'))
+            ?? ArticleSorting::ListedAtDesc;
+        $pageSelection = PageSelection::fromRequest($request);
+        $page = $this->articleRepository->findCatalogPage(
+            page: $pageSelection->page,
+            limit: $pageSelection->limit,
+            sorting: $sorting,
         );
 
         return $this->render(view: 'web/shop/liste.html.twig', parameters: [
-            'waren' => $seite->items,
-            'sortierung' => $sortierung,
-            'sortierungen' => WarenSortierung::cases(),
-            'seite' => $seitenwahl->seite,
-            'seiten' => $seitenwahl->seitenAnzahl($seite->total),
+            'articles' => $page->items,
+            'sorting' => $sorting,
+            'sortings' => ArticleSorting::cases(),
+            'page' => $pageSelection->page,
+            'pages' => $pageSelection->pageCount($page->total),
         ]);
     }
 
     #[Route(path: '/waren/{id}', name: 'web_shop_detail', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     public function detail(Uuid $id): Response
     {
-        $ware = $this->wareRepository->findAktivMitDetails($id);
-        if ($ware === null || $ware->isVerkauft()) {
+        $article = $this->articleRepository->findActiveWithDetails($id);
+        if ($article === null || $article->isSold()) {
             throw new NotFoundHttpException('Ware nicht gefunden.');
         }
 
-        return $this->render(view: 'web/shop/detail.html.twig', parameters: ['ware' => $ware]);
+        return $this->render(view: 'web/shop/detail.html.twig', parameters: ['article' => $article]);
     }
 }

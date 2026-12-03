@@ -43,7 +43,7 @@ final class CustomerByIdUserProviderTest extends KernelTestCase
         $this->provider()->loadUserByIdentifier(Uuid::v4()->toRfc4122());
     }
 
-    public function testRefreshUserWirftFuerGeloeschtenCustomer(): void
+    public function testRefreshUserThrowsForDeletedCustomer(): void
     {
         self::bootKernel();
         $customer = CustomerFactory::new()->verified()->create();
@@ -54,7 +54,7 @@ final class CustomerByIdUserProviderTest extends KernelTestCase
         $this->provider()->refreshUser($customer);
     }
 
-    public function testRefreshUserLiefertAktivenCustomer(): void
+    public function testRefreshUserReturnsActiveCustomer(): void
     {
         self::bootKernel();
         $customer = CustomerFactory::new()->verified()->create();
@@ -64,7 +64,7 @@ final class CustomerByIdUserProviderTest extends KernelTestCase
         self::assertSame($customer->getId()->toRfc4122(), $refreshed->getId()->toRfc4122());
     }
 
-    public function testLoadUserByIdentifierLiefertGeloeschtenCustomerWeiterhin(): void
+    public function testLoadUserByIdentifierStillReturnsDeletedCustomer(): void
     {
         self::bootKernel();
         $customer = CustomerFactory::new()->verified()->create();

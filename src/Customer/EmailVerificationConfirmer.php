@@ -18,9 +18,7 @@ use SymfonyCasts\Bundle\VerifyEmail\Exception\InvalidSignatureException;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\WrongEmailVerifyException;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
-/**
- * Prüft einen Bestätigungslink (Signatur, Ablauf, Adresse, Nonce, Kontostatus) und bestätigt die Adresse.
- */
+/** Checks a confirmation link (signature, expiry, address, nonce, account status) and confirms the address. */
 final readonly class EmailVerificationConfirmer
 {
     private const string VERIFICATION_ROUTE = 'web_email_verification';
@@ -77,7 +75,7 @@ final readonly class EmailVerificationConfirmer
     }
 
     /**
-     * Adresse kann seit dem Versand des Links vergeben worden sein; dann verfällt die ausstehende Änderung.
+     * The address may have been taken since the link was sent; then the pending change lapses.
      *
      * @throws EmailVerificationFailed
      */
@@ -97,7 +95,7 @@ final readonly class EmailVerificationConfirmer
         try {
             $this->entityManager->flush();
         } catch (UniqueConstraintViolationException) {
-            // Paralleler Request hat die Adresse zwischen Prüfung und flush belegt.
+            // A parallel request took the address between the check and flush.
             $this->customerRepository->discardPendingEmail($customer->getId());
 
             throw EmailVerificationFailed::emailAlreadyTaken();
@@ -130,9 +128,7 @@ final readonly class EmailVerificationConfirmer
         }
     }
 
-    /**
-     * Gleiche Basis-URL wie beim Erzeugen (DEFAULT_URI), sonst passt die Signatur nie.
-     */
+    /** Same base URL as when generating (DEFAULT_URI), otherwise the signature never matches. */
     private function reconstructSignedUrl(VerificationLink $link): string
     {
         return $this->frontendUrlContext->run(

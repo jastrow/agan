@@ -9,10 +9,10 @@ use PHPUnit\Framework\TestCase;
 
 final class SalutationTest extends TestCase
 {
-    public function testBezeichnungIstDeutscherText(): void
+    public function testLabelIsGermanText(): void
     {
-        self::assertSame('Herr', Salutation::Herr->bezeichnung());
-        self::assertSame('Frau', Salutation::Frau->bezeichnung());
-        self::assertSame('Divers', Salutation::Divers->bezeichnung());
+        self::assertSame('Herr', Salutation::Mr->label());
+        self::assertSame('Frau', Salutation::Ms->label());
+        self::assertSame('Divers', Salutation::Diverse->label());
     }
 }

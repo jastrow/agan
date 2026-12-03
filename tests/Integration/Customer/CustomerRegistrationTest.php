@@ -13,7 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class CustomerRegistrationTest extends KernelTestCase
 {
-    public function testAktiveEmailWirftEmailAlreadyTaken(): void
+    public function testActiveEmailThrowsEmailAlreadyTaken(): void
     {
         CustomerFactory::createOne(['email' => 'vergeben@example.com']);
 

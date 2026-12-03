@@ -50,7 +50,7 @@ final class Customer implements UserInterface, PasswordAuthenticatedUserInterfac
     #[ORM\Column(length: 254, nullable: true)]
     private ?string $pendingEmail = null;
 
-    /** Neu je Bestätigungsmail; macht ältere Links ungültig und den aktuellen nach Erfolg einmalig. */
+    /** New per confirmation mail; invalidates older links and the current one once after success. */
     #[ORM\Column(length: 32, nullable: true)]
     private ?string $verificationNonce = null;
 
@@ -126,16 +126,14 @@ final class Customer implements UserInterface, PasswordAuthenticatedUserInterfac
         return $this->deletedAt !== null;
     }
 
-    /**
-     * UUID statt E-Mail, damit JWT und Refresh-Token einen E-Mail-Wechsel überstehen.
-     */
+    /** UUID instead of email so that JWT and refresh token survive an email change. */
     public function getUserIdentifier(): string
     {
         return $this->id->toRfc4122();
     }
 
     /**
-     * Projektweit keine Rollen; Zugriff ergibt sich allein aus der Anmeldung.
+     * No roles project-wide; access results solely from being logged in.
      *
      * @return list<string>
      */
@@ -144,9 +142,7 @@ final class Customer implements UserInterface, PasswordAuthenticatedUserInterfac
         return [];
     }
 
-    /**
-     * Gelöschtes Konto wird bei erneuter Registrierung mit derselben E-Mail wiederverwendet (gleiche ID).
-     */
+    /** A deleted account is reused on re-registration with the same email (same ID). */
     public function reactivate(
         string $passwordHash,
         Salutation $salutation,
@@ -190,17 +186,13 @@ final class Customer implements UserInterface, PasswordAuthenticatedUserInterfac
         $this->birthday = $birthday;
     }
 
-    /**
-     * Die neue Adresse gilt erst nach Bestätigung (confirmEmailChange); bis dahin meldet die aktuelle E-Mail an.
-     */
+    /** The new address applies only after confirmation (confirmEmailChange); until then the current email logs in. */
     public function requestEmailChange(string $newEmail): void
     {
         $this->pendingEmail = EmailNormalizer::normalize($newEmail);
     }
 
-    /**
-     * Bestätigungsstatus bleibt erhalten; Nonce wird verbraucht, damit der Link einmalig ist.
-     */
+    /** Confirmation status is kept; the nonce is consumed so that the link is single-use. */
     public function confirmEmailChange(): void
     {
         if ($this->pendingEmail === null) {

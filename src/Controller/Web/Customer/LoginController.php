@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller\Web\Customer;
 
-use App\Web\Customer\Anmeldeziel;
-use App\Web\LoginFehlermeldung;
+use App\Web\Customer\LoginTarget;
+use App\Web\LoginErrorMessage;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,22 +23,22 @@ final class LoginController extends AbstractController
     public function __invoke(
         Request $request,
         AuthenticationUtils $authenticationUtils,
-        LoginFehlermeldung $fehlermeldung,
+        LoginErrorMessage $loginErrorMessage,
     ): Response {
         if ($this->isGranted('IS_AUTHENTICATED')) {
             return $this->redirectToRoute('web_shop');
         }
 
-        $ziel = Anmeldeziel::pruefen($request->query->getString('ziel'));
-        if (null !== $ziel) {
-            $this->saveTargetPath(session: $request->getSession(), firewallName: self::FIREWALL, uri: $ziel);
+        $target = LoginTarget::validate($request->query->getString('ziel'));
+        if (null !== $target) {
+            $this->saveTargetPath(session: $request->getSession(), firewallName: self::FIREWALL, uri: $target);
         }
 
         return $this->render(view: 'web/customer/login.html.twig', parameters: [
-            'letzterBenutzername' => $authenticationUtils->getLastUsername(),
-            'fehlermeldung' => $fehlermeldung->fuer(
-                fehler: $authenticationUtils->getLastAuthenticationError(),
-                standardText: 'E-Mail oder Passwort ist falsch.',
+            'lastUsername' => $authenticationUtils->getLastUsername(),
+            'errorMessage' => $loginErrorMessage->forError(
+                error: $authenticationUtils->getLastAuthenticationError(),
+                defaultText: 'E-Mail oder Passwort ist falsch.',
             ),
         ]);
     }

@@ -7,9 +7,7 @@ namespace App\Tests\Integration\Security;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Yaml\Yaml;
 
-/**
- * Story-Vorgabe: keine Rollen. Zugriff ist nur „öffentlich“ oder „als Customer oder Admin angemeldet“.
- */
+/** Story requirement: no roles. Access is only "public" or "logged in as customer or admin". */
 final class SecurityConfigurationTest extends KernelTestCase
 {
     private const array ALLOWED_ACCESS_ATTRIBUTES = ['PUBLIC_ACCESS', 'IS_AUTHENTICATED', 'IS_AUTHENTICATED_FULLY'];
@@ -47,7 +45,7 @@ final class SecurityConfigurationTest extends KernelTestCase
         self::assertSame(['path' => '^/api', 'roles' => 'IS_AUTHENTICATED_FULLY'], $lastRule);
     }
 
-    public function testRememberMeCookieIst30TageSecureHttponlyLax(): void
+    public function testRememberMeCookieIs30DaysSecureHttpOnlyLax(): void
     {
         $config = Yaml::parseFile(\dirname(__DIR__, 3) . '/config/packages/security.yaml');
         self::assertIsArray($config);
@@ -67,23 +65,23 @@ final class SecurityConfigurationTest extends KernelTestCase
         );
     }
 
-    public function testKontoVerlangtAnmeldung(): void
+    public function testAccountRequiresLogin(): void
     {
-        $regeln = $this->accessControlRulesFromConfig();
-        $konto = array_values(array_filter(
-            $regeln,
+        $ruleList = $this->accessControlRulesFromConfig();
+        $account = array_values(array_filter(
+            $ruleList,
             static fn (mixed $r): bool => \is_array($r) && str_contains((string) $r['path'], '/konto'),
         ));
 
-        self::assertCount(1, $konto);
-        self::assertSame('IS_AUTHENTICATED', ((array) $konto[0])['roles']);
-        // Muss vor der catch-all-Regel `^/api` stehen; diese bleibt die letzte.
-        $pfade = array_map(static fn (mixed $r): string => (string) ((array) $r)['path'], $regeln);
-        self::assertLessThan(array_search('^/api', $pfade, true), array_search('^/konto(/|$)', $pfade, true));
+        self::assertCount(1, $account);
+        self::assertSame('IS_AUTHENTICATED', ((array) $account[0])['roles']);
+        // Must come before the catch-all rule `^/api`; that one stays the last.
+        $paths = array_map(static fn (mixed $r): string => (string) ((array) $r)['path'], $ruleList);
+        self::assertLessThan(array_search('^/api', $paths, true), array_search('^/konto(/|$)', $paths, true));
     }
 
     /**
-     * Regeln aus security.yaml inklusive aller `when@<env>`-Abschnitte.
+     * Rules from security.yaml including all `when@<env>` sections.
      *
      * @return list<mixed>
      */

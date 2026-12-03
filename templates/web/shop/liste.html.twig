@@ -3,34 +3,34 @@
 {% block title %}Shop{% endblock %}
 
 {% block body %}
-    {% set gesperrt = bestellung_laeuft() %}
+    {% set orderInProgress = order_in_progress() %}
     <h1>Shop</h1>
-    {% if gesperrt %}
+    {% if orderInProgress %}
         <p class="text-warning-emphasis">Der Warenkorb ist gesperrt, solange eine Bestellung läuft.</p>
     {% endif %}
 
     <nav id="shop-sortierung" class="nav nav-pills mb-3" aria-label="Sortierung">
-        {% for option in sortierungen %}
-            <a class="nav-link{{ option == sortierung ? ' active' }}"{% if option == sortierung %} aria-current="page"{% endif %} href="{{ path('web_shop', {sort: option.value}) }}">{{ option.label }}</a>
+        {% for option in sortings %}
+            <a class="nav-link{{ option == sorting ? ' active' }}"{% if option == sorting %} aria-current="page"{% endif %} href="{{ path('web_shop', {sort: option.value}) }}">{{ option.label }}</a>
         {% endfor %}
     </nav>
 
-    {% if waren is empty %}
+    {% if articles is empty %}
         <p>Keine Waren vorhanden.</p>
     {% else %}
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-3">
-            {% for ware in waren %}
-                {% set id = ware.id.toRfc4122 %}
+            {% for article in articles %}
+                {% set id = article.id.toRfc4122 %}
                 <div class="col" id="ware-{{ id }}">
                     <div class="card h-100">
                         <div class="card-body">
-                            <h2 class="card-title fs-5">{{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }}</h2>
-                            <p class="card-text mb-1">{{ ware.farbe.name }}, {{ ware.zustand.label }}</p>
-                            <p class="card-text fw-bold">{{ ware.preis|preis }}</p>
-                            {% if ware_reserviert(ware) %}<span class="badge text-bg-warning mb-2">reserviert</span>{% endif %}
+                            <h2 class="card-title fs-5">{{ article.manufacturer.name }} {{ article.productModel.name }} {{ article.productVersion.name }}</h2>
+                            <p class="card-text mb-1">{{ article.color.name }}, {{ article.condition.label }}</p>
+                            <p class="card-text fw-bold">{{ article.price|price }}</p>
+                            {% if article_reserved(article) %}<span class="badge text-bg-warning mb-2">reserviert</span>{% endif %}
                             <div class="d-flex gap-2 align-items-center">
                                 <a href="{{ path('web_shop_detail', {id: id}) }}" class="btn btn-outline-secondary btn-sm">Details</a>
-                                {{ include('web/shop/_in_warenkorb.html.twig', {ware: ware, gesperrt: gesperrt}, with_context = false) }}
+                                {{ include('web/shop/_in_warenkorb.html.twig', {article: article, orderInProgress: orderInProgress}, with_context = false) }}
                             </div>
                         </div>
                     </div>
@@ -41,8 +41,8 @@
 
     {{ include('web/_pagination.html.twig', {
         route: 'web_shop',
-        parameter: {sort: sortierung.value},
-        seite: seite,
-        seiten: seiten,
+        parameters: {sort: sorting.value},
+        page: page,
+        pages: pages,
     }, with_context = false) }}
 {% endblock %}

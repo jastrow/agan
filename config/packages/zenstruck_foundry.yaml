@@ -9,9 +9,9 @@ when@dev: &dev
                 # Reset the database with migrations if the app has any, otherwise with the schema
                 mode: auto
 
-    # Factories als Services, damit sie Abhängigkeiten (z. B. PasswordHasher) per Autowiring erhalten.
-    # Glob-Muster {Factory}, damit ein (noch) fehlendes Verzeichnis tests/Factory/ den Container nicht bricht;
-    # der Namespace-Präfix bezieht sich dabei auf tests/, registriert werden nur Klassen unter App\Tests\Factory\.
+    # Factories as services so that they receive dependencies (e.g. PasswordHasher) via autowiring.
+    # Glob pattern {Factory} so that a (still) missing tests/Factory/ directory does not break the container;
+    # the namespace prefix refers to tests/, only classes under App\Tests\Factory\ are registered.
     # See https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#generate
     services:
         App\Tests\:

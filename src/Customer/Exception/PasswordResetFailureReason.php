@@ -6,7 +6,7 @@ namespace App\Customer\Exception;
 
 enum PasswordResetFailureReason
 {
-    /** Token unbekannt, manipuliert, bereits benutzt oder Konto inzwischen gelöscht bzw. unbestätigt. */
+    /** Token unknown, tampered with, already used, or account meanwhile deleted or unconfirmed. */
     case InvalidToken;
     case ExpiredToken;
 }

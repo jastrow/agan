@@ -1,6 +1,6 @@
 gesdinet_jwt_refresh_token:
     refresh_token_class: App\Entity\RefreshToken
-    # 30 Tage, ab Login; Refresh verlängert nicht
+    # 30 days from login; refreshing does not extend it
     ttl: 2592000
     ttl_update: false
     token_parameter_name: refreshToken

@@ -12,11 +12,11 @@ final class LogoutTest extends WebTestCase
 {
     use CustomerWebLoginTrait;
 
-    public function testLogoutPerPostMitCsrfMeldetAbUndLeitetAufStartseite(): void
+    public function testLogoutViaPostWithCsrfLogsOutAndRedirectsToHomepage(): void
     {
         $client = self::createClient();
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
-        $this->customerEinloggen($client, 'max@example.com');
+        $this->customerLogin($client, 'max@example.com');
         $client->followRedirect();
 
         $client->submitForm('Abmelden');
@@ -27,11 +27,11 @@ final class LogoutTest extends WebTestCase
         self::assertSelectorExists('nav a[href^="/login"]');
     }
 
-    public function testLogoutOhneCsrfMeldetNichtAb(): void
+    public function testLogoutWithoutCsrfDoesNotLogOut(): void
     {
         $client = self::createClient();
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
-        $this->customerEinloggen($client, 'max@example.com');
+        $this->customerLogin($client, 'max@example.com');
 
         $client->request('POST', '/logout');
         $client->request('GET', '/');
@@ -39,7 +39,7 @@ final class LogoutTest extends WebTestCase
         self::assertSelectorExists('form[action="/logout"]');
     }
 
-    public function testLogoutPerGetNichtErlaubt(): void
+    public function testLogoutViaGetNotAllowed(): void
     {
         $client = self::createClient();
         $client->request('GET', '/logout');
@@ -47,11 +47,11 @@ final class LogoutTest extends WebTestCase
         self::assertResponseStatusCodeSame(405);
     }
 
-    public function testLogoutLoeschtRememberMeCookie(): void
+    public function testLogoutDeletesRememberMeCookie(): void
     {
         $client = self::createClient();
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
-        $this->customerAnmelden($client, 'max@example.com', angemeldetBleiben: true);
+        $this->submitCustomerLogin($client, 'max@example.com', rememberMe: true);
         self::assertNotNull($client->getCookieJar()->get('REMEMBERME'));
         $client->followRedirect();
 

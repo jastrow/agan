@@ -4,13 +4,13 @@
 
 {% block body %}
     <h1>Admin-Anmeldung</h1>
-    {% if fehlermeldung is not null %}
-        <div class="alert alert-danger" role="alert">{{ fehlermeldung }}</div>
+    {% if errorMessage is not null %}
+        <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
     {% endif %}
     <form method="post" action="{{ path('admin_login') }}">
         <div class="mb-3">
             <label for="_username" class="form-label">Benutzername</label>
-            <input type="text" id="_username" name="_username" value="{{ letzterBenutzername }}" class="form-control" autocomplete="username" required autofocus>
+            <input type="text" id="_username" name="_username" value="{{ lastUsername }}" class="form-control" autocomplete="username" required autofocus>
         </div>
         <div class="mb-3">
             <label for="_password" class="form-label">Passwort</label>

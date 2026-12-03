@@ -13,14 +13,14 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class ProfileUpdaterTest extends KernelTestCase
 {
-    public function testLimitWirftEmailChangeLimitExceededMitRetryAfter(): void
+    public function testLimitThrowsEmailChangeLimitExceededWithRetryAfter(): void
     {
         $customer = CustomerFactory::new()->verified()->create();
         $updater = self::getContainer()->get(ProfileUpdater::class);
 
-        foreach (['a', 'b', 'c'] as $praefix) {
+        foreach (['a', 'b', 'c'] as $prefix) {
             $updater->update($customer, new ProfileChange(
-                email: $praefix . '@example.com',
+                email: $prefix . '@example.com',
                 currentPassword: CustomerFactory::PASSWORD,
             ));
         }
@@ -32,12 +32,12 @@ final class ProfileUpdaterTest extends KernelTestCase
             ));
             self::fail('EmailChangeLimitExceeded erwartet.');
         } catch (EmailChangeLimitExceeded $e) {
-            // Limiter und ClockInterface nutzen dieselbe (reale) Uhr.
+            // Limiter and ClockInterface use the same (real) clock.
             self::assertEqualsWithDelta(3600, $e->retryAfterSeconds, 5);
         }
     }
 
-    public function testFehlendesPasswortWirdAlsMissingAbgelehnt(): void
+    public function testMissingPasswordIsRejectedAsMissing(): void
     {
         $customer = CustomerFactory::new()->verified()->create();
 
@@ -47,7 +47,7 @@ final class ProfileUpdaterTest extends KernelTestCase
         self::getContainer()->get(ProfileUpdater::class)->update($customer, new ProfileChange(email: 'x@example.com'));
     }
 
-    public function testFalschesPasswortWirdAlsWrongAbgelehnt(): void
+    public function testWrongPasswordIsRejectedAsWrong(): void
     {
         $customer = CustomerFactory::new()->verified()->create();
 

@@ -4,18 +4,18 @@
 
 {% block body %}
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="mb-0">Waren{{ geloescht ? ' (gelöscht)' : '' }}</h1>
+        <h1 class="mb-0">Waren{{ deleted ? ' (gelöscht)' : '' }}</h1>
         <div>
-            {% if geloescht %}
-                <a href="{{ path('admin_waren_liste') }}" class="btn btn-outline-secondary">Aktive Waren anzeigen</a>
+            {% if deleted %}
+                <a href="{{ path('admin_articles_list') }}" class="btn btn-outline-secondary">Aktive Waren anzeigen</a>
             {% else %}
-                <a href="{{ path('admin_waren_liste', {geloescht: 1}) }}" class="btn btn-outline-secondary">Nur gelöschte anzeigen</a>
+                <a href="{{ path('admin_articles_list', {geloescht: 1}) }}" class="btn btn-outline-secondary">Nur gelöschte anzeigen</a>
             {% endif %}
-            <a href="{{ path('admin_waren_neu') }}" class="btn btn-primary">Neue Ware</a>
+            <a href="{{ path('admin_articles_new') }}" class="btn btn-primary">Neue Ware</a>
         </div>
     </div>
 
-    {% if waren is empty %}
+    {% if articles is empty %}
         <p>Keine Waren vorhanden.</p>
     {% else %}
         <table class="table table-striped align-middle">
@@ -32,24 +32,24 @@
                 </tr>
             </thead>
             <tbody>
-                {% for ware in waren %}
-                    {% set id = ware.id.toRfc4122 %}
-                    {% set aenderbar = ware.geloeschtAm is null and not ware.verkauft %}
+                {% for article in articles %}
+                    {% set id = article.id.toRfc4122 %}
+                    {% set editable = article.deletedAt is null and not article.sold %}
                     <tr>
-                        <td>{{ ware.hersteller.name }}</td>
-                        <td>{{ ware.modell.name }}</td>
-                        <td>{{ ware.version.name }}</td>
-                        <td>{{ ware.farbe.name }}</td>
-                        <td>{{ ware.zustand.label }}</td>
-                        <td class="text-end">{{ ware.preis|preis }}</td>
+                        <td>{{ article.manufacturer.name }}</td>
+                        <td>{{ article.productModel.name }}</td>
+                        <td>{{ article.productVersion.name }}</td>
+                        <td>{{ article.color.name }}</td>
+                        <td>{{ article.condition.label }}</td>
+                        <td class="text-end">{{ article.price|price }}</td>
                         <td>
-                            {% if ware.verkauft %}<span class="badge text-bg-secondary">Verkauft</span>{% endif %}
-                            {% if ware_reserviert(ware) %}<span class="badge text-bg-warning">Reserviert</span>{% endif %}
-                            {% if ware.geloeschtAm is not null %}<span class="badge text-bg-danger">Gelöscht</span>{% endif %}
+                            {% if article.sold %}<span class="badge text-bg-secondary">Verkauft</span>{% endif %}
+                            {% if article_reserved(article) %}<span class="badge text-bg-warning">Reserviert</span>{% endif %}
+                            {% if article.deletedAt is not null %}<span class="badge text-bg-danger">Gelöscht</span>{% endif %}
                         </td>
                         <td class="text-end">
-                            {% if aenderbar %}
-                                <a href="{{ path('admin_waren_bearbeiten', {id: id}) }}" class="btn btn-sm btn-outline-primary">Bearbeiten</a>
+                            {% if editable %}
+                                <a href="{{ path('admin_articles_edit', {id: id}) }}" class="btn btn-sm btn-outline-primary">Bearbeiten</a>
                                 <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#loeschen-{{ id }}">Löschen</button>
                             {% endif %}
                         </td>
@@ -58,21 +58,21 @@
             </tbody>
         </table>
 
-        {% for ware in waren %}
-            {% if ware.geloeschtAm is null and not ware.verkauft %}
-                {% set id = ware.id.toRfc4122 %}
+        {% for article in articles %}
+            {% if article.deletedAt is null and not article.sold %}
+                {% set id = article.id.toRfc4122 %}
                 <div class="modal fade" id="loeschen-{{ id }}" tabindex="-1" aria-labelledby="loeschen-titel-{{ id }}" aria-hidden="true">
                     <div class="modal-dialog">
-                        <form method="post" action="{{ path('admin_waren_loeschen', {id: id}) }}" class="modal-content">
+                        <form method="post" action="{{ path('admin_articles_delete', {id: id}) }}" class="modal-content">
                             <div class="modal-header">
                                 <h2 class="modal-title fs-5" id="loeschen-titel-{{ id }}">Ware löschen?</h2>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
                             </div>
                             <div class="modal-body">
-                                {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} wird gelöscht.
+                                {{ article.manufacturer.name }} {{ article.productModel.name }} {{ article.productVersion.name }} wird gelöscht.
                             </div>
                             <div class="modal-footer">
-                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('ware_loeschen') }}" data-controller="csrf-protection">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('article_delete') }}" data-controller="csrf-protection">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
                                 <button type="submit" class="btn btn-danger">Ware löschen</button>
                             </div>
@@ -84,9 +84,9 @@
     {% endif %}
 
     {{ include('web/_pagination.html.twig', {
-        route: 'admin_waren_liste',
-        parameter: geloescht ? {geloescht: 1} : {},
-        seite: seite,
-        seiten: seiten,
+        route: 'admin_articles_list',
+        parameters: deleted ? {geloescht: 1} : {},
+        page: page,
+        pages: pages,
     }, with_context = false) }}
 {% endblock %}

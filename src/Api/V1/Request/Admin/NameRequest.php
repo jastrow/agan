@@ -6,9 +6,7 @@ namespace App\Api\V1\Request\Admin;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * Body für Stammdaten, die nur aus einem Namen bestehen (POST und PUT).
- */
+/** Body for master data that consists of a name only (POST and PUT). */
 final readonly class NameRequest
 {
     public function __construct(

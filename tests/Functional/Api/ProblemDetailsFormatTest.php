@@ -11,8 +11,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Querschnitt: jede Fehlerantwort unter /api ist Problem Details (RFC 9457), unabhängig davon,
- * ob der Fehler aus Routing, Security, Request-Mapping, Validierung oder Rate Limiter stammt.
+ * Cross-section: every error response under /api is Problem Details (RFC 9457), regardless of
+ * whether the error comes from routing, security, request mapping, validation or rate limiter.
  */
 final class ProblemDetailsFormatTest extends WebTestCase
 {
@@ -27,7 +27,7 @@ final class ProblemDetailsFormatTest extends WebTestCase
      */
     public static function errorResponseProvider(): iterable
     {
-        yield '400 kaputtes JSON bei Registrierung' => [
+        yield '400 broken JSON on registration' => [
             Response::HTTP_BAD_REQUEST,
             static function (KernelBrowser $client): void {
                 $client->request(
@@ -38,25 +38,25 @@ final class ProblemDetailsFormatTest extends WebTestCase
                 );
             },
         ];
-        yield '401 Profil ohne Token' => [
+        yield '401 profile without token' => [
             Response::HTTP_UNAUTHORIZED,
             static function (KernelBrowser $client): void {
                 $client->request('GET', '/api/v1/me');
             },
         ];
-        yield '404 unbekannte API-Route' => [
+        yield '404 unknown API route' => [
             Response::HTTP_NOT_FOUND,
             static function (KernelBrowser $client): void {
                 $client->request('GET', '/api/v1/gibt-es-nicht');
             },
         ];
-        yield '405 falsche Methode' => [
+        yield '405 wrong method' => [
             Response::HTTP_METHOD_NOT_ALLOWED,
             static function (KernelBrowser $client): void {
                 $client->request('GET', self::REGISTER_URI);
             },
         ];
-        yield '415 falscher Content-Type' => [
+        yield '415 wrong content type' => [
             Response::HTTP_UNSUPPORTED_MEDIA_TYPE,
             static function (KernelBrowser $client): void {
                 $client->request(
@@ -67,7 +67,7 @@ final class ProblemDetailsFormatTest extends WebTestCase
                 );
             },
         ];
-        yield '422 Validierung' => [
+        yield '422 validation' => [
             Response::HTTP_UNPROCESSABLE_ENTITY,
             static function (KernelBrowser $client): void {
                 $client->jsonRequest('POST', self::REGISTER_URI, []);
@@ -76,7 +76,7 @@ final class ProblemDetailsFormatTest extends WebTestCase
         yield '429 Rate Limit' => [
             Response::HTTP_TOO_MANY_REQUESTS,
             static function (KernelBrowser $client): void {
-                // Rate-Limiter-Zustand liegt im ArrayAdapter des Kernels; ein Reboot würde ihn verwerfen.
+                // Rate limiter state lives in the kernel's ArrayAdapter; a reboot would discard it.
                 $client->disableReboot();
                 for ($attempt = 1; $attempt <= 4; ++$attempt) {
                     $client->jsonRequest('POST', self::RESEND_URI, ['email' => 'unbekannt@example.com']);

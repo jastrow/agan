@@ -7,9 +7,7 @@ namespace App\Api\V1\Request;
 use App\Validator\NewPassword;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * Defaults '' statt null: fehlende Felder landen bei NotBlank und erhalten eine deutsche Feldmeldung.
- */
+/** Defaults '' instead of null: missing fields end up at NotBlank and get a German field message. */
 final readonly class ConfirmPasswordResetRequest
 {
     public function __construct(

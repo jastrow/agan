@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Api\Problem;
 
-/**
- * Fachliche Exception, die als Problem Details mit eigenem `type` beantwortet wird.
- */
+/** Domain exception that is answered as Problem Details with its own `type`. */
 interface ProblemDetailsExceptionInterface extends \Throwable
 {
     public function getProblemType(): ProblemType;

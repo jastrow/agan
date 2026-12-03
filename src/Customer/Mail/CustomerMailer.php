@@ -8,9 +8,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 
-/**
- * Text-Mails an Customer (Deutsch). Absender kommt global aus der Mailer-Konfiguration.
- */
+/** Plain-text mails to customers (German). The sender comes globally from the mailer configuration. */
 final readonly class CustomerMailer
 {
     public function __construct(private MailerInterface $mailer)

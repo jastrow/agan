@@ -15,6 +15,8 @@ Als Entwickler will ich Frontend-Code und Web-URLs englisch benannt haben. Nutze
 ## Aufgaben
 ### 1. Templates
 - [ ] Dateinamen, Variablen, Blocknamen, Formular-Namen englisch
+- [ ] Übergangs-Formularnamen aus F16b entfernen (`getBlockPrefix`, deutsche Feldnamen); HTML-Namen/-IDs englisch
+- [ ] Codeception-Selektoren auf neue HTML-Namen/-IDs anpassen
 ### 2. Assets
 - [ ] Stimulus-Controller, JS-Variablen, CSS-Klassen eigener Herkunft englisch
 ### 3. Web-URLs
@@ -28,6 +30,7 @@ Als Entwickler will ich Frontend-Code und Web-URLs englisch benannt haben. Nutze
 
 ## Akzeptanzkriterien
 - Kein deutscher Bezeichner in `templates/`, `assets/`, `config/`, `src/`, `tests/`; Ausnahme: UI-Texte für Endnutzer
+- Keine Übergangs-Formularnamen aus F16b mehr; HTML-Formularnamen/-IDs englisch
 - Web-URLs englisch, Redirects/Links funktionieren
 - Translation-Keys englisch, sichtbare Texte unverändert deutsch
 - `composer test` (inkl. Codeception), `composer stan`, `composer cs` grün

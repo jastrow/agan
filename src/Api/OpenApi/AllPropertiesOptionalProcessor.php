@@ -10,9 +10,9 @@ use OpenApi\Generator;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * Entfernt required aus den Schemas aller mit AllPropertiesOptional markierten Klassen.
+ * Removes required from the schemas of all classes marked with AllPropertiesOptional.
  *
- * Läuft als swagger-php-Processor nach der Schema-Erzeugung durch NelmioApiDoc.
+ * Runs as a swagger-php processor after schema generation by NelmioApiDoc.
  */
 #[AutoconfigureTag('nelmio_api_doc.swagger.processor')]
 final readonly class AllPropertiesOptionalProcessor
@@ -42,8 +42,8 @@ final readonly class AllPropertiesOptionalProcessor
     }
 
     /**
-     * Entfernen statt leeren: OpenAPI 3.0 verlangt bei required mindestens ein Element. swagger-php kennzeichnet
-     * "nicht gesetzt" mit Generator::UNDEFINED, typisiert required aber als list<string>; daher per Reflection.
+     * Remove instead of emptying: OpenAPI 3.0 requires at least one element for required. swagger-php marks
+     * "not set" with Generator::UNDEFINED but types required as list<string>; hence via reflection.
      */
     private function removeRequired(OA\Schema $schema): void
     {

@@ -8,9 +8,7 @@ use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
-/**
- * Feldfehler aus Fachlogik (z. B. „E-Mail bereits vergeben“), beantwortet wie Validator-Fehler mit 422.
- */
+/** Field errors from business logic (e.g. "email already taken"), answered like validator errors with 422. */
 final class Violations
 {
     public static function single(string $field, string $message): ValidationFailedException

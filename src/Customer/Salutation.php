@@ -6,9 +6,9 @@ namespace App\Customer;
 
 enum Salutation: string
 {
-    case Herr = 'herr';
-    case Frau = 'frau';
-    case Divers = 'divers';
+    case Mr = 'herr';
+    case Ms = 'frau';
+    case Diverse = 'divers';
 
     /**
      * @return list<string>
@@ -18,12 +18,12 @@ enum Salutation: string
         return array_map(callback: static fn (self $salutation): string => $salutation->value, array: self::cases());
     }
 
-    public function bezeichnung(): string
+    public function label(): string
     {
         return match ($this) {
-            self::Herr => 'Herr',
-            self::Frau => 'Frau',
-            self::Divers => 'Divers',
+            self::Mr => 'Herr',
+            self::Ms => 'Frau',
+            self::Diverse => 'Divers',
         };
     }
 }

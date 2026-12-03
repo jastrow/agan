@@ -11,9 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationFailureHandlerInterface;
 
-/**
- * Unbekanntes, abgelaufenes oder fehlendes Refresh-Token sowie gesperrtes Konto: immer dieselbe 401.
- */
+/** Unknown, expired or missing refresh token as well as disabled account: always the same 401. */
 final readonly class RefreshTokenFailureHandler implements AuthenticationFailureHandlerInterface
 {
     public function __construct(private ProblemDetailsResponseFactory $responseFactory)

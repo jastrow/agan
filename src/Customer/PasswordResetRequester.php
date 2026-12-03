@@ -13,9 +13,9 @@ use SymfonyCasts\Bundle\ResetPassword\Exception\TooManyPasswordRequestsException
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
 /**
- * Versendet einen Link auf die Frontend-Seite /passwort-zuruecksetzen.
- * Unbekannte, unbestätigte, gelöschte oder gedrosselte Anforderungen bleiben still,
- * damit die Antwort nicht verrät, ob ein Konto existiert.
+ * Sends a link to the frontend page /passwort-zuruecksetzen.
+ * Unknown, unconfirmed, deleted or throttled requests stay silent
+ * so that the response does not reveal whether an account exists.
  */
 final readonly class PasswordResetRequester
 {

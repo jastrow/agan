@@ -14,7 +14,7 @@ final class LayoutTest extends WebTestCase
     use AdminWebLoginTrait;
     use CustomerWebLoginTrait;
 
-    public function testNavbarEnthaeltShopUndAdminLink(): void
+    public function testNavbarContainsShopAndAdminLink(): void
     {
         $client = static::createClient();
         $client->request('GET', '/');
@@ -25,7 +25,7 @@ final class LayoutTest extends WebTestCase
         self::assertSelectorExists('main.container');
     }
 
-    public function testFlashContainerIstVorhandenUndLeer(): void
+    public function testFlashContainerIsPresentAndEmpty(): void
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/');
@@ -34,17 +34,17 @@ final class LayoutTest extends WebTestCase
         self::assertCount(0, $crawler->filter('#flash-meldungen .alert'));
     }
 
-    public function testKeinWarenkorbKasseOderKundenLoginLink(): void
+    public function testNoCartCheckoutOrCustomerLoginLink(): void
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/');
 
-        foreach (['/kasse', '/kunde'] as $teil) {
-            self::assertCount(0, $crawler->filter(sprintf('nav a[href^="%s"]', $teil)), $teil);
+        foreach (['/kasse', '/kunde'] as $part) {
+            self::assertCount(0, $crawler->filter(sprintf('nav a[href^="%s"]', $part)), $part);
         }
     }
 
-    public function testNavbarEnthaeltWarenkorbLinkMitBadge(): void
+    public function testNavbarContainsCartLinkWithBadge(): void
     {
         $client = static::createClient();
         $client->request('GET', '/');
@@ -53,7 +53,7 @@ final class LayoutTest extends WebTestCase
         self::assertSelectorTextSame('nav.navbar a[href="/warenkorb"] #warenkorb-badge .badge', '0');
     }
 
-    public function testNavHatAriaLabelUndBadgeVisuellVersteckterText(): void
+    public function testNavHasAriaLabelAndBadgeVisuallyHiddenText(): void
     {
         $client = static::createClient();
         $client->request('GET', '/');
@@ -62,7 +62,7 @@ final class LayoutTest extends WebTestCase
         self::assertSelectorTextSame('#warenkorb-badge .visually-hidden', 'Artikel im Warenkorb');
     }
 
-    public function testFlashWrapperKommtGenauEinmalVor(): void
+    public function testFlashWrapperAppearsExactlyOnce(): void
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/');
@@ -70,7 +70,7 @@ final class LayoutTest extends WebTestCase
         self::assertCount(1, $crawler->filter('#flash-meldungen.container'));
     }
 
-    public function testGastSiehtLoginUndRegistrieren(): void
+    public function testGuestSeesLoginAndRegister(): void
     {
         $client = static::createClient();
         $client->request('GET', '/');
@@ -80,7 +80,7 @@ final class LayoutTest extends WebTestCase
         self::assertSelectorNotExists('nav.navbar form[action="/logout"]');
     }
 
-    public function testCustomerSiehtVorUndNachnameUndLogout(): void
+    public function testCustomerSeesFirstAndLastNameAndLogout(): void
     {
         $client = static::createClient();
         CustomerFactory::new()->verified()->create([
@@ -88,7 +88,7 @@ final class LayoutTest extends WebTestCase
             'firstName' => 'Max',
             'lastName' => 'Muster',
         ]);
-        $this->customerEinloggen($client, 'max@example.com');
+        $this->customerLogin($client, 'max@example.com');
 
         $client->request('GET', '/');
 
@@ -100,23 +100,23 @@ final class LayoutTest extends WebTestCase
         self::assertSelectorNotExists('nav.navbar a[href="/registrierung"]');
     }
 
-    public function testMeinKontoLinkNurFuerAngemeldete(): void
+    public function testMyAccountLinkOnlyForLoggedIn(): void
     {
         $client = static::createClient();
         $client->request('GET', '/');
         self::assertSelectorNotExists('nav.navbar a[href="/konto"]');
 
         CustomerFactory::new()->verified()->create(['email' => 'max@example.com']);
-        $this->customerEinloggen($client, 'max@example.com');
+        $this->customerLogin($client, 'max@example.com');
         $client->request('GET', '/');
 
         self::assertSelectorTextContains('nav.navbar a[href="/konto"]', 'Mein Konto');
     }
 
-    public function testAdminLayoutZeigtKeineCustomerLinks(): void
+    public function testAdminLayoutShowsNoCustomerLinks(): void
     {
         $client = static::createClient();
-        $this->adminEinloggen($client);
+        $this->adminLogin($client);
 
         $client->request('GET', '/admin/waren');
 

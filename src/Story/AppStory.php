@@ -10,6 +10,6 @@ final class AppStory extends Story
 {
     public function build(): void
     {
-        WarenStory::load();
+        ArticleStory::load();
     }
 }

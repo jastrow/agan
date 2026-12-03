@@ -9,6 +9,6 @@ framework:
             - submit
             - authenticate
             - logout
-            - ware_loeschen
-            - warenkorb
-            - bestellung
+            - article_delete
+            - cart
+            - order

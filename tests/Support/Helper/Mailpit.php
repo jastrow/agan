@@ -7,8 +7,8 @@ namespace App\Tests\Support\Helper;
 use Codeception\Module;
 
 /**
- * Liest Mails über die Mailpit-REST-API (Basic-Auth). Mailpit wird mit dev geteilt,
- * Tests nutzen daher je Test eine eindeutige Empfängeradresse.
+ * Reads mails via the Mailpit REST API (basic auth). Mailpit is shared with dev,
+ * so tests use a unique recipient address per test.
  */
 final class Mailpit extends Module
 {
@@ -17,55 +17,53 @@ final class Mailpit extends Module
     /** @var list<string> */
     protected array $requiredFields = ['url', 'username', 'password'];
 
-    /**
-     * Wartet auf eine Mail an den Empfänger und liefert den Bestätigungslink.
-     */
-    public function grabBestaetigungsLinkFor(string $empfaenger, int $timeoutSekunden = 10): string
+    /** Waits for a mail to the recipient and returns the confirmation link. */
+    public function grabVerificationLinkFor(string $recipient, int $timeoutSeconds = 10): string
     {
-        $ende = microtime(true) + $timeoutSekunden;
+        $end = microtime(true) + $timeoutSeconds;
         do {
-            $suche = $this->abrufen('/api/v1/search?query=' . rawurlencode('to:' . $empfaenger));
-            $nachrichten = $suche['messages'] ?? [];
-            if (\is_array($nachrichten) && [] !== $nachrichten) {
-                $erste = $nachrichten[0];
-                $id = \is_array($erste) && \is_string($erste['ID'] ?? null) ? $erste['ID'] : null;
+            $search = $this->fetch('/api/v1/search?query=' . rawurlencode('to:' . $recipient));
+            $messages = $search['messages'] ?? [];
+            if (\is_array($messages) && [] !== $messages) {
+                $first = $messages[0];
+                $id = \is_array($first) && \is_string($first['ID'] ?? null) ? $first['ID'] : null;
                 if (null !== $id) {
-                    $nachricht = $this->abrufen('/api/v1/message/' . rawurlencode($id));
-                    $text = \is_string($nachricht['Text'] ?? null) ? $nachricht['Text'] : '';
-                    if (1 === preg_match(self::LINK_PATTERN, $text, $treffer)) {
-                        return html_entity_decode($treffer[0]);
+                    $message = $this->fetch('/api/v1/message/' . rawurlencode($id));
+                    $text = \is_string($message['Text'] ?? null) ? $message['Text'] : '';
+                    if (1 === preg_match(self::LINK_PATTERN, $text, $hits)) {
+                        return html_entity_decode($hits[0]);
                     }
-                    $this->fail('Kein Bestätigungslink in der Mail an ' . $empfaenger);
+                    $this->fail('Kein Bestätigungslink in der Mail an ' . $recipient);
                 }
             }
             usleep(250_000);
-        } while (microtime(true) < $ende);
+        } while (microtime(true) < $end);
 
-        $this->fail('Keine Mail an ' . $empfaenger . ' in Mailpit eingegangen.');
+        $this->fail('Keine Mail an ' . $recipient . ' in Mailpit eingegangen.');
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function abrufen(string $pfad): array
+    private function fetch(string $path): array
     {
-        $kontext = stream_context_create(['http' => [
+        $context = stream_context_create(['http' => [
             'header' => 'Authorization: Basic ' . base64_encode(
                 (string) $this->_getConfig('username') . ':' . (string) $this->_getConfig('password'),
             ),
             'timeout' => 5,
             'ignore_errors' => true,
         ]]);
-        $antwort = @file_get_contents(rtrim((string) $this->_getConfig('url'), '/') . $pfad, false, $kontext);
-        if (false === $antwort) {
-            $this->fail('Mailpit nicht erreichbar: ' . $pfad);
+        $response = @file_get_contents(rtrim((string) $this->_getConfig('url'), '/') . $path, false, $context);
+        if (false === $response) {
+            $this->fail('Mailpit nicht erreichbar: ' . $path);
         }
-        $daten = json_decode($antwort, true);
-        if (!\is_array($daten)) {
-            $this->fail('Unerwartete Mailpit-Antwort: ' . $pfad);
+        $data = json_decode($response, true);
+        if (!\is_array($data)) {
+            $this->fail('Unerwartete Mailpit-Antwort: ' . $path);
         }
 
-        /** @var array<string, mixed> $daten */
-        return $daten;
+        /** @var array<string, mixed> $data */
+        return $data;
     }
 }

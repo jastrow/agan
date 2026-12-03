@@ -13,8 +13,8 @@ use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
 /**
- * Versendet Bestätigungslinks auf die Frontend-Seite /registrierung/bestaetigen.
- * Jeder Versand erzeugt eine neue Nonce; ältere Links werden damit ungültig.
+ * Sends confirmation links to the frontend page /registrierung/bestaetigen.
+ * Every send creates a new nonce; older links thereby become invalid.
  */
 final readonly class EmailVerificationSender
 {
@@ -38,9 +38,7 @@ final readonly class EmailVerificationSender
         );
     }
 
-    /**
-     * Bestätigt die ausstehende Adresse (pendingEmail); die Mail geht nur an diese neue Adresse.
-     */
+    /** Confirms the pending address (pendingEmail); the mail goes only to this new address. */
     public function sendForEmailChange(Customer $customer): void
     {
         $pendingEmail = $customer->getPendingEmail()
@@ -54,8 +52,8 @@ final readonly class EmailVerificationSender
     }
 
     /**
-     * Sendet nur an unbestätigte, nicht gelöschte Customer (Spalte email, nie pendingEmail).
-     * Sonst still, damit die Antwort nicht verrät, ob ein Konto existiert.
+     * Sends only to unconfirmed, non-deleted customers (column email, never pendingEmail).
+     * Otherwise silent so that the response does not reveal whether an account exists.
      */
     public function resend(string $email): void
     {

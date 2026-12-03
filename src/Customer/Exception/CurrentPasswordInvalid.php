@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer\Exception;
 
-/**
- * Das für eine E-Mail-Änderung nötige aktuelle Passwort fehlt oder ist falsch.
- */
+/** The current password required for an email change is missing or wrong. */
 final class CurrentPasswordInvalid extends \DomainException
 {
     public const string FIELD = 'currentPassword';

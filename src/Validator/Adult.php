@@ -7,8 +7,8 @@ namespace App\Validator;
 use Symfony\Component\Validator\Constraint;
 
 /**
- * Geburtstag (String `Y-m-d`) liegt in der Vergangenheit und ergibt ein Mindestalter von 18 Jahren.
- * Leere Werte und ungültige Formate prüfen NotBlank bzw. Date.
+ * Birthday (string `Y-m-d`) lies in the past and yields a minimum age of 18 years.
+ * Empty values and invalid formats are checked by NotBlank and Date respectively.
  */
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
 final class Adult extends Constraint

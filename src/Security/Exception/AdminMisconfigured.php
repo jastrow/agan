@@ -7,8 +7,8 @@ namespace App\Security\Exception;
 use Symfony\Component\Security\Core\Exception\AccountStatusException;
 
 /**
- * ADMIN_USERNAME ist eine UUID und könnte mit einer Customer-ID kollidieren. Bewusst keine CustomUserMessage…:
- * Der Client erhält dieselbe generische Antwort wie bei falschem Passwort.
+ * ADMIN_USERNAME is a UUID and could collide with a customer ID. Deliberately no CustomUserMessage…:
+ * the client receives the same generic response as for a wrong password.
  */
 final class AdminMisconfigured extends AccountStatusException
 {

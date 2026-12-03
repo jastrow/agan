@@ -1,8 +1,8 @@
-{% set werte = ware.eigenschaftswerteNachName %}
-{% if werte is not empty %}
+{% set values = article.attributeValuesByName %}
+{% if values is not empty %}
     <ul class="list-unstyled mb-0">
-        {% for wert in werte %}
-            <li>{{ wert.eigenschaft.name }}: {{ wert.wert }}{% if wert.eigenschaft.einheit is not null %} {{ wert.eigenschaft.einheit }}{% endif %}</li>
+        {% for value in values %}
+            <li>{{ value.productAttribute.name }}: {{ value.value }}{% if value.productAttribute.unit is not null %} {{ value.productAttribute.unit }}{% endif %}</li>
         {% endfor %}
     </ul>
 {% endif %}

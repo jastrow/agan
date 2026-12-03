@@ -17,8 +17,9 @@ Als API-Nutzer will ich englische Pfade und JSON-Felder. Nutzen: konsistente öf
 ### 1. API
 - [ ] Pfade unter `/api/v1` nach Mapping umbenennen (z. B. `/waren`, `/warenkoerbe`, `/positionen`)
 - [ ] JSON-Felder und Query-Parameter umbenennen (z. B. `wareId`)
-- [ ] Übergangsmittel aus F16b (`#[SerializedName]` o. ä.) entfernen
-- [ ] Problem-Details-`type`-Werte englisch; `title`/`detail` bleiben deutsch
+- [ ] Übergangsmittel aus F16b (`#[SerializedName]` o. ä.) entfernen: JSON-Felder und `violations[].field` englisch
+- [ ] Enum-Backing-Werte (DB und API, z. B. `sehr_gut`, `in_bestellung`, `ganzzahl`, `herr`) englisch; Choice-Listen und Demo-SQL-Werte (Daten-Migrationen) mitziehen
+- [ ] Problem-Details-`type`-Werte (URIs) englisch; `title`/`detail` bleiben deutsch
 ### 2. Doku
 - [ ] OpenAPI-Attribute/Beschreibungen angleichen (Texte deutsch oder englisch wie bisher, Bezeichner englisch)
 - [ ] Postman-Collection (E1-F12) anpassen
@@ -29,6 +30,8 @@ Als API-Nutzer will ich englische Pfade und JSON-Felder. Nutzen: konsistente öf
 - Kein deutscher Pfad, kein deutsches JSON-Feld, kein deutscher Query-Parameter unter `/api/v1`
 - OpenAPI-Doku und Postman-Collection passen zu Pfaden/Feldern
 - Problem-Details-`type`-Werte englisch
+- Kein `#[SerializedName]`-Übergangsattribut aus F16b mehr; `violations[].field` englisch
+- Enum-Werte in API und DB englisch
 - `composer test`, `composer stan`, `composer cs` grün
 
 ## Entscheidungen

@@ -13,8 +13,8 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * JWT-Claim `username` und Refresh-Token enthalten die Customer-UUID. Fremde Identifier
- * (z. B. künftige Admin-Tokens) sind hier „nicht gefunden“ statt eines Datenbankfehlers.
+ * JWT claim `username` and refresh token contain the customer UUID. Foreign identifiers
+ * (e.g. future admin tokens) are "not found" here instead of causing a database error.
  *
  * @implements UserProviderInterface<Customer>
  */
@@ -39,14 +39,14 @@ final readonly class CustomerByIdUserProvider implements UserProviderInterface
             throw new UnsupportedUserException(sprintf('Unsupported user class "%s".', $user::class));
         }
 
-        $aktuell = $this->loadUserByIdentifier($user->getUserIdentifier());
+        $current = $this->loadUserByIdentifier($user->getUserIdentifier());
 
-        // Gelöschte Customer: Session und REMEMBERME werden ungültig (loadUserByIdentifier bleibt für den Checker).
-        if ($aktuell->isDeleted()) {
+        // Deleted customers: session and REMEMBERME become invalid (loadUserByIdentifier stays for the checker).
+        if ($current->isDeleted()) {
             throw $this->notFound($user->getUserIdentifier());
         }
 
-        return $aktuell;
+        return $current;
     }
 
     public function supportsClass(string $class): bool

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
-/**
- * Wandelt einen bereits validierten Geburtstag (`Y-m-d`) in ein Datum ohne Uhrzeit.
- */
+/** Converts an already validated birthday (`Y-m-d`) into a date without time. */
 final class BirthdayParser
 {
     private const string BIRTHDAY_FORMAT = '!Y-m-d';

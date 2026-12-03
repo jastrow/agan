@@ -8,9 +8,7 @@ use App\Validator\NewPassword;
 use Symfony\Component\Security\Core\Validator\Constraints as SecurityAssert;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * Defaults '' statt null: fehlende Felder landen bei NotBlank und erhalten eine deutsche Feldmeldung.
- */
+/** Defaults '' instead of null: missing fields end up at NotBlank and get a German field message. */
 final readonly class ChangePasswordRequest
 {
     public function __construct(

@@ -7,10 +7,9 @@ namespace App\Api\V1\Response;
 use App\Entity\Customer;
 use OpenApi\Attributes as OA;
 
-/**
- * Öffentliches Profil eines Customers; enthält bewusst kein Passwort-Feld.
- */
-// pendingEmail ist immer enthalten (null ohne offene E-Mail-Änderung); nelmio wertet nullable sonst als optional.
+/** Public profile of a customer; deliberately contains no password field. */
+// `pendingEmail` is always included (null without a pending email change); nelmio otherwise treats nullable as
+// optional.
 #[OA\Schema(required: ['pendingEmail'])]
 final readonly class ProfileResponse
 {

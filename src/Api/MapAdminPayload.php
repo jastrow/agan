@@ -8,8 +8,8 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Validator\Constraints\GroupSequence;
 
 /**
- * JSON-Payload der Admin-API. Unbekannte Felder (Mass Assignment) ergeben einen Feldfehler (422),
- * der Controller wird dann nicht erreicht.
+ * JSON payload of the admin API. Unknown fields (mass assignment) result in a field error (422);
+ * the controller is then not reached.
  */
 #[\Attribute(\Attribute::TARGET_PARAMETER)]
 final class MapAdminPayload extends MapRequestPayload

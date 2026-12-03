@@ -11,9 +11,7 @@ use App\Validator\Adult;
 use App\Validator\NewPassword;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * Defaults '' statt null: fehlende Felder landen bei NotBlank und erhalten eine deutsche Feldmeldung.
- */
+/** Defaults '' instead of null: missing fields end up at NotBlank and get a German field message. */
 final readonly class RegisterCustomerRequest
 {
     public function __construct(
@@ -48,10 +46,8 @@ final readonly class RegisterCustomerRequest
     ) {
     }
 
-    /**
-     * Nur nach erfolgreicher Validierung aufrufen.
-     */
-    public function zuEingabe(): RegistrationInput
+    /** Call only after successful validation. */
+    public function toInput(): RegistrationInput
     {
         return new RegistrationInput(
             email: $this->email,

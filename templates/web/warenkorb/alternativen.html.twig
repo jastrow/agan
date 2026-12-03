@@ -3,31 +3,31 @@
 {% block title %}Variante tauschen{% endblock %}
 
 {% block body %}
-    {% set gesperrt = bestellung_laeuft() %}
+    {% set orderInProgress = order_in_progress() %}
     <turbo-frame id="tauschen-{{ id }}">
-        <h2 class="fs-5">Varianten zu {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} ({{ ware.farbe.name }})</h2>
-        <a href="{{ path('web_warenkorb') }}" data-turbo-frame="_top" class="d-inline-block mb-2">Abbrechen</a>
-        {% if waren is empty %}
+        <h2 class="fs-5">Varianten zu {{ article.manufacturer.name }} {{ article.productModel.name }} {{ article.productVersion.name }} ({{ article.color.name }})</h2>
+        <a href="{{ path('web_cart') }}" data-turbo-frame="_top" class="d-inline-block mb-2">Abbrechen</a>
+        {% if articles is empty %}
             <p>Keine weiteren Varianten verfügbar.</p>
         {% else %}
             <ul class="list-group mb-3">
-                {% for ware in waren %}
-                    {% set neu = ware.id.toRfc4122 %}
-                    <li class="list-group-item" id="alternative-{{ neu }}">
+                {% for article in articles %}
+                    {% set replacement = article.id.toRfc4122 %}
+                    <li class="list-group-item" id="alternative-{{ replacement }}">
                         <div class="d-flex justify-content-between align-items-start gap-3">
                             <div>
-                                <div>{{ ware.farbe.name }}, {{ ware.zustand.label }}</div>
-                                {{ include('web/shop/_eigenschaftswerte.html.twig', {ware: ware}, with_context = false) }}
-                                {% if ware_reserviert(ware) %}<span class="badge text-bg-warning">reserviert</span>{% endif %}
+                                <div>{{ article.color.name }}, {{ article.condition.label }}</div>
+                                {{ include('web/shop/_eigenschaftswerte.html.twig', {article: article}, with_context = false) }}
+                                {% if article_reserved(article) %}<span class="badge text-bg-warning">reserviert</span>{% endif %}
                             </div>
                             <div class="text-end">
-                                <div class="fw-bold">{{ ware.preis|preis }}</div>
-                                {% if gesperrt %}
+                                <div class="fw-bold">{{ article.price|price }}</div>
+                                {% if orderInProgress %}
                                     <span class="text-body-secondary small">Gesperrt (Bestellung läuft)</span>
                                 {% else %}
-                                    <form method="post" data-turbo-frame="_top" action="{{ path('web_warenkorb_tauschen', {alt: id, neu: neu}) }}">
-                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
-                                        <button type="submit" class="btn btn-primary btn-sm" aria-label="Tauschen: {{ ware.hersteller.name }} {{ ware.modell.name }} {{ ware.version.name }} {{ ware.farbe.name }}">Tauschen</button>
+                                    <form method="post" data-turbo-frame="_top" action="{{ path('web_cart_swap', {alt: id, neu: replacement}) }}">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('cart') }}" data-controller="csrf-protection">
+                                        <button type="submit" class="btn btn-primary btn-sm" aria-label="Tauschen: {{ article.manufacturer.name }} {{ article.productModel.name }} {{ article.productVersion.name }} {{ article.color.name }}">Tauschen</button>
                                     </form>
                                 {% endif %}
                             </div>
@@ -37,10 +37,10 @@
             </ul>
         {% endif %}
         {{ include('web/_pagination.html.twig', {
-            route: 'web_warenkorb_alternativen',
-            parameter: {id: id},
-            seite: seite,
-            seiten: seiten,
+            route: 'web_cart_alternatives',
+            parameters: {id: id},
+            page: page,
+            pages: pages,
         }, with_context = false) }}
     </turbo-frame>
 {% endblock %}

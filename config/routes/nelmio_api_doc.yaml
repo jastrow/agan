@@ -1,4 +1,4 @@
-# Swagger-UI (HTML) und OpenAPI-Dokument (JSON)
+# Swagger UI (HTML) and OpenAPI document (JSON)
 app.swagger_ui:
     path: /api/doc
     methods: GET

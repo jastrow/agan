@@ -11,9 +11,7 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-/**
- * Nur bestätigte, nicht gelöschte Customer melden sich an – bei Login, JWT und Refresh.
- */
+/** Only confirmed, non-deleted customers log in – on login, JWT and refresh. */
 final readonly class CustomerChecker implements UserCheckerInterface
 {
     public function __construct(
@@ -28,10 +26,10 @@ final readonly class CustomerChecker implements UserCheckerInterface
             return;
         }
 
-        $demoAusserhalbDev = 'dev' !== $this->environment
-            && \in_array(needle: $user->getUserIdentifier(), haystack: DemoZugang::CUSTOMER_IDS, strict: true);
+        $demoOutsideDev = 'dev' !== $this->environment
+            && \in_array(needle: $user->getUserIdentifier(), haystack: DemoAccess::CUSTOMER_IDS, strict: true);
 
-        if (!$demoAusserhalbDev && $user->isVerified() && !$user->isDeleted()) {
+        if (!$demoOutsideDev && $user->isVerified() && !$user->isDeleted()) {
             return;
         }
 

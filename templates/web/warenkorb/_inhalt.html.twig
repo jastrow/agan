@@ -1,37 +1,37 @@
 <div id="warenkorb-inhalt">
-    {% set gesperrt = bestellung_laeuft() %}
-    {% if ansicht.positionen is empty %}
+    {% set orderInProgress = order_in_progress() %}
+    {% if view.items is empty %}
         <p>Der Warenkorb ist leer.</p>
         <a href="{{ path('web_shop') }}" class="btn btn-primary">Weiter einkaufen</a>
     {% else %}
         <ul class="list-group mb-3">
-            {% for position in ansicht.positionen %}
-                {% set id = position.wareId.toRfc4122 %}
-                {% set bezeichnung = position.ware is null ? 'Unbekannte Ware' : position.ware.hersteller.name ~ ' ' ~ position.ware.modell.name ~ ' ' ~ position.ware.version.name ~ ' ' ~ position.ware.farbe.name %}
+            {% for item in view.items %}
+                {% set id = item.articleId.toRfc4122 %}
+                {% set label = item.article is null ? 'Unbekannte Ware' : item.article.manufacturer.name ~ ' ' ~ item.article.productModel.name ~ ' ' ~ item.article.productVersion.name ~ ' ' ~ item.article.color.name %}
                 <li class="list-group-item" id="position-{{ id }}">
                     <div class="d-flex justify-content-between align-items-start gap-3">
                         <div>
-                            {% if position.ware is not null %}
-                                <strong>{{ position.ware.hersteller.name }} {{ position.ware.modell.name }} {{ position.ware.version.name }}</strong>
-                                <div>{{ position.ware.farbe.name }}, {{ position.ware.zustand.label }}</div>
+                            {% if item.article is not null %}
+                                <strong>{{ item.article.manufacturer.name }} {{ item.article.productModel.name }} {{ item.article.productVersion.name }}</strong>
+                                <div>{{ item.article.color.name }}, {{ item.article.condition.label }}</div>
                             {% else %}
                                 <strong>Unbekannte Ware</strong>
                             {% endif %}
-                            {% if position.gesperrt %}<span class="badge text-bg-warning">reserviert</span>{% endif %}
-                            {% if not position.verfuegbar %}<span class="badge text-bg-danger">nicht mehr verfügbar</span>{% endif %}
-                            {% if position.preisAbweichung %}
-                                <div class="text-warning-emphasis">Aktueller Preis: {{ position.aktuellerPreis is null ? '–' : position.aktuellerPreis|preis }}</div>
+                            {% if item.reservedByOther %}<span class="badge text-bg-warning">reserviert</span>{% endif %}
+                            {% if not item.available %}<span class="badge text-bg-danger">nicht mehr verfügbar</span>{% endif %}
+                            {% if item.priceChanged %}
+                                <div class="text-warning-emphasis">Aktueller Preis: {{ item.currentPrice is null ? '–' : item.currentPrice|price }}</div>
                             {% endif %}
-                            {% if position.verfuegbar and not gesperrt %}
-                                <turbo-frame id="tauschen-{{ id }}"><a href="{{ path('web_warenkorb_alternativen', {id: id}) }}" aria-label="Variante tauschen: {{ bezeichnung }}">Variante tauschen</a></turbo-frame>
+                            {% if item.available and not orderInProgress %}
+                                <turbo-frame id="tauschen-{{ id }}"><a href="{{ path('web_cart_alternatives', {id: id}) }}" aria-label="Variante tauschen: {{ label }}">Variante tauschen</a></turbo-frame>
                             {% endif %}
                         </div>
                         <div class="text-end">
-                            <div class="fw-bold">{{ position.preisSnapshot|preis }}</div>
-                            {% if not gesperrt %}
-                                <form method="post" class="entfernen" action="{{ path('web_warenkorb_entfernen', {id: id}) }}">
-                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Entfernen: {{ bezeichnung }}">Entfernen</button>
+                            <div class="fw-bold">{{ item.priceSnapshot|price }}</div>
+                            {% if not orderInProgress %}
+                                <form method="post" class="entfernen" action="{{ path('web_cart_remove', {id: id}) }}">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('cart') }}" data-controller="csrf-protection">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Entfernen: {{ label }}">Entfernen</button>
                                 </form>
                             {% endif %}
                         </div>
@@ -39,20 +39,20 @@
                 </li>
             {% endfor %}
         </ul>
-        <div id="warenkorb-summe" class="fs-5 mb-3">Summe: <strong>{{ ansicht.summe|preis }}</strong></div>
+        <div id="warenkorb-summe" class="fs-5 mb-3">Summe: <strong>{{ view.total|price }}</strong></div>
         <p class="text-body-secondary">Nur Demo: keine Zahlung, keine Bestätigungsmail. Mit „Bestellen“ werden die Waren 60 Minuten für Sie gesperrt.</p>
-        {% if gesperrt %}
+        {% if orderInProgress %}
             <p class="text-warning-emphasis">Der Warenkorb ist gesperrt, solange eine Bestellung läuft.</p>
-            <a href="{{ path('web_bestellung') }}" class="btn btn-primary mb-3">Zur laufenden Bestellung</a>
+            <a href="{{ path('web_order') }}" class="btn btn-primary mb-3">Zur laufenden Bestellung</a>
         {% else %}
-            <form method="post" class="bestellen mb-3" action="{{ path('web_bestellung_starten') }}">
-                <input type="hidden" name="_csrf_token" value="{{ csrf_token('bestellung') }}" data-controller="csrf-protection">
+            <form method="post" class="bestellen mb-3" action="{{ path('web_order_start') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('order') }}" data-controller="csrf-protection">
                 <button type="submit" class="btn btn-primary">Bestellen</button>
             </form>
         {% endif %}
-        {% if not gesperrt %}
-            <form method="post" class="leeren" data-turbo-confirm="Warenkorb wirklich leeren?" action="{{ path('web_warenkorb_leeren') }}">
-                <input type="hidden" name="_csrf_token" value="{{ csrf_token('warenkorb') }}" data-controller="csrf-protection">
+        {% if not orderInProgress %}
+            <form method="post" class="leeren" data-turbo-confirm="Warenkorb wirklich leeren?" action="{{ path('web_cart_clear') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('cart') }}" data-controller="csrf-protection">
                 <button type="submit" class="btn btn-outline-secondary">Warenkorb leeren</button>
             </form>
         {% endif %}

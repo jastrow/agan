@@ -92,13 +92,13 @@ final class RegisterCustomerTest extends WebTestCase
             $payload = self::validPayload();
             unset($payload[$field]);
 
-            yield $field . ' fehlt' => [$field, $payload];
+            yield $field . ' missing' => [$field, $payload];
         }
 
-        yield 'email leer' => ['email', self::validPayload(['email' => ''])];
-        yield 'firstName nur Leerzeichen' => ['firstName', self::validPayload(['firstName' => '   '])];
-        yield 'lastName leer' => ['lastName', self::validPayload(['lastName' => ''])];
-        yield 'birthday leer' => ['birthday', self::validPayload(['birthday' => ''])];
+        yield 'email empty' => ['email', self::validPayload(['email' => ''])];
+        yield 'firstName only spaces' => ['firstName', self::validPayload(['firstName' => '   '])];
+        yield 'lastName empty' => ['lastName', self::validPayload(['lastName' => ''])];
+        yield 'birthday empty' => ['birthday', self::validPayload(['birthday' => ''])];
     }
 
     /**
@@ -119,9 +119,9 @@ final class RegisterCustomerTest extends WebTestCase
      */
     public static function invalidPasswordProvider(): iterable
     {
-        yield 'kürzer als 12 Zeichen' => ['Kurz-2026!x'];
-        yield '12 Zeichen, aber zu schwach' => ['aaaaaaaaaaaa'];
-        yield 'länger als 4096 Zeichen' => [str_repeat('Ab1!', 1025)];
+        yield 'shorter than 12 characters' => ['Kurz-2026!x'];
+        yield '12 characters but too weak' => ['aaaaaaaaaaaa'];
+        yield 'longer than 4096 characters' => [str_repeat('Ab1!', 1025)];
     }
 
     #[DataProvider('invalidPasswordProvider')]
@@ -139,9 +139,9 @@ final class RegisterCustomerTest extends WebTestCase
      */
     public static function strongPasswordAtLengthBoundaryProvider(): iterable
     {
-        // Reines ASCII erreicht mit 12 verschiedenen Zeichen nur ~79 Bit (PasswordStrength MEDIUM verlangt 80).
-        yield 'genau 12 Zeichen' => ['Kx9#mQ2$vLä!', 12];
-        yield 'genau 4096 Zeichen' => [str_repeat('Kx9#mQ2$vL7!pZ4&', 256), 4096];
+        // Pure ASCII with 12 distinct characters reaches only ~79 bits (PasswordStrength MEDIUM requires 80).
+        yield 'exactly 12 characters' => ['Kx9#mQ2$vLä!', 12];
+        yield 'exactly 4096 characters' => [str_repeat('Kx9#mQ2$vL7!pZ4&', 256), 4096];
     }
 
     #[DataProvider('strongPasswordAtLengthBoundaryProvider')]
@@ -160,8 +160,8 @@ final class RegisterCustomerTest extends WebTestCase
      */
     public static function invalidSalutationProvider(): iterable
     {
-        yield 'unbekannter Wert' => ['mx'];
-        yield 'falsche Schreibweise' => ['Herr'];
+        yield 'unknown value' => ['mx'];
+        yield 'wrong spelling' => ['Herr'];
     }
 
     #[DataProvider('invalidSalutationProvider')]
@@ -179,8 +179,8 @@ final class RegisterCustomerTest extends WebTestCase
      */
     public static function nameFieldProvider(): iterable
     {
-        yield 'Vorname' => ['firstName'];
-        yield 'Nachname' => ['lastName'];
+        yield 'First name' => ['firstName'];
+        yield 'Last name' => ['lastName'];
     }
 
     #[DataProvider('nameFieldProvider')]
@@ -271,8 +271,8 @@ final class RegisterCustomerTest extends WebTestCase
      */
     public static function activeAccountProvider(): iterable
     {
-        yield 'bestätigt' => [true];
-        yield 'unbestätigt' => [false];
+        yield 'verified' => [true];
+        yield 'unverified' => [false];
     }
 
     #[DataProvider('activeAccountProvider')]
@@ -282,7 +282,7 @@ final class RegisterCustomerTest extends WebTestCase
         $client = self::createClient();
         CustomerFactory::createOne([
             'email' => self::EMAIL,
-            'salutation' => Salutation::Frau,
+            'salutation' => Salutation::Ms,
             'firstName' => 'Erika',
             'lastName' => 'Bestand',
             'birthday' => new \DateTimeImmutable('1980-01-01'),
@@ -336,7 +336,7 @@ final class RegisterCustomerTest extends WebTestCase
             ->deleted()
             ->create([
                 'email' => self::EMAIL,
-                'salutation' => Salutation::Frau,
+                'salutation' => Salutation::Ms,
                 'firstName' => 'Erika',
                 'lastName' => 'Alt',
                 'birthday' => new \DateTimeImmutable('1980-01-01'),
@@ -375,7 +375,7 @@ final class RegisterCustomerTest extends WebTestCase
     public function testFourthRegistrationWithinHourReturns429WithRetryAfter(): void
     {
         $client = self::createClient();
-        // Rate-Limiter-Zustand liegt im ArrayAdapter des Kernels; ein Reboot würde ihn verwerfen.
+        // Rate limiter state lives in the kernel's ArrayAdapter; a reboot would discard it.
         $client->disableReboot();
 
         foreach (['erste', 'zweite', 'dritte'] as $prefix) {
@@ -433,7 +433,7 @@ final class RegisterCustomerTest extends WebTestCase
     }
 
     /**
-     * Prüft die 422-Problem-Details-Antwort und liefert die Meldungen je Feld.
+     * Checks the 422 Problem Details response and returns the messages per field.
      *
      * @return array<string, list<string>>
      */
@@ -460,7 +460,7 @@ final class RegisterCustomerTest extends WebTestCase
     }
 
     /**
-     * Gespeicherter Zustand direkt aus der Tabelle, unabhängig vom Identity-Map-Stand des EntityManagers.
+     * Stored state directly from the table, independent of the identity map state of the EntityManager.
      *
      * @return array<string, mixed>
      */

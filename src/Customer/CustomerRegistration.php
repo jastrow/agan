@@ -21,9 +21,7 @@ final readonly class CustomerRegistration
     ) {
     }
 
-    /**
-     * @throws EmailAlreadyTaken wenn die E-Mail zu einem aktiven Konto gehört
-     */
+    /** @throws EmailAlreadyTaken if the email belongs to an active account */
     public function register(RegistrationInput $input): Customer
     {
         $existingCustomer = $this->customerRepository->findOneByEmail($input->email);
@@ -57,7 +55,7 @@ final readonly class CustomerRegistration
         try {
             $this->entityManager->flush();
         } catch (UniqueConstraintViolationException) {
-            // Paralleler Request hat dieselbe E-Mail zwischen Prüfung und flush registriert.
+            // A parallel request registered the same email between the check and flush.
             throw new EmailAlreadyTaken();
         }
 

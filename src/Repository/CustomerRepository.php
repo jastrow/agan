@@ -24,33 +24,25 @@ final class CustomerRepository extends ServiceEntityRepository implements UserLo
         parent::__construct(registry: $registry, entityClass: Customer::class);
     }
 
-    /**
-     * Login-Feld ist die aktuelle E-Mail; eine ausstehende E-Mail (pendingEmail) meldet nie an.
-     */
+    /** The login field is the current email; a pending email (pendingEmail) never logs in. */
     public function loadUserByIdentifier(string $identifier): ?Customer
     {
         return $this->findOneByEmail($identifier);
     }
 
-    /**
-     * Findet auch gelöschte Customer (für Reaktivierung und Eindeutigkeit).
-     */
+    /** Also finds deleted customers (for reactivation and uniqueness). */
     public function findOneByEmail(string $email): ?Customer
     {
         return $this->findOneBy(['email' => EmailNormalizer::normalize($email)]);
     }
 
-    /**
-     * Prüft nur die aktuelle E-Mail (aktive und gelöschte Konten), nie eine ausstehende E-Mail.
-     */
+    /** Checks only the current email (active and deleted accounts), never a pending email. */
     public function isEmailTaken(string $email): bool
     {
         return $this->count(['email' => EmailNormalizer::normalize($email)]) > 0;
     }
 
-    /**
-     * Direkt per DBAL: nach einer UniqueConstraintViolation ist der EntityManager geschlossen.
-     */
+    /** Directly via DBAL: after a UniqueConstraintViolation the EntityManager is closed. */
     public function discardPendingEmail(Uuid $customerId): void
     {
         $this->getEntityManager()->getConnection()->update(

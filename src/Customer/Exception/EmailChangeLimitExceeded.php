@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer\Exception;
 
-/**
- * Zu viele E-Mail-Änderungen in kurzer Zeit.
- */
+/** Too many email changes in a short time. */
 final class EmailChangeLimitExceeded extends \DomainException
 {
     public function __construct(public readonly int $retryAfterSeconds)

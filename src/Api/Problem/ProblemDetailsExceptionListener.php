@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Api\Problem;
 
-use App\Ware\GeloeschtesStammdatum;
-use App\Ware\WareGesperrt;
-use App\Ware\WareVerkauft;
+use App\Article\ArticleReserved;
+use App\Article\ArticleSold;
+use App\Article\MasterDataDeleted;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\OptimisticLockException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -18,9 +18,9 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 
 /**
- * Wandelt jede Exception unter /api in Problem Details um.
+ * Converts every exception under /api into Problem Details.
  *
- * Priorität -64: nach dem Logging des ErrorListener (0), vor dessen HTML-/JSON-Fehlerseite (-128).
+ * Priority -64: after the logging of the ErrorListener (0), before its HTML/JSON error page (-128).
  */
 #[AsEventListener(event: KernelEvents::EXCEPTION, priority: -64)]
 final readonly class ProblemDetailsExceptionListener
@@ -44,15 +44,15 @@ final readonly class ProblemDetailsExceptionListener
 
     private function createResponse(\Throwable $exception): Response
     {
-        $domaenenProblem = $this->domaenenProblem($exception);
-        if ($domaenenProblem !== null) {
-            return $domaenenProblem;
+        $domainProblem = $this->domainProblem($exception);
+        if ($domainProblem !== null) {
+            return $domainProblem;
         }
 
-        if ($exception instanceof ProblemDetailsErweiterungInterface) {
+        if ($exception instanceof ProblemDetailsExtensionInterface) {
             return $this->responseFactory->fromProblemType(
                 problemType: $exception->getProblemType(),
-                extensions: $exception->getProblemErweiterungen(),
+                extensions: $exception->getProblemExtensions(),
             );
         }
 
@@ -64,18 +64,21 @@ final readonly class ProblemDetailsExceptionListener
             return $this->responseFactory->fromProblemType(ProblemType::RevisionConflict);
         }
 
-        // Entsteht nur durch parallele Requests, nachdem UniqueEntity bestanden hat (TOCTOU).
+        // Only happens with parallel requests after UniqueEntity passed (TOCTOU).
         if ($exception instanceof UniqueConstraintViolationException) {
             return $this->responseFactory->fromProblemType(ProblemType::ConcurrentModification);
         }
 
-        if ($exception instanceof GeloeschtesStammdatum) {
+        if ($exception instanceof MasterDataDeleted) {
             return $this->responseFactory->fromViolations($exception->violations());
         }
 
         $validationFailed = $this->findValidationFailure($exception);
         if ($validationFailed !== null) {
-            return $this->responseFactory->fromViolations($validationFailed->getViolations());
+            return $this->responseFactory->fromViolations(
+                violations: $validationFailed->getViolations(),
+                payload: $validationFailed->getValue(),
+            );
         }
 
         if ($exception instanceof TooManyRequestsHttpException) {
@@ -95,24 +98,20 @@ final readonly class ProblemDetailsExceptionListener
         return $this->responseFactory->fromStatus(Response::HTTP_INTERNAL_SERVER_ERROR);
     }
 
-    /**
-     * Fachliche Ausnahmen ohne API-Abhängigkeit, die auch aus Warenkorb und Bestellung kommen.
-     */
-    private function domaenenProblem(\Throwable $exception): ?Response
+    /** Domain exceptions without API dependency that also come from cart and order. */
+    private function domainProblem(\Throwable $exception): ?Response
     {
-        return $this->customerProblemMapper->antwort($exception) ?? match (true) {
-            $exception instanceof WareGesperrt => $this->responseFactory->fromProblemType(
-                problemType: ProblemType::WareGesperrt,
+        return $this->customerProblemMapper->toResponse($exception) ?? match (true) {
+            $exception instanceof ArticleReserved => $this->responseFactory->fromProblemType(
+                problemType: ProblemType::ArticleReserved,
                 extensions: ['detail' => $exception->getMessage()],
             ),
-            $exception instanceof WareVerkauft => $this->responseFactory->fromProblemType(ProblemType::WareVerkauft),
+            $exception instanceof ArticleSold => $this->responseFactory->fromProblemType(ProblemType::ArticleSold),
             default => null,
         };
     }
 
-    /**
-     * MapRequestPayload verpackt die ValidationFailedException als previous einer HttpException.
-     */
+    /** MapRequestPayload wraps the ValidationFailedException as previous of an HttpException. */
     private function findValidationFailure(\Throwable $exception): ?ValidationFailedException
     {
         if ($exception instanceof ValidationFailedException) {

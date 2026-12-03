@@ -2,7 +2,7 @@ lexik_jwt_authentication:
     secret_key: '%env(resolve:JWT_SECRET_KEY)%'
     public_key: '%env(resolve:JWT_PUBLIC_KEY)%'
     pass_phrase: '%env(JWT_PASSPHRASE)%'
-    # 15 Minuten
+    # 15 minutes
     token_ttl: 900
-    # Enthält Customer::getUserIdentifier(), also die UUID
+    # Contains Customer::getUserIdentifier(), i.e. the UUID
     user_id_claim: username

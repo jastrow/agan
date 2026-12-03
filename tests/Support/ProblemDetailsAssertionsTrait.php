@@ -6,9 +6,7 @@ namespace App\Tests\Support;
 
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
-/**
- * Prüft Fehlerantworten im Format RFC 9457 (application/problem+json).
- */
+/** Checks error responses in the format RFC 9457 (application/problem+json). */
 trait ProblemDetailsAssertionsTrait
 {
     /**
@@ -28,9 +26,9 @@ trait ProblemDetailsAssertionsTrait
     }
 
     /**
-     * Prüft eine 422-Antwort `validation-failed` mit Feldfehler für `$expectedField`.
+     * Checks a 422 `validation-failed` response with a field error for `$expectedField`.
      *
-     * @return array<string, list<string>> Meldungen je Feld
+     * @return array<string, list<string>> messages per field
      */
     private function assertValidationProblemForField(KernelBrowser $client, string $expectedField): array
     {
@@ -50,12 +48,10 @@ trait ProblemDetailsAssertionsTrait
         return $messagesByField;
     }
 
-    /**
-     * Prüft den Header `Retry-After` als ganze Sekunden (RFC 9110, delay-seconds), höchstens ein Limit-Intervall.
-     */
+    /** Checks the `Retry-After` header as whole seconds (RFC 9110, delay-seconds), at most one limit interval. */
     private function assertRetryAfterSeconds(KernelBrowser $client, int $limitIntervalSeconds): void
     {
-        // Fenstergrenzen liegen auf Bruchteilen von Sekunden; das Aufrunden auf ganze Sekunden ergibt bis zu +1.
+        // Window boundaries lie on fractions of seconds; rounding up to whole seconds yields up to +1.
         $maxSeconds = $limitIntervalSeconds + 1;
         $retryAfter = $client->getResponse()->headers->get('Retry-After');
         self::assertNotNull($retryAfter, 'Header Retry-After fehlt.');

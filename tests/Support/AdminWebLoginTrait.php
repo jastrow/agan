@@ -7,12 +7,12 @@ namespace App\Tests\Support;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * Web-Session als Admin über das echte Login-Formular. `loginUser()` taugt hier nicht:
- * Der Token läge auch in der Token-Ablage stateless Firewalls und verfälschte Zugriffstests auf die API.
+ * Web session as admin via the real login form. `loginUser()` does not work here:
+ * the token would also sit in the token storage of stateless firewalls and distort access tests on the API.
  */
 trait AdminWebLoginTrait
 {
-    private function adminEinloggen(KernelBrowser $client): void
+    private function adminLogin(KernelBrowser $client): void
     {
         $client->request('GET', '/admin/login');
         $client->submitForm('Anmelden', [

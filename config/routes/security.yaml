@@ -1,4 +1,4 @@
-# Ohne Controller: json_login (Firewall `api_login`) bzw. refresh_jwt (Firewall `api`) beantworten diese Pfade.
+# No controller: json_login (firewall `api_login`) or refresh_jwt (firewall `api`) answer these paths.
 api_v1_auth_login:
     path: /api/v1/auth/login
     methods: [POST]
@@ -7,7 +7,7 @@ api_v1_auth_token_refresh:
     path: /api/v1/auth/token/refresh
     methods: [POST]
 
-# Ohne Controller: json_login (Firewall `api_admin_login`) bzw. refresh_jwt (Firewall `api_admin`) beantworten diese Pfade.
+# No controller: json_login (firewall `api_admin_login`) or refresh_jwt (firewall `api_admin`) answer these paths.
 api_v1_admin_login:
     path: /api/v1/admin/login
     methods: [POST]
@@ -16,12 +16,12 @@ api_v1_admin_token_refresh:
     path: /api/v1/admin/token/refresh
     methods: [POST]
 
-# Ohne Controller: der Logout-Listener der Firewall `admin` beantwortet diesen Pfad.
+# No controller: the logout listener of the firewall `admin` answers this path.
 admin_logout:
     path: /admin/logout
     methods: [POST]
 
-# Ohne Controller: der Logout-Listener der Firewall `main` beantwortet diesen Pfad.
+# No controller: the logout listener of the firewall `main` answers this path.
 web_logout:
     path: /logout
     methods: [POST]

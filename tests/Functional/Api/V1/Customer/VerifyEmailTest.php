@@ -78,14 +78,14 @@ final class VerifyEmailTest extends WebTestCase
      */
     public static function manipulatedLinkProvider(): iterable
     {
-        yield 'Signatur verändert' => ['signature', static fn (array $link): string => strrev($link['signature'])];
-        yield 'Token verändert' => ['token', static fn (array $link): string => base64_encode(random_bytes(32))];
-        yield 'Ablauf verlängert' => [
+        yield 'Signature modified' => ['signature', static fn (array $link): string => strrev($link['signature'])];
+        yield 'Token modified' => ['token', static fn (array $link): string => base64_encode(random_bytes(32))];
+        yield 'Expiry extended' => [
             'expires',
             static fn (array $link): string => (string) ((int) $link['expires'] + 86400),
         ];
-        yield 'Nonce verändert' => ['nonce', static fn (array $link): string => bin2hex(random_bytes(16))];
-        yield 'unbekannte ID' => ['id', static fn (array $link): string => Uuid::v7()->toRfc4122()];
+        yield 'Nonce modified' => ['nonce', static fn (array $link): string => bin2hex(random_bytes(16))];
+        yield 'unknown ID' => ['id', static fn (array $link): string => Uuid::v7()->toRfc4122()];
     }
 
     /**
@@ -108,7 +108,7 @@ final class VerifyEmailTest extends WebTestCase
     {
         $client = self::createClient();
         $link = $this->registerAndReadLink($client);
-        // verify-email-bundle vergleicht `expires` mit time(); korrekt signierter Link mit Ablauf in der Vergangenheit.
+        // verify-email-bundle compares `expires` with time(); correctly signed link with expiry in the past.
         $expiredLink = $this->linkForger()->resign($link, ['expires' => (string) (time() - 60)]);
 
         $client->jsonRequest('POST', self::VERIFY_URI, $this->onlyLinkFields($expiredLink));
@@ -162,7 +162,7 @@ final class VerifyEmailTest extends WebTestCase
      */
     public static function publicEndpointProvider(): iterable
     {
-        yield 'Bestätigung' => [
+        yield 'Verification' => [
             self::VERIFY_URI,
             [
                 'id' => '0195a1c2-0000-7000-8000-000000000000',
@@ -174,7 +174,7 @@ final class VerifyEmailTest extends WebTestCase
             ],
             Response::HTTP_BAD_REQUEST,
         ];
-        yield 'erneut senden' => [self::RESEND_URI, ['email' => 'unbekannt@example.com'], Response::HTTP_ACCEPTED];
+        yield 'resend' => [self::RESEND_URI, ['email' => 'unbekannt@example.com'], Response::HTTP_ACCEPTED];
     }
 
     /**
@@ -208,12 +208,12 @@ final class VerifyEmailTest extends WebTestCase
             $payload = $validLooking;
             unset($payload[$field]);
 
-            yield $field . ' fehlt' => [$field, $payload];
-            yield $field . ' leer' => [$field, [...$validLooking, $field => '']];
+            yield $field . ' missing' => [$field, $payload];
+            yield $field . ' empty' => [$field, [...$validLooking, $field => '']];
         }
 
-        yield 'id keine UUID' => ['id', [...$validLooking, 'id' => 'keine-uuid']];
-        yield 'purpose unbekannt' => ['purpose', [...$validLooking, 'purpose' => 'unbekannt']];
+        yield 'id not a UUID' => ['id', [...$validLooking, 'id' => 'keine-uuid']];
+        yield 'purpose unknown' => ['purpose', [...$validLooking, 'purpose' => 'unbekannt']];
     }
 
     /**
@@ -254,15 +254,15 @@ final class VerifyEmailTest extends WebTestCase
      */
     public static function resendWithoutMailProvider(): iterable
     {
-        yield 'unbekannte E-Mail' => ['unbekannt@example.com', static function (): void {
+        yield 'unknown email' => ['unbekannt@example.com', static function (): void {
         }];
-        yield 'bestätigt' => ['bestaetigt@example.com', static function (): void {
+        yield 'verified' => ['bestaetigt@example.com', static function (): void {
             CustomerFactory::new()->verified()->create(['email' => 'bestaetigt@example.com']);
         }];
-        yield 'gelöscht' => ['geloescht@example.com', static function (): void {
+        yield 'deleted' => ['geloescht@example.com', static function (): void {
             CustomerFactory::new()->deleted()->create(['email' => 'geloescht@example.com']);
         }];
-        yield 'nur ausstehende E-Mail eines anderen' => ['ausstehend@example.com', static function (): void {
+        yield 'only pending email of another' => ['ausstehend@example.com', static function (): void {
             CustomerFactory::new()
                 ->withPendingEmail('ausstehend@example.com')
                 ->create(['email' => 'besitzer@example.com']);
@@ -300,8 +300,8 @@ final class VerifyEmailTest extends WebTestCase
      */
     public static function invalidResendPayloadProvider(): iterable
     {
-        yield 'email fehlt' => [[]];
-        yield 'email leer' => [['email' => '']];
+        yield 'email missing' => [[]];
+        yield 'email empty' => [['email' => '']];
     }
 
     /**
@@ -321,7 +321,7 @@ final class VerifyEmailTest extends WebTestCase
     public function testFourthResendReturns429(): void
     {
         $client = self::createClient();
-        // Rate-Limiter-Zustand liegt im ArrayAdapter des Kernels; ein Reboot würde ihn verwerfen.
+        // Rate limiter state lives in the kernel's ArrayAdapter; a reboot would discard it.
         $client->disableReboot();
         CustomerFactory::createOne(['email' => self::EMAIL]);
 
@@ -357,7 +357,7 @@ final class VerifyEmailTest extends WebTestCase
     }
 
     /**
-     * Registriert über die API und liefert die Query-Parameter des Bestätigungslinks aus der Mail.
+     * Registers via the API and returns the query parameters of the confirmation link from the mail.
      *
      * @return array<string, string>
      */
@@ -378,7 +378,7 @@ final class VerifyEmailTest extends WebTestCase
     }
 
     /**
-     * Request-Body in fester Feldreihenfolge, alle Werte als String wie im Link.
+     * Request body in fixed field order, all values as strings as in the link.
      *
      * @param array<string, string> $link
      *
@@ -422,9 +422,7 @@ final class VerifyEmailTest extends WebTestCase
         self::assertContains($expectedField, $fields, 'Feldfehler fehlt in violations: ' . $expectedField);
     }
 
-    /**
-     * Gespeicherter Zustand direkt aus der Tabelle, unabhängig vom Identity-Map-Stand des EntityManagers.
-     */
+    /** Stored state directly from the table, independent of the identity map state of the EntityManager. */
     private function isVerified(string $email): bool
     {
         $verified = $this->storedCustomerRow($email)['verified'];

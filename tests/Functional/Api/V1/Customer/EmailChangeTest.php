@@ -19,9 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
-/**
- * E-Mail-Änderung per PATCH /api/v1/me (pendingEmail) und Bestätigung über die gemeinsame Bestätigungsroute.
- */
+/** Email change via PATCH /api/v1/me (pendingEmail) and confirmation via the shared confirmation route. */
 final class EmailChangeTest extends WebTestCase
 {
     use AuthenticatedClientTrait;
@@ -91,9 +89,9 @@ final class EmailChangeTest extends WebTestCase
      */
     public static function missingOrWrongPasswordProvider(): iterable
     {
-        yield 'currentPassword fehlt' => [[]];
-        yield 'currentPassword leer' => [['currentPassword' => '']];
-        yield 'currentPassword falsch' => [['currentPassword' => self::WRONG_PASSWORD]];
+        yield 'currentPassword missing' => [[]];
+        yield 'currentPassword empty' => [['currentPassword' => '']];
+        yield 'currentPassword wrong' => [['currentPassword' => self::WRONG_PASSWORD]];
     }
 
     /**
@@ -124,16 +122,16 @@ final class EmailChangeTest extends WebTestCase
      */
     public static function takenEmailProvider(): iterable
     {
-        yield 'aktiv, bestätigt' => [self::NEW_EMAIL, static function (): void {
+        yield 'active, verified' => [self::NEW_EMAIL, static function (): void {
             CustomerFactory::new()->verified()->create(['email' => self::NEW_EMAIL]);
         }];
-        yield 'aktiv, unbestätigt' => [self::NEW_EMAIL, static function (): void {
+        yield 'active, unverified' => [self::NEW_EMAIL, static function (): void {
             CustomerFactory::createOne(['email' => self::NEW_EMAIL]);
         }];
-        yield 'gelöscht' => [self::NEW_EMAIL, static function (): void {
+        yield 'deleted' => [self::NEW_EMAIL, static function (): void {
             CustomerFactory::new()->verified()->deleted()->create(['email' => self::NEW_EMAIL]);
         }];
-        yield 'aktiv, andere Schreibweise' => ['  Neue.ADRESSE@Example.com ', static function (): void {
+        yield 'active, different spelling' => ['  Neue.ADRESSE@Example.com ', static function (): void {
             CustomerFactory::new()->verified()->create(['email' => self::NEW_EMAIL]);
         }];
     }
@@ -163,7 +161,7 @@ final class EmailChangeTest extends WebTestCase
     }
 
     /**
-     * Ohne gültiges Passwort darf die Antwort nicht verraten, ob die Ziel-E-Mail vergeben ist.
+     * Without a valid password the response must not reveal whether the target email is taken.
      *
      * @param array<string, string> $passwordPart
      */
@@ -231,7 +229,7 @@ final class EmailChangeTest extends WebTestCase
         self::assertSame([...$rowBefore, 'first_name' => 'Moritz'], $this->storedCustomerRow($customer));
         self::assertEmailCount(0);
 
-        // Keine echte Änderung → bestehender Bestätigungslink bleibt gültig.
+        // No real change → existing confirmation link stays valid.
         $client->jsonRequest('POST', self::VERIFY_URI, $this->onlyLinkFields($pendingLink));
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         self::assertSame(self::NEW_EMAIL, $this->storedCustomerRow($customer)['email']);
@@ -288,7 +286,7 @@ final class EmailChangeTest extends WebTestCase
     public function testFourthChangeWithinHourReturns429WithRetryAfterNoChangeNoMail(): void
     {
         $client = self::createClient();
-        // Rate-Limiter-Zustand liegt im ArrayAdapter des Kernels; ein Reboot würde ihn verwerfen.
+        // Rate limiter state lives in the kernel's ArrayAdapter; a reboot would discard it.
         $client->disableReboot();
         $customer = $this->createCustomer();
         $authorization = $this->bearerHeaderFor($customer);
@@ -321,7 +319,7 @@ final class EmailChangeTest extends WebTestCase
     public function testRateLimitCountsOnlyRealEmailChangesPerCustomer(): void
     {
         $client = self::createClient();
-        // Rate-Limiter-Zustand liegt im ArrayAdapter des Kernels; ein Reboot würde ihn verwerfen.
+        // Rate limiter state lives in the kernel's ArrayAdapter; a reboot would discard it.
         $client->disableReboot();
         $customer = $this->createCustomer();
         $otherCustomer = CustomerFactory::new()->verified()->create(['email' => 'andere@example.com']);
@@ -473,9 +471,9 @@ final class EmailChangeTest extends WebTestCase
      */
     public static function expiredOrManipulatedLinkProvider(): iterable
     {
-        yield 'abgelaufen (älter als 24 h)' => ['expired', '/problems/verification-link-expired'];
-        yield 'Signatur manipuliert' => ['signature', '/problems/verification-link-invalid'];
-        yield 'Ablauf manipuliert' => ['expires', '/problems/verification-link-invalid'];
+        yield 'expired (older than 24 h)' => ['expired', '/problems/verification-link-expired'];
+        yield 'Signature manipulated' => ['signature', '/problems/verification-link-invalid'];
+        yield 'Expiry manipulated' => ['expires', '/problems/verification-link-invalid'];
     }
 
     #[DataProvider('expiredOrManipulatedLinkProvider')]
@@ -487,7 +485,7 @@ final class EmailChangeTest extends WebTestCase
         $rowBefore = $this->storedCustomerRow($customer);
 
         $brokenLink = match ($manipulation) {
-            // verify-email-bundle prüft `expires` gegen time(): korrekt signierter Link, Ablauf in der Vergangenheit.
+            // verify-email-bundle checks `expires` against time(): correctly signed link, expiry in the past.
             'expired' => $this->linkForger()->resign($link, ['expires' => (string) (time() - 60)]),
             'signature' => [...$link, 'signature' => strrev($link['signature'])],
             'expires' => [...$link, 'expires' => (string) ((int) $link['expires'] + self::LINK_LIFETIME_SECONDS)],
@@ -505,8 +503,8 @@ final class EmailChangeTest extends WebTestCase
      */
     public static function meanwhileTakenProvider(): iterable
     {
-        yield 'von aktivem Account belegt' => [false];
-        yield 'von gelöschtem Account belegt' => [true];
+        yield 'taken by active account' => [false];
+        yield 'taken by deleted account' => [true];
     }
 
     #[DataProvider('meanwhileTakenProvider')]
@@ -550,10 +548,10 @@ final class EmailChangeTest extends WebTestCase
      */
     public static function invalidOtherFieldProvider(): iterable
     {
-        yield 'Vorname länger als 255' => ['firstName', str_repeat('a', 256)];
-        yield 'Nachname leer' => ['lastName', ''];
-        yield 'Anrede unbekannt' => ['salutation', 'herrr'];
-        yield 'Geburtstag in der Zukunft' => ['birthday', '2999-01-01'];
+        yield 'First name longer than 255' => ['firstName', str_repeat('a', 256)];
+        yield 'Last name empty' => ['lastName', ''];
+        yield 'Salutation unknown' => ['salutation', 'herrr'];
+        yield 'Birthday in the future' => ['birthday', '2999-01-01'];
     }
 
     #[DataProvider('invalidOtherFieldProvider')]
@@ -583,7 +581,7 @@ final class EmailChangeTest extends WebTestCase
     }
 
     /**
-     * Echte E-Mail-Änderung über die API; liefert die Query-Parameter des Bestätigungslinks aus der Mail.
+     * Real email change via the API; returns the query parameters of the confirmation link from the mail.
      *
      * @return array<string, string>
      */
@@ -601,9 +599,7 @@ final class EmailChangeTest extends WebTestCase
         return VerificationLinkFromMail::queryParameters(self::getMailerMessage());
     }
 
-    /**
-     * Genau eine Mail im letzten Request, einziger Empfänger (To, Cc, Bcc) ist `$recipient`.
-     */
+    /** Exactly one mail in the last request, sole recipient (To, Cc, Bcc) is `$recipient`. */
     private function assertSingleMailOnlyTo(string $recipient): void
     {
         self::assertEmailCount(1);
@@ -618,7 +614,7 @@ final class EmailChangeTest extends WebTestCase
     }
 
     /**
-     * Request-Body in fester Feldreihenfolge, alle Werte als String wie im Link.
+     * Request body in fixed field order, all values as strings as in the link.
      *
      * @param array<string, string> $link
      *
@@ -636,7 +632,7 @@ final class EmailChangeTest extends WebTestCase
     }
 
     /**
-     * Gespeicherter Zustand direkt aus der Tabelle, unabhängig vom Identity-Map-Stand des EntityManagers.
+     * Stored state directly from the table, independent of the identity map state of the EntityManager.
      *
      * @return array<string, mixed>
      */

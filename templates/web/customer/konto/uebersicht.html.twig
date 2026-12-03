@@ -6,7 +6,7 @@
     <h1>Mein Konto</h1>
     <dl class="row">
         <dt class="col-sm-3">Anrede</dt>
-        <dd class="col-sm-9">{{ customer.salutation.bezeichnung }}</dd>
+        <dd class="col-sm-9">{{ customer.salutation.label }}</dd>
         <dt class="col-sm-3">Vorname</dt>
         <dd class="col-sm-9">{{ customer.firstName }}</dd>
         <dt class="col-sm-3">Nachname</dt>
@@ -22,9 +22,9 @@
         </dd>
     </dl>
     <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-primary" href="{{ path('web_konto_profil') }}">Profil ändern</a>
-        <a class="btn btn-outline-primary" href="{{ path('web_konto_email') }}">E-Mail ändern</a>
-        <a class="btn btn-outline-primary" href="{{ path('web_konto_passwort') }}">Passwort ändern</a>
-        <a class="btn btn-outline-danger" href="{{ path('web_konto_loeschen') }}">Konto löschen</a>
+        <a class="btn btn-primary" href="{{ path('web_account_profile') }}">Profil ändern</a>
+        <a class="btn btn-outline-primary" href="{{ path('web_account_email') }}">E-Mail ändern</a>
+        <a class="btn btn-outline-primary" href="{{ path('web_account_password') }}">Passwort ändern</a>
+        <a class="btn btn-outline-danger" href="{{ path('web_account_delete') }}">Konto löschen</a>
     </div>
 {% endblock %}

@@ -14,7 +14,7 @@ final class ApiAccessTest extends WebTestCase
     private const string VALIDATION_PROBLEM_SCHEMA_REF = '#/components/schemas/ValidationProblemDetails';
 
     /**
-     * Alle Customer-Routen (Entwurf E1-F2, Abschnitt Routen): [Methode, Pfad, Bearer erforderlich].
+     * All customer routes (design E1-F2, section routes): [method, path, bearer required].
      *
      * @var list<array{string, string, bool}>
      */
@@ -81,7 +81,7 @@ final class ApiAccessTest extends WebTestCase
     /**
      * @var list<array{string, string, list<string>}>
      */
-    private const array KATALOG_OPERATIONS = [
+    private const array CATALOG_OPERATIONS = [
         ['get', '/api/v1/waren', ['200', '422']],
         ['get', '/api/v1/waren/{id}', ['200', '404']],
         ['get', '/api/v1/warentypen', ['200', '422']],
@@ -99,7 +99,7 @@ final class ApiAccessTest extends WebTestCase
     /**
      * @var list<array{string, string, list<string>}>
      */
-    private const array WARENKORB_OPERATIONS = [
+    private const array CART_OPERATIONS = [
         ['get', '/api/v1/me/warenkoerbe', ['200', '401']],
         ['post', '/api/v1/me/warenkoerbe', ['200', '201', '401']],
         ['get', '/api/v1/me/warenkoerbe/{id}', ['200', '401', '404']],
@@ -111,15 +111,15 @@ final class ApiAccessTest extends WebTestCase
     /**
      * @var list<array{string, string, list<string>}>
      */
-    private const array BESTELLUNG_OPERATIONS = [
+    private const array ORDER_OPERATIONS = [
         ['post', '/api/v1/me/bestellungen', ['201', '401', '409', '429']],
         ['post', '/api/v1/me/bestellungen/{id}/abschliessen', ['200', '401', '404', '409', '429']],
         ['delete', '/api/v1/me/bestellungen/{id}', ['204', '401', '404', '409']],
     ];
 
-    private const string WAREN_NICHT_BESTELLBAR_SCHEMA_REF = '#/components/schemas/WarenNichtBestellbarProblemDetails';
+    private const string ARTICLES_NOT_ORDERABLE_SCHEMA_REF = '#/components/schemas/ArticlesNotOrderableProblemDetails';
 
-    private const array KATALOG_FILTERS = [
+    private const array CATALOG_FILTERS = [
         '/api/v1/waren' => ['warentyp', 'hersteller', 'modell', 'version', 'sort'],
         '/api/v1/modelle' => ['hersteller', 'warentyp'],
         '/api/v1/versionen' => ['modell'],
@@ -161,7 +161,7 @@ final class ApiAccessTest extends WebTestCase
         self::assertStringContainsString('text/html', (string) $client->getResponse()->headers->get('Content-Type'));
         $html = (string) $client->getResponse()->getContent();
         self::assertStringContainsString('swagger-ui', $html);
-        // Assets lokal über AssetMapper, kein Nachladen von fremden Hosts
+        // Assets locally via AssetMapper, no loading from foreign hosts
         self::assertStringContainsString('/assets/bundles/nelmioapidoc/', $html);
         self::assertStringNotContainsString('cdn.jsdelivr.net', $html);
     }
@@ -331,11 +331,11 @@ final class ApiAccessTest extends WebTestCase
         }
     }
 
-    public function testOpenApiDocumentsKatalogRoutes(): void
+    public function testOpenApiDocumentsCatalogRoutes(): void
     {
         $spec = $this->fetchOpenApiSpec();
 
-        foreach (self::KATALOG_OPERATIONS as [$method, $path, $statusCodes]) {
+        foreach (self::CATALOG_OPERATIONS as [$method, $path, $statusCodes]) {
             $name = sprintf('%s %s', strtoupper($method), $path);
             $operation = $spec['paths'][$path][$method] ?? null;
             self::assertIsArray($operation, $name . ' fehlt in OpenAPI.');
@@ -368,11 +368,11 @@ final class ApiAccessTest extends WebTestCase
         self::assertContains('Katalog', array_column($spec['tags'] ?? [], 'name'), 'Tag Katalog ohne Beschreibung.');
     }
 
-    public function testOpenApiDocumentsBestellungRoutes(): void
+    public function testOpenApiDocumentsOrderRoutes(): void
     {
         $spec = $this->fetchOpenApiSpec();
 
-        foreach (self::BESTELLUNG_OPERATIONS as [$method, $path, $statusCodes]) {
+        foreach (self::ORDER_OPERATIONS as [$method, $path, $statusCodes]) {
             $name = sprintf('%s %s', strtoupper($method), $path);
             $operation = $spec['paths'][$path][$method] ?? null;
             self::assertIsArray($operation, $name . ' fehlt in OpenAPI.');
@@ -393,11 +393,11 @@ final class ApiAccessTest extends WebTestCase
                 }
                 $response = $responses[$statusCode];
                 self::assertIsArray($response);
-                $erwartet = $statusCode === '409' && $method === 'post'
-                    ? self::WAREN_NICHT_BESTELLBAR_SCHEMA_REF
+                $expected = $statusCode === '409' && $method === 'post'
+                    ? self::ARTICLES_NOT_ORDERABLE_SCHEMA_REF
                     : self::PROBLEM_SCHEMA_REF;
                 self::assertSame(
-                    $erwartet,
+                    $expected,
                     $response['content']['application/problem+json']['schema']['$ref'] ?? null,
                     sprintf('%s → %s: Problem-Schema.', $name, $statusCode),
                 );
@@ -406,21 +406,21 @@ final class ApiAccessTest extends WebTestCase
 
         $schemas = $spec['components']['schemas'] ?? [];
         self::assertIsArray($schemas);
-        self::assertArrayHasKey('WarenNichtBestellbarProblemDetails', $schemas);
-        $schemaJson = json_encode($schemas['WarenNichtBestellbarProblemDetails'], JSON_THROW_ON_ERROR);
+        self::assertArrayHasKey('ArticlesNotOrderableProblemDetails', $schemas);
+        $schemaJson = json_encode($schemas['ArticlesNotOrderableProblemDetails'], JSON_THROW_ON_ERROR);
         foreach (['waren', 'wareId', 'grund', 'gesperrt'] as $member) {
             self::assertStringContainsString($member, $schemaJson);
         }
-        $bestellung = $schemas['BestellungResponse'] ?? null;
-        self::assertIsArray($bestellung);
-        self::assertContains('abgeschlossenAm', $bestellung['required'] ?? []);
+        $order = $schemas['OrderResponse'] ?? null;
+        self::assertIsArray($order);
+        self::assertContains('abgeschlossenAm', $order['required'] ?? []);
     }
 
-    public function testOpenApiDocumentsWarenkorbRoutes(): void
+    public function testOpenApiDocumentsCartRoutes(): void
     {
         $spec = $this->fetchOpenApiSpec();
 
-        foreach (self::WARENKORB_OPERATIONS as [$method, $path, $statusCodes]) {
+        foreach (self::CART_OPERATIONS as [$method, $path, $statusCodes]) {
             $name = sprintf('%s %s', strtoupper($method), $path);
             $operation = $spec['paths'][$path][$method] ?? null;
             self::assertIsArray($operation, $name . ' fehlt in OpenAPI.');
@@ -452,11 +452,11 @@ final class ApiAccessTest extends WebTestCase
         }
     }
 
-    public function testKatalogListOperationsDocumentPaginationFilterAndItems(): void
+    public function testCatalogListOperationsDocumentPaginationFilterAndItems(): void
     {
         $spec = $this->fetchOpenApiSpec();
 
-        foreach (self::KATALOG_OPERATIONS as [, $path]) {
+        foreach (self::CATALOG_OPERATIONS as [, $path]) {
             if (str_contains($path, '{id}')) {
                 continue;
             }
@@ -475,11 +475,11 @@ final class ApiAccessTest extends WebTestCase
             foreach ($operation['parameters'] ?? [] as $parameter) {
                 $parameters[$parameter['name']] = $parameter;
             }
-            foreach (['page', 'limit', ...(self::KATALOG_FILTERS[$path] ?? [])] as $parameterName) {
+            foreach (['page', 'limit', ...(self::CATALOG_FILTERS[$path] ?? [])] as $parameterName) {
                 self::assertArrayHasKey($parameterName, $parameters, $name . ': Parameter ' . $parameterName);
                 self::assertSame('query', $parameters[$parameterName]['in'] ?? null);
             }
-            foreach (array_diff(self::KATALOG_FILTERS[$path] ?? [], ['sort']) as $uuidParameter) {
+            foreach (array_diff(self::CATALOG_FILTERS[$path] ?? [], ['sort']) as $uuidParameter) {
                 self::assertSame(
                     'uuid',
                     $parameters[$uuidParameter]['schema']['format'] ?? null,
@@ -495,13 +495,13 @@ final class ApiAccessTest extends WebTestCase
         }
     }
 
-    public function testKatalogSchemasExcludeInternalFields(): void
+    public function testCatalogSchemasExcludeInternalFields(): void
     {
         $spec = $this->fetchOpenApiSpec();
         $schemas = $spec['components']['schemas'];
 
         $refs = [];
-        foreach (self::KATALOG_OPERATIONS as [$method, $path]) {
+        foreach (self::CATALOG_OPERATIONS as [$method, $path]) {
             $json = json_encode(
                 $spec['paths'][$path][$method]['responses']['200'],
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES,
@@ -527,7 +527,7 @@ final class ApiAccessTest extends WebTestCase
             preg_match_all('#\#/components/schemas/([A-Za-z0-9_.-]+)#', $json, $matches);
             array_push($queue, ...$matches[1]);
         }
-        self::assertArrayHasKey('KatalogWareResponse', $seen);
+        self::assertArrayHasKey('CatalogArticleResponse', $seen);
     }
 
     private function isCatalogPath(string $path): bool

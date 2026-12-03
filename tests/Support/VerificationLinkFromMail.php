@@ -7,9 +7,7 @@ namespace App\Tests\Support;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
 
-/**
- * Liest den Bestätigungslink aus dem Text einer Bestätigungsmail.
- */
+/** Reads the confirmation link from the text of a confirmation mail. */
 final class VerificationLinkFromMail
 {
     private const string LINK_PATTERN = '~https?://\S+/registrierung/bestaetigen\?\S+~';

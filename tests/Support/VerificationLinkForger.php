@@ -7,12 +7,12 @@ namespace App\Tests\Support;
 use Symfony\Component\HttpFoundation\UriSigner;
 
 /**
- * Erzeugt gezielt veränderte, aber korrekt signierte Bestätigungslinks.
+ * Creates deliberately altered but correctly signed confirmation links.
  *
- * verify-email-bundle prüft Ablauf und Token mit `time()` bzw. HMAC über `kernel.secret`
- * (UriSigner mit Parameter `signature`, Token = base64(hmac_sha256(json_encode([id, email])))).
- * Ein selbst signierter Link mit verändertem `expires` oder `token` erreicht damit die Prüfung
- * hinter der Signatur, ohne die Systemzeit zu manipulieren.
+ * verify-email-bundle checks expiry and token with `time()` and HMAC over `kernel.secret`
+ * (UriSigner with parameter `signature`, token = base64(hmac_sha256(json_encode([id, email])))).
+ * A self-signed link with an altered `expires` or `token` thereby reaches the check
+ * behind the signature without manipulating the system time.
  */
 final readonly class VerificationLinkForger
 {
@@ -24,10 +24,10 @@ final readonly class VerificationLinkForger
     }
 
     /**
-     * @param array<string, string> $linkParameters Query-Parameter eines echten Links
-     * @param array<string, string> $overrides      zu ersetzende Parameter (ohne `signature`)
+     * @param array<string, string> $linkParameters query parameters of a real link
+     * @param array<string, string> $overrides      parameters to replace (without `signature`)
      *
-     * @return array<string, string> Parameter inkl. neu berechneter, gültiger `signature`
+     * @return array<string, string> parameters incl. a newly computed, valid `signature`
      */
     public function resign(array $linkParameters, array $overrides): array
     {

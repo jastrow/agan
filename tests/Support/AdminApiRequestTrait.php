@@ -7,8 +7,8 @@ namespace App\Tests\Support;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
- * JSON-Anfragen an die Admin-API mit Admin-Token; benötigt AdminAuthenticatedClientTrait,
- * AuthenticatedClientTrait und ProblemDetailsAssertionsTrait.
+ * JSON requests to the admin API with an admin token; requires AdminAuthenticatedClientTrait,
+ * AuthenticatedClientTrait and ProblemDetailsAssertionsTrait.
  */
 trait AdminApiRequestTrait
 {
@@ -17,13 +17,13 @@ trait AdminApiRequestTrait
      *
      * @return array<string, mixed>
      */
-    private function anfrage(KernelBrowser $client, string $methode, string $uri, ?array $payload = null): array
+    private function adminApiRequest(KernelBrowser $client, string $method, string $uri, ?array $payload = null): array
     {
         $server = $this->bearerHeader($this->adminAccessToken());
         if ($payload === null) {
-            $client->request($methode, $uri, server: $server);
+            $client->request($method, $uri, server: $server);
         } else {
-            $client->jsonRequest($methode, $uri, $payload, $server);
+            $client->jsonRequest($method, $uri, $payload, $server);
         }
 
         if ((string) $client->getResponse()->getContent() === '') {

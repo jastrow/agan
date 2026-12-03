@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
-/**
- * Gewünschte Profiländerung; null bedeutet „nicht gesendet“ und lässt das Feld unverändert.
- */
+/** Requested profile change; null means "not sent" and leaves the field unchanged. */
 final readonly class ProfileChange
 {
     public function __construct(

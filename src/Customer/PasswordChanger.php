@@ -11,8 +11,8 @@ use Gesdinet\JWTRefreshTokenBundle\Model\RevokeRefreshTokenManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 
 /**
- * Setzt ein neues Passwort, meldet alle Sitzungen ab (Refresh-Tokens) und entwertet offene
- * Reset-Links, atomar in einer Transaktion.
+ * Sets a new password, logs out all sessions (refresh tokens) and invalidates open
+ * reset links, atomically in one transaction.
  */
 final readonly class PasswordChanger
 {

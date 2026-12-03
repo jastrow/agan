@@ -34,7 +34,7 @@ final readonly class VerifyEmailController
     )]
     public function __invoke(#[MapRequestPayload(acceptFormat: 'json')] VerifyEmailRequest $request): Response
     {
-        $this->emailVerificationConfirmer->confirm($request->zuEingabe());
+        $this->emailVerificationConfirmer->confirm($request->toInput());
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

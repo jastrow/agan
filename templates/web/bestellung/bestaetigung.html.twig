@@ -8,14 +8,14 @@
     <h1>Bestellung abgeschlossen</h1>
     <p class="text-body-secondary">Nur Demo: keine Zahlung, keine Bestätigungsmail.</p>
     <ul class="list-group mb-3">
-        {% for position in bestaetigung.positionen %}
+        {% for item in confirmation.items %}
             <li class="list-group-item">
-                <strong>{{ position.bezeichnung }}</strong>
-                <div>{{ position.details }}</div>
-                <div class="fw-bold">{{ position.preis|preis }}</div>
+                <strong>{{ item.label }}</strong>
+                <div>{{ item.details }}</div>
+                <div class="fw-bold">{{ item.price|price }}</div>
             </li>
         {% endfor %}
     </ul>
-    <div id="bestellung-summe" class="fs-5 mb-3">Summe: <strong>{{ bestaetigung.summe|preis }}</strong></div>
+    <div id="bestellung-summe" class="fs-5 mb-3">Summe: <strong>{{ confirmation.total|price }}</strong></div>
     <a href="{{ path('web_shop') }}" class="btn btn-outline-primary">Weiter zum Shop</a>
 {% endblock %}

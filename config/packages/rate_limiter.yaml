@@ -1,6 +1,6 @@
 framework:
     rate_limiter:
-        # Je IP + Pfad (RateLimit-Attribut am Controller)
+        # Per IP + path (RateLimit attribute on the controller)
         registration:
             policy: fixed_window
             limit: 3
@@ -13,17 +13,17 @@ framework:
             policy: fixed_window
             limit: 3
             interval: '1 hour'
-        # Je Customer-ID (Limiter wird im Service verbraucht)
+        # Per customer ID (the limiter is consumed in the service)
         email_change:
             policy: fixed_window
             limit: 3
             interval: '1 hour'
-        # Je Customer-ID bzw. IP (Limiter wird in BestellDrosselung verbraucht)
-        bestellung_start:
+        # Per customer ID or IP (the limiter is consumed in OrderThrottle)
+        order_start:
             policy: fixed_window
             limit: 5
             interval: '1 hour'
-        bestellung_abschluss:
+        order_complete:
             policy: fixed_window
             limit: 5
             interval: '1 hour'
@@ -31,17 +31,17 @@ framework:
 when@test:
     framework:
         rate_limiter:
-            # Zustand muss zwischen Requests eines Tests (disableReboot) erhalten bleiben;
-            # Cache-Pools wie cache.app werden nach jedem Request zurückgesetzt (kernel.reset).
+            # State must survive between requests of a test (disableReboot);
+            # cache pools such as cache.app are reset after every request (kernel.reset).
             registration: { cache_pool: app.test.rate_limiter_storage }
             verification_resend: { cache_pool: app.test.rate_limiter_storage }
             password_reset_request: { cache_pool: app.test.rate_limiter_storage }
             email_change: { cache_pool: app.test.rate_limiter_storage }
-            bestellung_start: { cache_pool: app.test.rate_limiter_storage }
-            bestellung_abschluss: { cache_pool: app.test.rate_limiter_storage }
+            order_start: { cache_pool: app.test.rate_limiter_storage }
+            order_complete: { cache_pool: app.test.rate_limiter_storage }
 
     services:
-        # Ohne kernel.reset-Tag: lebt so lange wie der Kernel, also genau einen Test.
+        # Without the kernel.reset tag: lives as long as the kernel, i.e. exactly one test.
         app.test.rate_limiter_storage:
             class: Symfony\Component\Cache\Adapter\ArrayAdapter
             autoconfigure: false

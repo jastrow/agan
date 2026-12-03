@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
-use App\Bestellung\BestellungAbbrechen;
 use App\Entity\Customer;
+use App\Order\OrderCanceler;
+use App\Repository\CartRepository;
 use App\Repository\ResetPasswordRequestRepository;
-use App\Repository\WarenkorbRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Gesdinet\JWTRefreshTokenBundle\Model\RevokeRefreshTokenManagerInterface;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
- * Soft Delete: Datensatz mit ID und E-Mail bleibt (Reaktivierung per Registrierung),
- * laufende Bestellung wird abgebrochen (Sperren frei), alle Refresh-Tokens und offenen Reset-Links
- * werden in derselben Transaktion entwertet.
+ * Soft delete: the record with ID and email stays (reactivation via registration),
+ * a running order is canceled (reservations released), all refresh tokens and open reset links
+ * are invalidated in the same transaction.
  */
 final readonly class AccountDeleter
 {
@@ -24,8 +24,8 @@ final readonly class AccountDeleter
         private ClockInterface $clock,
         private RevokeRefreshTokenManagerInterface $refreshTokenRevoker,
         private ResetPasswordRequestRepository $resetPasswordRequestRepository,
-        private WarenkorbRepository $warenkorbRepository,
-        private BestellungAbbrechen $bestellungAbbrechen,
+        private CartRepository $cartRepository,
+        private OrderCanceler $orderCanceler,
     ) {
     }
 
@@ -35,8 +35,8 @@ final readonly class AccountDeleter
             $customer->markDeleted($this->clock->now());
             $this->refreshTokenRevoker->revokeAllForUser($customer);
             $this->resetPasswordRequestRepository->removeAllForCustomer($customer);
-            $this->warenkorbRepository->leereFuerCustomer($customer);
-            $this->bestellungAbbrechen->laufendeFuerCustomerAbbrechen($customer);
+            $this->cartRepository->clearForCustomer($customer);
+            $this->orderCanceler->cancelInProgressForCustomer($customer);
         });
     }
 }

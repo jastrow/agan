@@ -45,9 +45,7 @@ final class ResetPasswordRequestRepository extends ServiceEntityRepository imple
         );
     }
 
-    /**
-     * Entfernt alle offenen Anforderungen eines Customers (Passwortwechsel, Konto löschen).
-     */
+    /** Removes all open requests of a customer (password change, account deletion). */
     public function removeAllForCustomer(Customer $customer): void
     {
         $this->removeRequests($customer);

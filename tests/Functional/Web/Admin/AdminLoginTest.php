@@ -13,7 +13,7 @@ final class AdminLoginTest extends WebTestCase
 {
     use AdminWebLoginTrait;
 
-    public function testLoginSeiteHatDeutscheBeschriftung(): void
+    public function testLoginPageHasGermanLabels(): void
     {
         $client = self::createClient();
         $client->request('GET', '/admin/login');
@@ -25,36 +25,36 @@ final class AdminLoginTest extends WebTestCase
         self::assertSelectorTextContains('button[type="submit"]', 'Anmelden');
     }
 
-    public function testRichtigeZugangsdatenLeitenAufWarenliste(): void
+    public function testCorrectCredentialsRedirectToArticleList(): void
     {
         $client = self::createClient();
-        $this->anmelden($client, AdminCredentials::PASSWORD);
+        $this->logIn($client, AdminCredentials::PASSWORD);
 
         self::assertResponseRedirects('/admin/waren');
         $client->followRedirect();
         self::assertResponseStatusCodeSame(200);
     }
 
-    public function testFalschesPasswortZeigtDeutscheMeldung(): void
+    public function testWrongPasswordShowsGermanMessage(): void
     {
         $client = self::createClient();
-        $this->anmelden($client, 'falsch');
+        $this->logIn($client, 'falsch');
 
         self::assertResponseRedirects('/admin/login');
         $client->followRedirect();
         self::assertSelectorTextContains('.alert-danger', 'Benutzername oder Passwort ist falsch.');
     }
 
-    public function testUnbekannterBenutzerZeigtGleicheMeldung(): void
+    public function testUnknownUserShowsSameMessage(): void
     {
         $client = self::createClient();
-        $this->anmelden($client, 'egal', 'niemand');
+        $this->logIn($client, 'egal', 'niemand');
 
         $client->followRedirect();
         self::assertSelectorTextContains('.alert-danger', 'Benutzername oder Passwort ist falsch.');
     }
 
-    public function testLoginOhneTokenUndFremdeOriginAbgelehnt(): void
+    public function testLoginWithoutTokenAndForeignOriginRejected(): void
     {
         $client = self::createClient();
         $client->request('POST', '/admin/login', [
@@ -69,15 +69,15 @@ final class AdminLoginTest extends WebTestCase
         self::assertResponseRedirects('/admin/login');
     }
 
-    public function testSechsterVersuchGedrosselt(): void
+    public function testSixthAttemptThrottled(): void
     {
         $client = self::createClient();
-        // Zähler des Login-Throttlings liegt im Kernel; ein Reboot würde ihn verwerfen.
+        // The login throttling counter lives in the kernel; a reboot would discard it.
         $client->disableReboot();
         for ($i = 0; $i < 5; ++$i) {
-            $this->anmelden($client, 'falsch');
+            $this->logIn($client, 'falsch');
         }
-        $this->anmelden($client, AdminCredentials::PASSWORD);
+        $this->logIn($client, AdminCredentials::PASSWORD);
 
         self::assertResponseRedirects('/admin/login');
         $client->followRedirect();
@@ -88,10 +88,10 @@ final class AdminLoginTest extends WebTestCase
         self::assertResponseRedirects('/admin/login');
     }
 
-    public function testLogoutPerPostLeitetAufLoginUndBeendetZugriff(): void
+    public function testLogoutViaPostRedirectsToLoginAndEndsAccess(): void
     {
         $client = self::createClient();
-        $this->anmelden($client, AdminCredentials::PASSWORD);
+        $this->logIn($client, AdminCredentials::PASSWORD);
         $client->followRedirect();
 
         $client->submitForm('Abmelden');
@@ -101,21 +101,21 @@ final class AdminLoginTest extends WebTestCase
         self::assertResponseRedirects('/admin/login');
     }
 
-    public function testLogoutPerGetNichtErlaubt(): void
+    public function testLogoutViaGetNotAllowed(): void
     {
         $client = self::createClient();
-        $this->adminEinloggen($client);
+        $this->adminLogin($client);
         $client->request('GET', '/admin/logout');
 
         self::assertResponseStatusCodeSame(405);
     }
 
-    private function anmelden(
+    private function logIn(
         KernelBrowser $client,
-        string $passwort,
-        string $benutzer = AdminCredentials::USERNAME,
+        string $password,
+        string $user = AdminCredentials::USERNAME,
     ): void {
         $client->request('GET', '/admin/login');
-        $client->submitForm('Anmelden', ['_username' => $benutzer, '_password' => $passwort]);
+        $client->submitForm('Anmelden', ['_username' => $user, '_password' => $password]);
     }
 }

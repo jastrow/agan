@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
-/**
- * Validierte Eingaben einer Registrierung, unabhängig vom Eingangskanal (API, Web).
- */
+/** Validated input of a registration, independent of the entry channel (API, web). */
 final readonly class RegistrationInput
 {
     public function __construct(

@@ -11,9 +11,7 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * Baut API-Antworten, die `#[Serialize]` nicht abdeckt: Status je nach Ergebnis, 201 mit Location, 204.
- */
+/** Builds API responses that `#[Serialize]` does not cover: status depending on the result, 201 with Location, 204. */
 final readonly class ApiResponder
 {
     public function __construct(
@@ -22,12 +20,10 @@ final readonly class ApiResponder
     ) {
     }
 
-    /**
-     * @param list<string> $gruppen Serializer-Gruppen; leer = alle Properties
-     */
-    public function json(object $body, int $status = Response::HTTP_OK, array $gruppen = []): JsonResponse
+    /** @param list<string> $groups Serializer groups; empty = all properties */
+    public function json(object $body, int $status = Response::HTTP_OK, array $groups = []): JsonResponse
     {
-        $context = $gruppen === [] ? [] : [AbstractNormalizer::GROUPS => $gruppen];
+        $context = $groups === [] ? [] : [AbstractNormalizer::GROUPS => $groups];
 
         return JsonResponse::fromJsonString(
             data: $this->serializer->serialize(data: $body, format: 'json', context: $context),
@@ -35,12 +31,10 @@ final readonly class ApiResponder
         );
     }
 
-    /**
-     * @param list<string> $gruppen Serializer-Gruppen; leer = alle Properties
-     */
-    public function created(object $body, string $showRoute, Uuid $id, array $gruppen = []): JsonResponse
+    /** @param list<string> $groups Serializer groups; empty = all properties */
+    public function created(object $body, string $showRoute, Uuid $id, array $groups = []): JsonResponse
     {
-        $response = $this->json(body: $body, status: Response::HTTP_CREATED, gruppen: $gruppen);
+        $response = $this->json(body: $body, status: Response::HTTP_CREATED, groups: $groups);
         $response->headers->set(
             key: 'Location',
             values: $this->urlGenerator->generate(

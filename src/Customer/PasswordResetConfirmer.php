@@ -11,9 +11,9 @@ use SymfonyCasts\Bundle\ResetPassword\Exception\InvalidResetPasswordTokenExcepti
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
 /**
- * Prüft den Reset-Token und setzt das neue Passwort.
- * PasswordChanger entfernt in derselben Transaktion alle Reset-Requests (Token damit verbraucht)
- * und entwertet alle Refresh-Tokens.
+ * Checks the reset token and sets the new password.
+ * PasswordChanger removes all reset requests in the same transaction (token thereby consumed)
+ * and invalidates all refresh tokens.
  */
 final readonly class PasswordResetConfirmer
 {

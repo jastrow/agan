@@ -42,7 +42,7 @@ final readonly class RegisterCustomerController
     public function __invoke(
         #[MapRequestPayload(acceptFormat: 'json')] RegisterCustomerRequest $request,
     ): ProfileResponse {
-        $customer = $this->customerRegistration->register($request->zuEingabe());
+        $customer = $this->customerRegistration->register($request->toInput());
 
         return ProfileResponse::fromCustomer($customer);
     }

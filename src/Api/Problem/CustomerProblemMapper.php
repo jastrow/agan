@@ -15,23 +15,21 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 
-/**
- * Bildet die Domänen-Exceptions von App\Customer auf Problem Details ab (die Domäne kennt die API nicht).
- */
+/** Maps the domain exceptions of App\Customer to Problem Details (the domain does not know the API). */
 final readonly class CustomerProblemMapper
 {
     public function __construct(private ProblemDetailsResponseFactory $responseFactory)
     {
     }
 
-    public function antwort(\Throwable $exception): ?Response
+    public function toResponse(\Throwable $exception): ?Response
     {
         return match (true) {
-            $exception instanceof EmailAlreadyTaken => $this->feldfehler(
+            $exception instanceof EmailAlreadyTaken => $this->fieldErrors(
                 field: EmailAlreadyTaken::FIELD,
                 message: $exception->getMessage(),
             ),
-            $exception instanceof CurrentPasswordInvalid => $this->feldfehler(
+            $exception instanceof CurrentPasswordInvalid => $this->fieldErrors(
                 field: CurrentPasswordInvalid::FIELD,
                 message: $exception->getMessage(),
             ),
@@ -58,7 +56,7 @@ final readonly class CustomerProblemMapper
         };
     }
 
-    private function feldfehler(string $field, string $message): Response
+    private function fieldErrors(string $field, string $message): Response
     {
         return $this->responseFactory->fromViolations(new ConstraintViolationList([
             new ConstraintViolation(

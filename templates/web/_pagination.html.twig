@@ -1,18 +1,18 @@
-{% if seiten > 1 %}
+{% if pages > 1 %}
     <nav aria-label="Seiten">
         <ul class="pagination">
-            {% set zurueck = seite <= 1 %}
-            <li class="page-item{{ zurueck ? ' disabled' }}">
-                <a class="page-link"{% if zurueck %} aria-disabled="true" tabindex="-1"{% endif %} href="{{ path(route, parameter|merge({page: max(seite - 1, 1)})) }}">Zurück</a>
+            {% set isFirst = page <= 1 %}
+            <li class="page-item{{ isFirst ? ' disabled' }}">
+                <a class="page-link"{% if isFirst %} aria-disabled="true" tabindex="-1"{% endif %} href="{{ path(route, parameters|merge({page: max(page - 1, 1)})) }}">Zurück</a>
             </li>
-            {% for nummer in 1..seiten %}
-                <li class="page-item{{ nummer == seite ? ' active' }}">
-                    <a class="page-link"{% if nummer == seite %} aria-current="page"{% endif %} href="{{ path(route, parameter|merge({page: nummer})) }}">{{ nummer }}</a>
+            {% for number in 1..pages %}
+                <li class="page-item{{ number == page ? ' active' }}">
+                    <a class="page-link"{% if number == page %} aria-current="page"{% endif %} href="{{ path(route, parameters|merge({page: number})) }}">{{ number }}</a>
                 </li>
             {% endfor %}
-            {% set weiter = seite >= seiten %}
-            <li class="page-item{{ weiter ? ' disabled' }}">
-                <a class="page-link"{% if weiter %} aria-disabled="true" tabindex="-1"{% endif %} href="{{ path(route, parameter|merge({page: min(seite + 1, seiten)})) }}">Weiter</a>
+            {% set isLast = page >= pages %}
+            <li class="page-item{{ isLast ? ' disabled' }}">
+                <a class="page-link"{% if isLast %} aria-disabled="true" tabindex="-1"{% endif %} href="{{ path(route, parameters|merge({page: min(page + 1, pages)})) }}">Weiter</a>
             </li>
         </ul>
     </nav>

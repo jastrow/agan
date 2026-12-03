@@ -8,10 +8,10 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * OpenAPI-Fehlerantwort im Format application/problem+json (RFC 9457).
- * 422 verweist auf ValidationProblemDetails, alle anderen Status auf ProblemDetails;
- * Mit `$schemaRef` kann ein spezielleres Schema (z. B. mit Zusatzfeldern) gewählt werden.
- * 429 dokumentiert zusätzlich den Header Retry-After.
+ * OpenAPI error response in the format application/problem+json (RFC 9457).
+ * 422 refers to ValidationProblemDetails, all other statuses to ProblemDetails;
+ * with `$schemaRef` a more specific schema (e.g. with extra fields) can be chosen.
+ * 429 additionally documents the Retry-After header.
  */
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
 final class ProblemResponse extends OA\Response

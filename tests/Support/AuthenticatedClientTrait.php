@@ -11,8 +11,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Bearer-Authentifizierung für WebTestCases. `loginUser()` greift bei der stateless API-Firewall nicht,
- * deshalb wird der Access-Token direkt über Lexik erzeugt und je Request als Header mitgegeben.
+ * Bearer authentication for WebTestCases. `loginUser()` does not take effect with the stateless API firewall,
+ * so the access token is created directly via Lexik and passed as a header on every request.
  */
 trait AuthenticatedClientTrait
 {
@@ -43,7 +43,7 @@ trait AuthenticatedClientTrait
     }
 
     /**
-     * Login über die API; schlägt fehl, wenn keine Tokens zurückkommen.
+     * Login via the API; fails if no tokens come back.
      *
      * @return array{token: string, refreshToken: string}
      */

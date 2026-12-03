@@ -8,8 +8,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Constraints\Compound;
 
 /**
- * Regeln für ein neu gewähltes Passwort (Registrierung, Passwort ändern, Passwort zurücksetzen).
- * Sequentially: je Feld nur die erste verletzte Regel, damit die Meldung eindeutig bleibt.
+ * Rules for a newly chosen password (registration, change password, reset password).
+ * Sequentially: per field only the first violated rule so that the message stays unambiguous.
  */
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
 final class NewPassword extends Compound

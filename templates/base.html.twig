@@ -18,15 +18,15 @@
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="{{ path('web_shop') }}">Shop</a></li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ path('web_warenkorb') }}">Warenkorb {{ include('web/_warenkorb_badge.html.twig', {anzahl: warenkorb_anzahl()}, with_context = false) }}</a>
+                        <a class="nav-link" href="{{ path('web_cart') }}">Warenkorb {{ include('web/_warenkorb_badge.html.twig', {count: cart_count()}, with_context = false) }}</a>
                     </li>
-                    <li class="nav-item"><a class="nav-link" href="{{ path('admin_waren_liste') }}">Admin</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('admin_articles_list') }}">Admin</a></li>
                 </ul>
                 <ul class="navbar-nav align-items-lg-center gap-lg-2">
                     {% block navbar_rechts %}
                         {% if is_granted('IS_AUTHENTICATED') %}
                             <li class="nav-item"><span class="navbar-text"><span class="visually-hidden">Angemeldet als </span>{{ app.user.firstName }} {{ app.user.lastName }}</span></li>
-                            <li class="nav-item"><a class="nav-link" href="{{ path('web_konto') }}">Mein Konto</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ path('web_account') }}">Mein Konto</a></li>
                             <li class="nav-item">
                                 <form method="post" action="{{ path('web_logout') }}" class="d-flex">
                                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
@@ -35,7 +35,7 @@
                             </li>
                         {% else %}
                             <li class="nav-item"><a class="nav-link" href="{{ path('web_login', {ziel: app.request.requestUri}) }}">Login</a></li>
-                            <li class="nav-item"><a class="btn btn-primary btn-sm" href="{{ path('web_registrierung') }}">Registrieren</a></li>
+                            <li class="nav-item"><a class="btn btn-primary btn-sm" href="{{ path('web_registration') }}">Registrieren</a></li>
                         {% endif %}
                     {% endblock %}
                 </ul>

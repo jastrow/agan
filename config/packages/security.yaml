@@ -3,16 +3,16 @@ security:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
     providers:
-        # Genau ein Admin aus der Umgebung; leerer Hash = Login gesperrt (kein Hash verifiziert ein Passwort)
+        # Exactly one admin from the environment; empty hash = login disabled (no hash verifies a password)
         admin:
             memory:
                 users:
                     '%env(ADMIN_USERNAME)%': { password: '%env(ADMIN_PASSWORD_HASH)%' }
-        # JWT-Claim `username` und Refresh-Token enthalten die UUID (übersteht E-Mail-Wechsel)
+        # JWT claim `username` and refresh token contain the UUID (survives email changes)
         customer_by_id:
             id: App\Security\CustomerByIdUserProvider
-        # Login: CustomerRepository::loadUserByIdentifier (normalisiert, nur Spalte email, nie pendingEmail)
-        # Eigene Klasse (statt `entity`): refreshUser() wirft für gelöschte Customer, siehe Klassen-Doku
+        # Login: CustomerRepository::loadUserByIdentifier (normalized, column email only, never pendingEmail)
+        # Own class (instead of `entity`): refreshUser() throws for deleted customers, see class docs
         customer_by_email:
             id: App\Security\CustomerByEmailUserProvider
 
@@ -20,7 +20,7 @@ security:
         dev:
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
-        # Admin-Firewalls vor den Customer-Firewalls (Pfad `/api/v1/admin` liegt sonst in `api`)
+        # Admin firewalls before the customer firewalls (path `/api/v1/admin` would otherwise match `api`)
         api_admin_login:
             pattern: ^/api/v1/admin/login$
             stateless: true
@@ -47,8 +47,8 @@ security:
                 failure_handler: App\Security\RefreshTokenFailureHandler
             jwt:
                 provider: admin
-        # Eigene Firewall: login_throttling zählt Fehlschläge aller Authenticatoren einer Firewall;
-        # abgelaufene JWT- oder Refresh-Tokens dürfen den Login nicht sperren.
+        # Own firewall: login_throttling counts failures of all authenticators of a firewall;
+        # expired JWT or refresh tokens must not lock the login.
         api_login:
             pattern: ^/api/v1/auth/login$
             stateless: true
@@ -60,13 +60,13 @@ security:
                 password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: App\Security\LoginFailureHandler
-            # Je E-Mail + IP; zusätzlich global je IP das Fünffache
+            # Per email + IP; additionally five times that globally per IP
             login_throttling:
                 max_attempts: 5
                 interval: '15 minutes'
-        # Katalog lesend öffentlich: ohne Listener wird ein Token nie ausgewertet (nie 401).
-        # Schreibende Methoden fallen durch auf `api`.
-        katalog:
+        # Catalog publicly readable: without a listener a token is never evaluated (never 401).
+        # Write methods fall through to `api`.
+        catalog:
             pattern: ^/api/v1/(waren|warentypen|hersteller|modelle|versionen|farben)(/|$)
             methods: [GET, HEAD]
             security: false
@@ -82,7 +82,7 @@ security:
                 failure_handler: App\Security\RefreshTokenFailureHandler
             jwt:
                 provider: customer_by_id
-        # Web-Admin: Session + Formular-Login (Admin-Provider, kein JWT)
+        # Web admin: session + form login (admin provider, no JWT)
         admin:
             pattern: ^/admin(/|$)
             lazy: true
@@ -91,7 +91,7 @@ security:
             form_login:
                 login_path: admin_login
                 check_path: admin_login
-                default_target_path: admin_waren_liste
+                default_target_path: admin_articles_list
                 username_parameter: _username
                 password_parameter: _password
                 enable_csrf: true
@@ -106,8 +106,8 @@ security:
             login_throttling:
                 max_attempts: 5
                 interval: '15 minutes'
-        # Web-Seiten (Session, lazy): Customer-Login per Formular. Name siehe WarenkorbUebernahmeBeimLogin::FIREWALL.
-        # Provider `customer_by_id`: Identifier = UUID (Session-Refresh, remember_me); nur der Login sucht per E-Mail.
+        # Web pages (session, lazy): customer login via form. Name see GuestCartMergeListener::FIREWALL.
+        # Provider `customer_by_id`: identifier = UUID (session refresh, remember_me); only the login looks up by email.
         main:
             lazy: true
             provider: customer_by_id
@@ -135,12 +135,12 @@ security:
                 enable_csrf: true
                 csrf_parameter: _csrf_token
                 csrf_token_id: logout
-            # Je E-Mail + IP
+            # Per email + IP
             login_throttling:
                 max_attempts: 5
                 interval: '15 minutes'
 
-    # Nur die erste passende Regel greift
+    # Only the first matching rule applies
     access_control:
         - { path: ^/api/v1/health$, roles: PUBLIC_ACCESS }
         - { path: ^/api/doc(\.json)?$, roles: PUBLIC_ACCESS }
@@ -171,11 +171,11 @@ when@test:
                     cache_pool: app.test.rate_limiter_storage
             api_login:
                 login_throttling:
-                    # Zähler muss Requests eines Tests (disableReboot) überdauern, siehe rate_limiter.yaml
+                    # Counter must survive the requests of a test (disableReboot), see rate_limiter.yaml
                     cache_pool: app.test.rate_limiter_storage
             main:
                 login_throttling:
                     cache_pool: app.test.rate_limiter_storage
                 remember_me:
-                    # Test-Browser läuft über http; Secure per HTTPS-Test geprüft
+                    # Test browser runs over http; Secure is checked by an HTTPS test
                     secure: auto

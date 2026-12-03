@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer\Exception;
 
-/**
- * Bestätigungslink abgelehnt; der Grund steht in reason().
- */
+/** Confirmation link rejected; the reason is in reason(). */
 final class EmailVerificationFailed extends \RuntimeException
 {
     private function __construct(private readonly EmailVerificationFailureReason $reason, string $message)

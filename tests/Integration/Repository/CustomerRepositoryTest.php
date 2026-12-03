@@ -78,7 +78,7 @@ final class CustomerRepositoryTest extends KernelTestCase
         return new Customer(
             $email,
             '$argon2id$hash',
-            Salutation::Herr,
+            Salutation::Mr,
             'Max',
             'Muster',
             new \DateTimeImmutable('1990-05-17'),

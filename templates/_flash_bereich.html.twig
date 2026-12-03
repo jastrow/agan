@@ -1,12 +1,12 @@
 <div id="flash-meldungen" class="container">
-    {% if einzelmeldung is defined and einzelmeldung is not null %}
-        {{ include('_flash_meldung.html.twig', {typ: einzelmeldung.typ, meldung: einzelmeldung.text}, with_context = false) }}
+    {% if singleMessage is defined and singleMessage is not null %}
+        {{ include('_flash_meldung.html.twig', {type: singleMessage.type, message: singleMessage.text}, with_context = false) }}
     {% else %}
-        {% for typ, meldungen in flash_meldungen() %}
-            {% for meldung in meldungen %}
-                {{ include('_flash_meldung.html.twig', {typ: typ, meldung: meldung}, with_context = false) }}
+        {% for type, messages in flash_messages() %}
+            {% for message in messages %}
+                {{ include('_flash_meldung.html.twig', {type: type, message: message}, with_context = false) }}
             {% endfor %}
         {% endfor %}
-        {{ include('_warenkorb_ablehnungen.html.twig', {ablehnungen: warenkorb_ablehnungen()}, with_context = false) }}
+        {{ include('_warenkorb_ablehnungen.html.twig', {rejections: cart_rejections()}, with_context = false) }}
     {% endif %}
 </div>

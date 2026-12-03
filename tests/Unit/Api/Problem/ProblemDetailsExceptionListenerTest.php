@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Api\Problem;
 
 use App\Api\Problem\CustomerProblemMapper;
-use App\Api\Problem\ProblemDetailsErweiterungInterface;
 use App\Api\Problem\ProblemDetailsExceptionInterface;
 use App\Api\Problem\ProblemDetailsExceptionListener;
+use App\Api\Problem\ProblemDetailsExtensionInterface;
 use App\Api\Problem\ProblemDetailsResponseFactory;
 use App\Api\Problem\ProblemType;
-use App\Entity\Farbe;
-use App\Entity\Hersteller;
-use App\Ware\GeloeschtesStammdatum;
-use App\Ware\WareGesperrt;
-use App\Ware\WareVerkauft;
+use App\Article\ArticleReserved;
+use App\Article\ArticleSold;
+use App\Article\MasterDataDeleted;
+use App\Entity\Color;
+use App\Entity\Manufacturer;
 use Doctrine\DBAL\Driver\PDO\Exception as PdoDriverException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\OptimisticLockException;
@@ -87,15 +87,15 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
         self::assertArrayNotHasKey('violations', $body);
     }
 
-    public function testProblemDetailsErweiterungWirdInDieAntwortUebernommen(): void
+    public function testProblemDetailsExtensionIsCopiedIntoResponse(): void
     {
-        $exception = new class extends \RuntimeException implements ProblemDetailsErweiterungInterface {
+        $exception = new class extends \RuntimeException implements ProblemDetailsExtensionInterface {
             public function getProblemType(): ProblemType
             {
-                return ProblemType::WarenkorbVoll;
+                return ProblemType::CartFull;
             }
 
-            public function getProblemErweiterungen(): array
+            public function getProblemExtensions(): array
             {
                 return ['waren' => [['wareId' => 'abc', 'grund' => 'verkauft']]];
             }
@@ -135,7 +135,7 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
     {
         $event = $this->dispatch(
             '/api/v1/admin/waren/x',
-            OptimisticLockException::lockFailedVersionMismatch(new Hersteller('A'), 1, 2),
+            OptimisticLockException::lockFailedVersionMismatch(new Manufacturer('A'), 1, 2),
         );
 
         $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
@@ -155,21 +155,21 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
         self::assertStringNotContainsString('duplicate key', (string) $event->getResponse()?->getContent());
     }
 
-    public function testGeloeschtesStammdatumReturns422WithReferenceField(): void
+    public function testDeletedMasterDataReturns422WithReferenceField(): void
     {
-        $farbe = new Farbe('Rot');
-        $farbe->loeschen(new \DateTimeImmutable('2026-01-01'));
+        $color = new Color('Rot');
+        $color->markDeleted(new \DateTimeImmutable('2026-01-01'));
 
-        $event = $this->dispatch('/api/v1/admin/waren', new GeloeschtesStammdatum($farbe));
+        $event = $this->dispatch('/api/v1/admin/waren', new MasterDataDeleted($color));
 
         $body = $this->assertProblemResponse($event, Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame('/problems/validation-failed', $body['type']);
         self::assertSame([['field' => 'farbeId', 'message' => 'Unbekannt oder gelöscht.']], $body['violations']);
     }
 
-    public function testWareVerkauftWird409WareVerkauft(): void
+    public function testArticleSoldBecomes409ArticleSold(): void
     {
-        $event = $this->dispatch('/api/v1/customer/warenkorb/positionen', new WareVerkauft());
+        $event = $this->dispatch('/api/v1/customer/warenkorb/positionen', new ArticleSold());
 
         $body = $this->assertProblemResponse($event, Response::HTTP_CONFLICT);
         self::assertSame(
@@ -179,9 +179,9 @@ final class ProblemDetailsExceptionListenerTest extends TestCase
         self::assertSame(['type', 'title', 'status'], array_keys($body));
     }
 
-    public function testWareGesperrtWird409MitDetail(): void
+    public function testArticleReservedBecomes409WithDetail(): void
     {
-        $exception = WareGesperrt::fuerPreisaenderung(new \DateTimeImmutable('2026-06-15T11:00:00+00:00'));
+        $exception = ArticleReserved::forPriceChange(new \DateTimeImmutable('2026-06-15T11:00:00+00:00'));
 
         $event = $this->dispatch('/api/v1/admin/waren/x', $exception);
 

@@ -12,7 +12,7 @@ use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordRequestInterface;
 use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordRequestTrait;
 
 /**
- * Offene Passwort-zurücksetzen-Anforderung; die Property `user` ist vorgegeben (Bundle-Trait fragt `t.user` ab).
+ * Open password reset request; the property `user` is prescribed (bundle trait queries `t.user`).
  *
  * @implements ResetPasswordRequestInterface<Customer>
  */

@@ -37,12 +37,12 @@ final class CustomerTest extends TestCase
         $originalId = $customer->getId()->toRfc4122();
         $newBirthday = new \DateTimeImmutable('1985-12-24');
 
-        $customer->reactivate('$argon2id$neuer-hash', Salutation::Divers, 'Alex', 'Neumann', $newBirthday);
+        $customer->reactivate('$argon2id$neuer-hash', Salutation::Diverse, 'Alex', 'Neumann', $newBirthday);
 
         self::assertSame($originalId, $customer->getId()->toRfc4122());
         self::assertSame('max.muster@example.com', $customer->getEmail());
         self::assertSame('$argon2id$neuer-hash', $customer->getPassword());
-        self::assertSame(Salutation::Divers, $customer->getSalutation());
+        self::assertSame(Salutation::Diverse, $customer->getSalutation());
         self::assertSame('Alex', $customer->getFirstName());
         self::assertSame('Neumann', $customer->getLastName());
         self::assertSame('1985-12-24', $customer->getBirthday()->format('Y-m-d'));

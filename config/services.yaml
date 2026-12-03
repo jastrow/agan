@@ -22,7 +22,7 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
-    # Retry-After des Admin-Logins liest den Limiter der Firewall api_admin_login
+    # Retry-After of the admin login reads the limiter of the firewall api_admin_login
     app.security.admin_login_failure_handler:
         class: App\Security\LoginFailureHandler
         arguments:
@@ -30,7 +30,7 @@ services:
 
 when@test:
     services:
-        # Tests ersetzen die Übernahme durch einen Stub (TestContainer ersetzt nur öffentliche Services)
-        App\Warenkorb\UebernahmeInterface:
-            alias: App\Warenkorb\Uebernahme
+        # Tests replace the takeover with a stub (TestContainer only replaces public services)
+        App\Cart\CartMergerInterface:
+            alias: App\Cart\CartMerger
             public: true

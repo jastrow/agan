@@ -11,11 +11,11 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class SchemaInSyncTest extends KernelTestCase
 {
-    public function testMappingUndDatenbankschemaSindInSync(): void
+    public function testMappingAndDatabaseSchemaAreInSync(): void
     {
         self::bootKernel();
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        // Die Versionstabelle der Migrations gehört nicht zum Entity-Mapping (wie bei doctrine:schema:validate).
+        // The migrations version table is not part of the entity mapping (as with doctrine:schema:validate).
         $entityManager->getConnection()->getConfiguration()->setSchemaAssetsFilter(
             static fn (string|AbstractAsset $asset): bool => !str_contains(
                 $asset instanceof AbstractAsset ? $asset->getName() : $asset,

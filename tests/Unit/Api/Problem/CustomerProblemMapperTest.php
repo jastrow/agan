@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class CustomerProblemMapperTest extends TestCase
 {
-    public function testEmailAlreadyTakenWird422MitViolationEmail(): void
+    public function testEmailAlreadyTakenBecomes422WithEmailViolation(): void
     {
         $body = $this->body(new EmailAlreadyTaken(), Response::HTTP_UNPROCESSABLE_ENTITY);
 
@@ -27,7 +27,7 @@ final class CustomerProblemMapperTest extends TestCase
         self::assertSame([['field' => 'email', 'message' => 'E-Mail bereits vergeben']], $body['violations']);
     }
 
-    public function testCurrentPasswordMissingUndWrongWerden422AmFeldCurrentPassword(): void
+    public function testCurrentPasswordMissingAndWrongBecome422OnFieldCurrentPassword(): void
     {
         $missing = $this->body(CurrentPasswordInvalid::missing(), Response::HTTP_UNPROCESSABLE_ENTITY);
         $wrong = $this->body(CurrentPasswordInvalid::wrong(), Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -42,7 +42,7 @@ final class CustomerProblemMapperTest extends TestCase
         );
     }
 
-    public function testEmailChangeLimitWird429MitRetryAfter(): void
+    public function testEmailChangeLimitBecomes429WithRetryAfter(): void
     {
         $response = $this->response(new EmailChangeLimitExceeded(retryAfterSeconds: 1234));
 
@@ -67,7 +67,7 @@ final class CustomerProblemMapperTest extends TestCase
     }
 
     #[DataProvider('verificationReasons')]
-    public function testJederVerificationReasonHatEigenenProblemType(
+    public function testEachVerificationReasonHasOwnProblemType(
         EmailVerificationFailureReason $reason,
         string $type,
     ): void {
@@ -93,7 +93,7 @@ final class CustomerProblemMapperTest extends TestCase
     }
 
     #[DataProvider('resetReasons')]
-    public function testJederResetReasonHatEigenenProblemType(PasswordResetFailureReason $reason, string $type): void
+    public function testEachResetReasonHasOwnProblemType(PasswordResetFailureReason $reason, string $type): void
     {
         $exception = match ($reason) {
             PasswordResetFailureReason::InvalidToken => PasswordResetFailed::invalidToken(),
@@ -104,14 +104,16 @@ final class CustomerProblemMapperTest extends TestCase
         self::assertSame($type, $this->body($exception, Response::HTTP_BAD_REQUEST)['type']);
     }
 
-    public function testFremdeExceptionWirdNichtAbgebildet(): void
+    public function testForeignExceptionIsNotMapped(): void
     {
-        self::assertNull((new CustomerProblemMapper(new ProblemDetailsResponseFactory()))->antwort(new \Exception()));
+        $mapper = new CustomerProblemMapper(new ProblemDetailsResponseFactory());
+
+        self::assertNull($mapper->toResponse(new \Exception()));
     }
 
     private function response(\Throwable $exception): Response
     {
-        $response = (new CustomerProblemMapper(new ProblemDetailsResponseFactory()))->antwort($exception);
+        $response = (new CustomerProblemMapper(new ProblemDetailsResponseFactory()))->toResponse($exception);
         self::assertInstanceOf(Response::class, $response);
 
         return $response;

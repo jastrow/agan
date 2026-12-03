@@ -10,9 +10,7 @@ use Lexik\Bundle\JWTAuthenticationBundle\Event\AuthenticationFailureEvent;
 use Lexik\Bundle\JWTAuthenticationBundle\Events;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
-/**
- * Fehlendes, ungültiges oder abgelaufenes Access-Token (inkl. gesperrtem Konto) als Problem Details.
- */
+/** Missing, invalid or expired access token (incl. disabled account) as Problem Details. */
 #[AsEventListener(event: Events::JWT_NOT_FOUND)]
 #[AsEventListener(event: Events::JWT_INVALID)]
 #[AsEventListener(event: Events::JWT_EXPIRED)]

@@ -117,7 +117,7 @@ final class AdminLoginTest extends WebTestCase
     public function testSixthFailedAttemptReturns429WithRetryAfter(): void
     {
         $client = self::createClient();
-        // Zähler des Login-Throttlings liegt im Kernel; ein Reboot würde ihn verwerfen.
+        // The login throttling counter lives in the kernel; a reboot would discard it.
         $client->disableReboot();
         $credentials = ['username' => AdminCredentials::USERNAME, 'password' => self::WRONG_PASSWORD];
 
@@ -183,7 +183,7 @@ final class AdminLoginTest extends WebTestCase
         $client = self::createClient();
         $encoder = self::getContainer()->get(JWTEncoderInterface::class);
         self::assertInstanceOf(JWTEncoderInterface::class, $encoder);
-        // Lexik prüft `exp` gegen time(); daher korrekt signiertes, abgelaufenes Token.
+        // Lexik checks `exp` against time(); hence a correctly signed, expired token.
         $issuedAt = time() - self::ACCESS_TOKEN_TTL_SECONDS - 60;
         $expiredToken = $encoder->encode([
             'username' => AdminCredentials::USERNAME,

@@ -110,7 +110,7 @@ final class ProfileTest extends WebTestCase
     public function testPatchUpdatesSentFieldsOnly(): void
     {
         $client = self::createClient();
-        $customer = $this->createMaxMuster();
+        $customer = $this->createSampleCustomer();
         $rowBefore = $this->storedCustomerRow($customer);
 
         $client->jsonRequest('PATCH', self::PROFILE_URI, ['firstName' => 'Moritz'], $this->bearerHeaderFor($customer));
@@ -165,7 +165,7 @@ final class ProfileTest extends WebTestCase
     {
         self::mockTime('2026-06-15 10:00:00');
         $client = self::createClient();
-        $customer = $this->createMaxMuster();
+        $customer = $this->createSampleCustomer();
         $longestName = str_repeat('ä', 255);
 
         $client->jsonRequest(
@@ -196,7 +196,7 @@ final class ProfileTest extends WebTestCase
     public function testPatchWithNullReturns422AndKeepsData(string $field): void
     {
         $client = self::createClient();
-        $customer = $this->createMaxMuster();
+        $customer = $this->createSampleCustomer();
         $rowBefore = $this->storedCustomerRow($customer);
 
         $client->jsonRequest(
@@ -212,27 +212,27 @@ final class ProfileTest extends WebTestCase
     }
 
     /**
-     * Stichtag für Geburtstage: 2026-06-15 (MockClock).
+     * Reference date for birthdays: 2026-06-15 (MockClock).
      *
      * @return iterable<string, array{string, string}>
      */
     public static function invalidPatchDataProvider(): iterable
     {
-        yield 'Anrede unbekannt' => ['salutation', 'herrr'];
-        yield 'Anrede leer' => ['salutation', ''];
-        yield 'Vorname leer' => ['firstName', ''];
-        yield 'Vorname nur Leerzeichen' => ['firstName', '   '];
-        yield 'Vorname länger als 255' => ['firstName', str_repeat('a', 256)];
-        yield 'Nachname leer' => ['lastName', ''];
-        yield 'Nachname nur Leerzeichen' => ['lastName', '   '];
-        yield 'Nachname länger als 255' => ['lastName', str_repeat('a', 256)];
-        yield 'Geburtstag in der Zukunft' => ['birthday', '2026-06-16'];
-        yield 'Geburtstag jünger als 18' => ['birthday', '2008-06-16'];
-        yield 'Geburtstag falsches Format' => ['birthday', '17.05.1990'];
-        yield 'Geburtstag leer' => ['birthday', ''];
-        yield 'E-Mail ungültiges Format' => ['email', 'keine-email-adresse'];
-        yield 'E-Mail leer' => ['email', ''];
-        yield 'E-Mail länger als 254' => ['email', str_repeat('a', 243) . '@example.com'];
+        yield 'Salutation unknown' => ['salutation', 'herrr'];
+        yield 'Salutation empty' => ['salutation', ''];
+        yield 'First name empty' => ['firstName', ''];
+        yield 'First name only spaces' => ['firstName', '   '];
+        yield 'First name longer than 255' => ['firstName', str_repeat('a', 256)];
+        yield 'Last name empty' => ['lastName', ''];
+        yield 'Last name only spaces' => ['lastName', '   '];
+        yield 'Last name longer than 255' => ['lastName', str_repeat('a', 256)];
+        yield 'Birthday in the future' => ['birthday', '2026-06-16'];
+        yield 'Birthday younger than 18' => ['birthday', '2008-06-16'];
+        yield 'Birthday wrong format' => ['birthday', '17.05.1990'];
+        yield 'Birthday empty' => ['birthday', ''];
+        yield 'Email invalid format' => ['email', 'keine-email-adresse'];
+        yield 'Email empty' => ['email', ''];
+        yield 'Email longer than 254' => ['email', str_repeat('a', 243) . '@example.com'];
     }
 
     #[DataProvider('invalidPatchDataProvider')]
@@ -240,7 +240,7 @@ final class ProfileTest extends WebTestCase
     {
         self::mockTime('2026-06-15 10:00:00');
         $client = self::createClient();
-        $customer = $this->createMaxMuster();
+        $customer = $this->createSampleCustomer();
         $rowBefore = $this->storedCustomerRow($customer);
 
         $client->jsonRequest(
@@ -258,7 +258,7 @@ final class ProfileTest extends WebTestCase
     public function testPatchRequiresJson(): void
     {
         $client = self::createClient();
-        $customer = $this->createMaxMuster();
+        $customer = $this->createSampleCustomer();
         $rowBefore = $this->storedCustomerRow($customer);
 
         $client->request(
@@ -272,7 +272,7 @@ final class ProfileTest extends WebTestCase
         self::assertSame($rowBefore, $this->storedCustomerRow($customer));
     }
 
-    private function createMaxMuster(): Customer
+    private function createSampleCustomer(): Customer
     {
         return CustomerFactory::new()->verified()->create([
             'email' => 'max.muster@example.com',
@@ -284,7 +284,7 @@ final class ProfileTest extends WebTestCase
     }
 
     /**
-     * Gespeicherter Zustand direkt aus der Tabelle, unabhängig vom Identity-Map-Stand des EntityManagers.
+     * Stored state directly from the table, independent of the identity map state of the EntityManager.
      *
      * @return array<string, mixed>
      */

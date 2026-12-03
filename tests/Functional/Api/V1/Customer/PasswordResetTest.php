@@ -84,15 +84,15 @@ final class PasswordResetTest extends WebTestCase
      */
     public static function requestWithoutMailProvider(): iterable
     {
-        yield 'unbekannte E-Mail' => ['unbekannt@example.com', static function (): void {
+        yield 'unknown email' => ['unbekannt@example.com', static function (): void {
         }];
-        yield 'unbestätigt' => ['unbestaetigt@example.com', static function (): void {
+        yield 'unverified' => ['unbestaetigt@example.com', static function (): void {
             CustomerFactory::createOne(['email' => 'unbestaetigt@example.com']);
         }];
-        yield 'gelöscht' => ['geloescht@example.com', static function (): void {
+        yield 'deleted' => ['geloescht@example.com', static function (): void {
             CustomerFactory::new()->verified()->deleted()->create(['email' => 'geloescht@example.com']);
         }];
-        yield 'nur ausstehende E-Mail eines anderen' => ['ausstehend@example.com', static function (): void {
+        yield 'only pending email of another' => ['ausstehend@example.com', static function (): void {
             CustomerFactory::new()
                 ->verified()
                 ->withPendingEmail('ausstehend@example.com')
@@ -176,7 +176,7 @@ final class PasswordResetTest extends WebTestCase
     public function testFourthRequestWithinHourReturns429(): void
     {
         $client = self::createClient();
-        // Rate-Limiter-Zustand liegt im ArrayAdapter des Kernels; ein Reboot würde ihn verwerfen.
+        // Rate limiter state lives in the kernel's ArrayAdapter; a reboot would discard it.
         $client->disableReboot();
 
         for ($attempt = 1; $attempt <= 3; ++$attempt) {
@@ -196,8 +196,8 @@ final class PasswordResetTest extends WebTestCase
      */
     public static function missingEmailProvider(): iterable
     {
-        yield 'email fehlt' => [[]];
-        yield 'email leer' => [['email' => '']];
+        yield 'email missing' => [[]];
+        yield 'email empty' => [['email' => '']];
     }
 
     /**
@@ -219,8 +219,8 @@ final class PasswordResetTest extends WebTestCase
      */
     public static function publicEndpointProvider(): iterable
     {
-        yield 'Reset anfordern' => [self::REQUEST_URI, ['email' => 'unbekannt@example.com'], Response::HTTP_ACCEPTED];
-        yield 'Reset bestätigen' => [
+        yield 'Request reset' => [self::REQUEST_URI, ['email' => 'unbekannt@example.com'], Response::HTTP_ACCEPTED];
+        yield 'Confirm reset' => [
             self::CONFIRM_URI,
             ['token' => str_repeat('a', 40), 'newPassword' => self::NEW_PASSWORD],
             Response::HTTP_BAD_REQUEST,
@@ -289,9 +289,9 @@ final class PasswordResetTest extends WebTestCase
      */
     public static function invalidTokenProvider(): iterable
     {
-        yield 'zu kurz' => [static fn (string $realToken): string => 'abc'];
-        yield 'unbekannter Selektor' => [static fn (string $realToken): string => str_repeat('x', 40)];
-        yield 'Verifier verändert' => [
+        yield 'too short' => [static fn (string $realToken): string => 'abc'];
+        yield 'unknown selector' => [static fn (string $realToken): string => str_repeat('x', 40)];
+        yield 'Verifier modified' => [
             static fn (string $realToken): string => substr($realToken, 0, -1)
                 . ($realToken[-1] === 'a' ? 'b' : 'a'),
         ];
@@ -348,11 +348,11 @@ final class PasswordResetTest extends WebTestCase
      */
     public static function invalidNewPasswordProvider(): iterable
     {
-        yield 'newPassword fehlt' => [null];
-        yield 'newPassword leer' => [''];
-        yield 'kürzer als 12 Zeichen' => ['Kurz-2026!x'];
-        yield '12 Zeichen, aber zu schwach' => ['aaaaaaaaaaaa'];
-        yield 'länger als 4096 Zeichen' => [str_repeat('Ab1!', 1025)];
+        yield 'newPassword missing' => [null];
+        yield 'newPassword empty' => [''];
+        yield 'shorter than 12 characters' => ['Kurz-2026!x'];
+        yield '12 characters but too weak' => ['aaaaaaaaaaaa'];
+        yield 'longer than 4096 characters' => [str_repeat('Ab1!', 1025)];
     }
 
     #[DataProvider('invalidNewPasswordProvider')]
@@ -381,8 +381,8 @@ final class PasswordResetTest extends WebTestCase
      */
     public static function missingTokenProvider(): iterable
     {
-        yield 'token fehlt' => [['newPassword' => self::NEW_PASSWORD]];
-        yield 'token leer' => [['token' => '', 'newPassword' => self::NEW_PASSWORD]];
+        yield 'token missing' => [['newPassword' => self::NEW_PASSWORD]];
+        yield 'token empty' => [['token' => '', 'newPassword' => self::NEW_PASSWORD]];
     }
 
     /**
@@ -410,9 +410,7 @@ final class PasswordResetTest extends WebTestCase
         $this->assertProblem($client, Response::HTTP_BAD_REQUEST, '/problems/reset-token-invalid');
     }
 
-    /**
-     * Fordert über die API einen Reset an und liefert den Token aus der Mail.
-     */
+    /** Requests a reset via the API and returns the token from the mail. */
     private function requestResetToken(KernelBrowser $client, string $email): string
     {
         $client->jsonRequest('POST', self::REQUEST_URI, ['email' => $email]);
@@ -422,9 +420,7 @@ final class PasswordResetTest extends WebTestCase
         return ResetLinkFromMail::token(self::getMailerMessage());
     }
 
-    /**
-     * reset-password-bundle liest die Zeit über `Clock::get()`; die eingefrorene Uhr steuert Throttle und Ablauf.
-     */
+    /** reset-password-bundle reads the time via `Clock::get()`; the frozen clock controls throttle and expiry. */
     private function freezeClock(): MockClock
     {
         $clock = self::mockTime('2026-06-15 10:00:00');

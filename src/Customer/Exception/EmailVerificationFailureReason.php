@@ -8,9 +8,9 @@ enum EmailVerificationFailureReason
 {
     case InvalidLink;
     case ExpiredLink;
-    /** Link war gültig, ist aber durch einen neueren Link, eine andere Adresse oder eine erfolgte Bestätigung überholt. */
+    /** Link was valid but is superseded by a newer link, another address or a completed confirmation. */
     case SupersededLink;
     case AccountDeleted;
-    /** Ausstehende Adresse gehört inzwischen einem anderen (aktiven oder gelöschten) Konto. */
+    /** The pending address now belongs to another (active or deleted) account. */
     case EmailAlreadyTaken;
 }

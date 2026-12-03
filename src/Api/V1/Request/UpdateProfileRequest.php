@@ -13,11 +13,11 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Teil-Aktualisierung des Profils (PATCH).
+ * Partial update of the profile (PATCH).
  *
- * Bewusst nicht readonly und ohne Defaults: Ein nicht gesendetes Feld bleibt nicht initialisiert
- * (`isset()` liefert false), ein gesendetes `null` scheitert an der Denormalisierung (string) und
- * führt zu 422. Die Constraints lassen daher null (= nicht gesendet) durch.
+ * Deliberately not readonly and without defaults: a field that is not sent stays uninitialized
+ * (`isset()` returns false), a sent `null` fails at denormalization (string) and
+ * leads to 422. The constraints therefore let null (= not sent) pass.
  */
 #[AllPropertiesOptional]
 #[OA\Schema(
@@ -64,10 +64,8 @@ final class UpdateProfileRequest
     #[OA\Property(description: 'Aktuelles Passwort; nur Pflicht bei Änderung der E-Mail-Adresse')]
     public string $currentPassword;
 
-    /**
-     * Nur nach erfolgreicher Validierung aufrufen; nicht gesendete Felder bleiben null.
-     */
-    public function zuEingabe(): ProfileChange
+    /** Call only after successful validation; fields that were not sent stay null. */
+    public function toInput(): ProfileChange
     {
         return new ProfileChange(
             email: $this->email ?? null,

@@ -21,5 +21,5 @@ framework:
 when@test:
     framework:
         cache:
-            # App-Cache im Test flüchtig halten (Rate-Limiter nutzen eigenen Speicher, s. rate_limiter.yaml)
+            # Keep the app cache volatile in tests (rate limiters use their own storage, see rate_limiter.yaml)
             app: cache.adapter.array

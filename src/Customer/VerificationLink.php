@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
-/**
- * Parameter eines Bestätigungslinks, unverändert als Strings (Grundlage der Signaturprüfung).
- */
+/** Parameters of a confirmation link, unchanged as strings (basis of the signature check). */
 final readonly class VerificationLink
 {
     public function __construct(

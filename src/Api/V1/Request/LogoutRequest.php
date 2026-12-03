@@ -6,9 +6,7 @@ namespace App\Api\V1\Request;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-/**
- * Refresh-Token, das beim Logout entwertet wird. Default '' statt null: fehlendes Feld → NotBlank.
- */
+/** Refresh token that is revoked on logout. Default '' instead of null: missing field → NotBlank. */
 final readonly class LogoutRequest
 {
     public function __construct(

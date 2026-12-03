@@ -17,12 +17,12 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class EmailVerificationConfirmerTest extends KernelTestCase
 {
-    public function testUngueltigeIdIstInvalidLink(): void
+    public function testInvalidIdIsInvalidLink(): void
     {
         $this->expectLinkFailure($this->link(['id' => 'keine-uuid']), EmailVerificationFailureReason::InvalidLink);
     }
 
-    public function testUnbekannterPurposeIstInvalidLink(): void
+    public function testUnknownPurposeIsInvalidLink(): void
     {
         $this->expectLinkFailure(
             $this->link(['purpose' => 'unbekannt']),
@@ -30,9 +30,9 @@ final class EmailVerificationConfirmerTest extends KernelTestCase
         );
     }
 
-    public function testLieferntPurposeZurueck(): void
+    public function testReturnsPurpose(): void
     {
-        $this->registrieren();
+        $this->register();
         $link = $this->link([]);
 
         $purpose = self::getContainer()->get(EmailVerificationConfirmer::class)->confirm($link);
@@ -50,7 +50,7 @@ final class EmailVerificationConfirmerTest extends KernelTestCase
         }
     }
 
-    private function registrieren(): void
+    private function register(): void
     {
         self::getContainer()->get(CustomerRegistration::class)->register(new RegistrationInput(
             'neu@example.com',
@@ -63,7 +63,7 @@ final class EmailVerificationConfirmerTest extends KernelTestCase
     }
 
     /**
-     * Ohne Overrides ein echter Link aus der Registrierungsmail, sonst frei erfundene Felder.
+     * Without overrides a real link from the registration mail, otherwise freely invented fields.
      *
      * @param array<string, string> $overrides
      */

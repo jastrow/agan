@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Api\V1\Customer;
 
+use App\Tests\Factory\ArticleFactory;
+use App\Tests\Factory\CartFactory;
 use App\Tests\Factory\CustomerFactory;
-use App\Tests\Factory\WareFactory;
-use App\Tests\Factory\WarenkorbFactory;
 use App\Tests\Support\AuthenticatedClientTrait;
 use App\Tests\Support\ProblemDetailsAssertionsTrait;
 use App\Tests\Support\ResetLinkFromMail;
@@ -72,7 +72,7 @@ final class DeleteAccountTest extends WebTestCase
     {
         $client = self::createClient();
         $customer = CustomerFactory::new()->verified()->create(['email' => self::EMAIL]);
-        WarenkorbFactory::new()->fuer($customer)->mitWaren(WareFactory::createOne())->create();
+        CartFactory::new()->forCustomer($customer)->withArticles(ArticleFactory::createOne())->create();
         $session = $this->loginViaApi($client, self::EMAIL);
 
         $client->jsonRequest(
@@ -85,8 +85,8 @@ final class DeleteAccountTest extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $connection = self::getContainer()->get(Connection::class);
         self::assertInstanceOf(Connection::class, $connection);
-        self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM warenkorbposition'));
-        self::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM warenkorb'));
+        self::assertSame(0, (int) $connection->fetchOne('SELECT COUNT(*) FROM cart_item'));
+        self::assertSame(1, (int) $connection->fetchOne('SELECT COUNT(*) FROM cart'));
     }
 
     public function testDeletingAccountRemovesOpenResetRequests(): void
@@ -117,16 +117,16 @@ final class DeleteAccountTest extends WebTestCase
     }
 
     /**
-     * Rohinhalt des Request-Bodys (Content-Type immer application/json).
+     * Raw content of the request body (content type always application/json).
      *
      * @return iterable<string, array{string}>
      */
     public static function missingOrWrongPasswordProvider(): iterable
     {
-        yield 'Body komplett leer' => [''];
-        yield 'leeres JSON-Objekt' => ['{}'];
-        yield 'currentPassword leer' => ['{"currentPassword":""}'];
-        yield 'currentPassword falsch' => ['{"currentPassword":"' . self::WRONG_PASSWORD . '"}'];
+        yield 'Body completely empty' => [''];
+        yield 'empty JSON object' => ['{}'];
+        yield 'currentPassword empty' => ['{"currentPassword":""}'];
+        yield 'currentPassword wrong' => ['{"currentPassword":"' . self::WRONG_PASSWORD . '"}'];
     }
 
     #[DataProvider('missingOrWrongPasswordProvider')]
@@ -163,7 +163,7 @@ final class DeleteAccountTest extends WebTestCase
     }
 
     /**
-     * Gespeicherter Zustand direkt aus der Tabelle, unabhängig vom Identity-Map-Stand des EntityManagers.
+     * Stored state directly from the table, independent of the identity map state of the EntityManager.
      *
      * @return array<string, mixed>
      */
@@ -178,9 +178,7 @@ final class DeleteAccountTest extends WebTestCase
         return $rows[0];
     }
 
-    /**
-     * Anzahl gespeicherter Reset-Requests (Tabelle der Entity `ResetPasswordRequest`), je Test isoliert.
-     */
+    /** Number of stored reset requests (table of the entity `ResetPasswordRequest`), isolated per test. */
     private function countResetRequests(): int
     {
         $connection = self::getContainer()->get(Connection::class);

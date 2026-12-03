@@ -10,10 +10,10 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
- * Erzeugt Customer über den echten Konstruktor und die Fachmethoden der Entity,
- * damit Testdaten dieselben Invarianten haben wie produktiv angelegte Datensätze.
+ * Creates a customer via the real constructor and the business methods of the entity
+ * so that test data has the same invariants as records created in production.
  *
- * Attribut `password` ist Klartext; gespeichert wird nur der Hash.
+ * Attribute `password` is plain text; only the hash is stored.
  *
  * @extends PersistentObjectFactory<Customer>
  */

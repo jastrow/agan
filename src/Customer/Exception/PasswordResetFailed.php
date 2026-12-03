@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Customer\Exception;
 
-/**
- * Reset-Token abgelehnt; der Grund steht in reason().
- */
+/** Reset token rejected; the reason is in reason(). */
 final class PasswordResetFailed extends \RuntimeException
 {
     private function __construct(private readonly PasswordResetFailureReason $reason, string $message)

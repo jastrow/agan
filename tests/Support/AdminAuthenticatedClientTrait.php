@@ -9,9 +9,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
-/**
- * Bearer-Authentifizierung als Admin (stateless, Token direkt über Lexik erzeugt).
- */
+/** Bearer authentication as admin (stateless, token created directly via Lexik). */
 trait AdminAuthenticatedClientTrait
 {
     private const string ADMIN_LOGIN_URI = '/api/v1/admin/login';
@@ -25,7 +23,7 @@ trait AdminAuthenticatedClientTrait
     }
 
     /**
-     * Login über die Admin-API; schlägt fehl, wenn keine Tokens zurückkommen.
+     * Login via the admin API; fails if no tokens come back.
      *
      * @return array{token: string, refreshToken: string}
      */
