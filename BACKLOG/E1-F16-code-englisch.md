@@ -2,7 +2,7 @@
 id: E1-F16
 titel: Programmcode ins Englische übersetzen (mit Namensprüfung)
 epic: E1
-status: Offen
+status: finished
 voraussetzungen:
   - E1-F15
   - E2-F5c
