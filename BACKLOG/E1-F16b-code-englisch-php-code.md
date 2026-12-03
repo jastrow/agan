@@ -2,7 +2,7 @@
 id: E1-F16b
 titel: PHP-Code, Tests, Config und Datenbank ins Englische
 epic: E1
-status: mergerequest
+status: finished
 voraussetzungen:
   - E1-F16a
 ---
